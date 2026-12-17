@@ -1,0 +1,35 @@
+{
+  "model": {
+    "hidden_dim": 128,
+    "entity_dim": 64,
+    "empire_dim": 128,
+    "core_dim": 192,
+    "gnn_layers": 2,
+    "tech_gnn_layers": 2,
+    "core_attention_heads": 4,
+    "memory_dim": 128,
+    "dropout": 0.1,
+    "key_buckets": 4096,
+    "key_embed_dim": 16,
+    "catalog_attr_dim": 16,
+    "candidate_feat_dim": 24,
+    "number_bins": 16,
+    "max_sequence_steps": 8,
+    "max_set_items": 16
+  },
+  "train": {
+    "seed": 0,
+    "device": "auto",
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 4,
+    "epochs": 5,
+    "max_train_steps": 0,
+    "grad_clip": 1.0,
+    "val_fraction": 0.35,
+    "supervised_stages": ["executed", "queued_ai", "posted_session", "partial"],
+    "max_action_steps": 4
+  },
+  "catalog_path": "configs/static_catalog.json",
+  "action_catalog_path": "configs/action_catalog.json"
+}

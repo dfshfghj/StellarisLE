@@ -1,0 +1,5146 @@
+{
+  "ok": true,
+  "schema_version": 1,
+  "actions": [
+    {
+      "id": 1,
+      "name": "select_research",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 3,
+      "maturity_label": "L3_Optimized",
+      "maturity_notes": "L3 Optimized: precise research dynamic mask, exact available_technologies candidates, full research/fleet observation",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "area",
+          "type": "u32",
+          "semantic": "enum",
+          "provider": "research_areas",
+          "entity": "research_area",
+          "depends_on": [],
+          "choices": [
+            "physics",
+            "society",
+            "engineering",
+            "0",
+            "1",
+            "2"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "tech_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_technologies",
+          "entity": "technology",
+          "depends_on": [
+            "area"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "cancel_research",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 3,
+      "maturity_label": "L3_Optimized",
+      "maturity_notes": "L3 Optimized: precise research dynamic mask, exact available_technologies candidates, full research/fleet observation",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "area",
+          "type": "u32",
+          "semantic": "enum",
+          "provider": "research_areas",
+          "entity": "research_area",
+          "depends_on": [],
+          "choices": [
+            "physics",
+            "society",
+            "engineering",
+            "0",
+            "1",
+            "2"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "toggle_edict",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "edict_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_edicts",
+          "entity": "edict",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "enabled",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "set_council_agenda",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "agenda_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_agendas",
+          "entity": "council_agenda",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "activate_relic",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "relic_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "held_relics",
+          "entity": "relic",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "hire_leader",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "candidate_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "leader_pool",
+          "entity": "leader",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "dismiss_leader",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "leader_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "hired_leaders",
+          "entity": "leader",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "assign_leader",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "leader_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "hired_leaders",
+          "entity": "leader",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "assignment_type",
+          "type": "u32",
+          "semantic": "enum",
+          "provider": "leader_assignments",
+          "entity": "assignment_type",
+          "depends_on": [],
+          "choices": [
+            "ruler",
+            "governor",
+            "scientist",
+            "admiral",
+            "general",
+            "official",
+            "spy",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "target_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "leader_assign_targets",
+          "entity": "entity",
+          "depends_on": [
+            "assignment_type"
+          ],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "select_leader_trait",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "leader_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "hired_leaders",
+          "entity": "leader",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "trait_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "leader_traits",
+          "entity": "leader_trait",
+          "depends_on": [
+            "leader_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "set_situation_approach",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "situation_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "active_situations",
+          "entity": "situation",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "approach_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "situation_approaches",
+          "entity": "situation_approach",
+          "depends_on": [
+            "situation_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "start_terraforming",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "target_class",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "terraform_options",
+          "entity": "planet_class",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "link_index",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "terraform_options",
+          "entity": "terraform_link",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            -1,
+            4096
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "cancel_terraforming",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "ascend_colony",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "research_anomalies",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_science_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "system_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "known_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "colonize",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_colony_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "colonizable_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "land_armies",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "claim_system",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "system_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "visible_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "remove",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "count",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            100000
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "delete_ship_design",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "design_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_ship_designs",
+          "entity": "ship_design",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "set_job_priority",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "job_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "planet_jobs",
+          "entity": "job_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "set_job_workforce_limit",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "job_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "planet_jobs",
+          "entity": "job_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "limit",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            -1,
+            100000
+          ]
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "move_fleet",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "system_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "known_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "orbit_planet",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "follow_fleet",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "target_fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "visible_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "attack",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "survey",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_science_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "system_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "surveyable_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "surveyable_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "set_fleet_stance",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "stance",
+          "type": "str",
+          "semantic": "enum",
+          "provider": "fleet_stances",
+          "entity": "stance",
+          "depends_on": [],
+          "choices": [
+            "passive",
+            "aggressive",
+            "evasive"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "build_outpost",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_construction_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "system_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "visible_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "build_district",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "district_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_districts",
+          "entity": "district_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "build_building",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "building_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_buildings",
+          "entity": "building_type",
+          "depends_on": [
+            "planet_id",
+            "zone_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "zone_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "available_zones",
+          "entity": "zone",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "clear_blocker",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "deposit_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "clearable_blockers",
+          "entity": "deposit",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "deposit_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "clearable_blockers",
+          "entity": "deposit_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "recruit_planet_army",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "army_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_army_types",
+          "entity": "army_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "species_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "owned_species",
+          "entity": "species",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "demolish_district",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "district_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_districts",
+          "entity": "district_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "set_district_zone",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "district_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_districts",
+          "entity": "district",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "slot",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            64
+          ]
+        },
+        {
+          "name": "zone_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_zone_types",
+          "entity": "zone_type",
+          "depends_on": [
+            "planet_id",
+            "district_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "launch_council_agenda",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "market_trade",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "resource",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "tradable_resources",
+          "entity": "resource",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "action",
+          "type": "str",
+          "semantic": "enum",
+          "provider": "market_actions",
+          "entity": "market_side",
+          "depends_on": [],
+          "choices": [
+            "buy",
+            "sell"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "units",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            1,
+            10000
+          ]
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "upgrade_building",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "building_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_buildings",
+          "entity": "building",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "upgrade_to_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "building_upgrades",
+          "entity": "building_type",
+          "depends_on": [
+            "planet_id",
+            "building_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "adopt_tradition",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "tradition_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_traditions",
+          "entity": "tradition",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "fleet_mia",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_ids",
+          "type": "u32[]",
+          "semantic": "entity_set",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "type",
+          "type": "str",
+          "semantic": "enum",
+          "provider": "fleet_mia_types",
+          "entity": "mia_type",
+          "depends_on": [],
+          "choices": [
+            "emergency_ftl",
+            "return_home"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "cancel_fleet_orders",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_ids",
+          "type": "u32[]",
+          "semantic": "entity_set",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "upgrade_fleet",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "starbase_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "owned_starbases",
+          "entity": "starbase",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "reinforce_fleet",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "disband_planet_army",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "army_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "planet_armies",
+          "entity": "army",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "embark_all_armies",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "change_civics",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "add",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_civics",
+          "entity": "civic",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "remove",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "adopted_civics",
+          "entity": "civic",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "set_species_rights",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "species_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_species",
+          "entity": "species",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "category",
+          "type": "str",
+          "semantic": "enum",
+          "provider": "species_rights_categories",
+          "entity": "species_right",
+          "depends_on": [
+            "species_id"
+          ],
+          "choices": [
+            "citizenship",
+            "living_standards",
+            "military_service",
+            "slavery_type",
+            "purge_type",
+            "population_controls",
+            "colonization_controls",
+            "migration_controls",
+            "subspecies_integration"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "right_value",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "species_right_values",
+          "entity": "species_right_value",
+          "depends_on": [
+            "species_id",
+            "category"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "create_species_template",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "base_species_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_species",
+          "entity": "species",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "semantic": "text",
+          "provider": "generated_name",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": true
+        },
+        {
+          "name": "traits",
+          "type": "str",
+          "semantic": "structured",
+          "provider": "species_traits",
+          "entity": "species_trait",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "modify_species_template",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "template_species_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_species",
+          "entity": "species",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "semantic": "text",
+          "provider": "generated_name",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": true
+        },
+        {
+          "name": "traits",
+          "type": "str",
+          "semantic": "structured",
+          "provider": "species_traits",
+          "entity": "species_trait",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "delete_species_template",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "species_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_species",
+          "entity": "species",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "apply_species_template",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "template_species_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_species",
+          "entity": "species",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "colony_ids",
+          "type": "str",
+          "semantic": "structured",
+          "provider": "owned_colonies",
+          "entity": "colony",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "set_monthly_trade",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "resource",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "tradable_resources",
+          "entity": "resource",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "action",
+          "type": "str",
+          "semantic": "enum",
+          "provider": "market_actions",
+          "entity": "market_side",
+          "depends_on": [],
+          "choices": [
+            "buy",
+            "sell"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "amount",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            1,
+            10000
+          ]
+        },
+        {
+          "name": "price_limit",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            10000
+          ]
+        },
+        {
+          "name": "cancel",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "order_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "monthly_trades",
+          "entity": "monthly_trade_order",
+          "depends_on": [
+            "cancel"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "enact_planetary_decision",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "decision_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "planetary_decisions",
+          "entity": "planetary_decision",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "set_planet_army_settings",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "deploy_in_orbit",
+          "type": "i64",
+          "semantic": "bool",
+          "provider": "toggle_optional",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "-1",
+            "0",
+            "1"
+          ],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "include_in_builder",
+          "type": "i64",
+          "semantic": "bool",
+          "provider": "toggle_optional",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "-1",
+            "0",
+            "1"
+          ],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "cancel_construction",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "item_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "construction_queue",
+          "entity": "construction_item",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "collect_data",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "project_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "available_special_projects",
+          "entity": "special_project",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "system_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "known_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "excavate_site",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "site_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "excavatable_sites",
+          "entity": "archaeological_site",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "explore_bypass",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "bypass_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "known_bypasses",
+          "entity": "bypass",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "use_bypass",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "bypass_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "known_bypasses",
+          "entity": "bypass",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "to_system_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "known_systems",
+          "entity": "system",
+          "depends_on": [
+            "bypass_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "upgrade_megastructure",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "megastructure_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_megastructures",
+          "entity": "megastructure",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "type_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "megastructure_upgrades",
+          "entity": "megastructure_type",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "build_megastructure",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "type_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "buildable_megastructures",
+          "entity": "megastructure_type",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "planet_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "system_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "known_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        },
+        {
+          "name": "toward_system_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "known_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "build_ship",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "design_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "buildable_ship_designs",
+          "entity": "ship_design",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "starbase_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "owned_starbases",
+          "entity": "starbase",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        },
+        {
+          "name": "system_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "known_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        },
+        {
+          "name": "count",
+          "type": "u32",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            100000
+          ]
+        },
+        {
+          "name": "species_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "owned_species",
+          "entity": "species",
+          "depends_on": [],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false,
+          "range": [
+            -1,
+            16777215
+          ]
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "create_ship_design",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "ship_size",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "ship_hull_sizes",
+          "entity": "ship_size",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "semantic": "text",
+          "provider": "generated_name",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": true
+        },
+        {
+          "name": "slots",
+          "type": "str",
+          "semantic": "structured",
+          "provider": "design_slots",
+          "entity": "ship_section_slot",
+          "depends_on": [
+            "ship_size",
+            "design_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "cores",
+          "type": "str",
+          "semantic": "structured",
+          "provider": "design_cores",
+          "entity": "ship_core_component",
+          "depends_on": [
+            "ship_size",
+            "design_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "update_ship_design",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "design_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_ship_designs",
+          "entity": "ship_design",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "semantic": "text",
+          "provider": "generated_name",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": true
+        },
+        {
+          "name": "slots",
+          "type": "str",
+          "semantic": "structured",
+          "provider": "design_slots",
+          "entity": "ship_section_slot",
+          "depends_on": [
+            "ship_size",
+            "design_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "cores",
+          "type": "str",
+          "semantic": "structured",
+          "provider": "design_cores",
+          "entity": "ship_core_component",
+          "depends_on": [
+            "ship_size",
+            "design_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "set_fleet_template_quota",
+      "country_param": 0,
+      "ai_queue_compatible": false,
+      "ai_incompatible_reason": "direct fleet-template memory mutation without an engine command/queue validation",
+      "maturity": 1,
+      "maturity_label": "L1_Executable",
+      "maturity_notes": "L1 Executable only: direct fleet-template memory mutation without an engine command/queue validation",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "design_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_ship_designs",
+          "entity": "ship_design",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "target_quota",
+          "type": "u32",
+          "semantic": "value",
+          "provider": "",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "resolve_event",
+      "country_param": 255,
+      "ai_queue_compatible": false,
+      "ai_incompatible_reason": "player UI/event window interaction; requires local UI context (sync/MCP only)",
+      "maturity": 1,
+      "maturity_label": "L1_Executable",
+      "maturity_notes": "L1 Executable only: player UI/event window interaction; requires local UI context (sync/MCP only)",
+      "params": [
+        {
+          "name": "window_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "active_event_windows",
+          "entity": "event_window",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "option_index",
+          "type": "u32",
+          "semantic": "number",
+          "provider": "event_window_options",
+          "entity": "",
+          "depends_on": [
+            "window_id"
+          ],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "open_notification",
+      "country_param": 255,
+      "ai_queue_compatible": false,
+      "ai_incompatible_reason": "player UI/event window interaction; requires local UI context (sync/MCP only)",
+      "maturity": 1,
+      "maturity_label": "L1_Executable",
+      "maturity_notes": "L1 Executable only: player UI/event window interaction; requires local UI context (sync/MCP only)",
+      "params": [
+        {
+          "name": "index",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "notifications",
+          "entity": "notification",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "open_alert",
+      "country_param": 255,
+      "ai_queue_compatible": false,
+      "ai_incompatible_reason": "player UI/event window interaction; requires local UI context (sync/MCP only)",
+      "maturity": 1,
+      "maturity_label": "L1_Executable",
+      "maturity_notes": "L1 Executable only: player UI/event window interaction; requires local UI context (sync/MCP only)",
+      "params": [
+        {
+          "name": "alert_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "alerts",
+          "entity": "alert",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "set_colony_designation",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "designation_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_designations",
+          "entity": "colony_type",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "set_policy",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "policy_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_policy_groups",
+          "entity": "policy_group",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "option_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_policy_options",
+          "entity": "policy_option",
+          "depends_on": [
+            "policy_key"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "resettle_population",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "pop_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "resettle_pops",
+          "entity": "pop_group",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "target_planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "research_anomaly",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_science_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "researchable_anomalies",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "research_special_project",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "project_id",
+          "type": "i64",
+          "semantic": "entity_ref",
+          "provider": "available_special_projects",
+          "entity": "special_project",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "fly_fleet_to_coordinates",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "system_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "surveyable_systems",
+          "entity": "system",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "x",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            -1000000000000000,
+            1000000000000000
+          ]
+        },
+        {
+          "name": "y",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            -1000000000000000,
+            1000000000000000
+          ]
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "queue_to_front",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "merge_fleets",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_ids",
+          "type": "u32[]",
+          "semantic": "entity_set",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "mia_reinforce",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "cancel_orders",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "set_fleet_ground_support_stance",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "stance_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "ground_support_stances",
+          "entity": "bombardment_stance",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "hire_and_assign_leader",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "leader_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "leader_pool",
+          "entity": "leader",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "assignment_type",
+          "type": "u32",
+          "semantic": "enum",
+          "provider": "leader_assignments",
+          "entity": "assignment_type",
+          "depends_on": [],
+          "choices": [
+            "ruler",
+            "governor",
+            "scientist",
+            "admiral",
+            "general",
+            "official",
+            "spy",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "target_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "leader_assign_targets",
+          "entity": "entity",
+          "depends_on": [
+            "assignment_type"
+          ],
+          "choices": [],
+          "default": "-1",
+          "optional": true,
+          "auto": false
+        },
+        {
+          "name": "reset_cooldown",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "activate_ascension_perk",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "perk_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "available_ascension_perks",
+          "entity": "ascension_perk",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "return_fleet",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "fleet_ids",
+          "type": "u32[]",
+          "semantic": "entity_set",
+          "provider": "owned_fleets",
+          "entity": "fleet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "queue",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "downgrade_building",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "building_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_buildings",
+          "entity": "building",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "name": "destroy_building",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "building_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_buildings",
+          "entity": "building",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "name": "toggle_building_enabled",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "building_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_buildings",
+          "entity": "building",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "name": "set_job_automated_workforce_limit",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "job_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "planet_jobs",
+          "entity": "job_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "limit",
+          "type": "i64",
+          "semantic": "number",
+          "provider": "integer",
+          "entity": "",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false,
+          "range": [
+            -1,
+            100000
+          ]
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "name": "set_job_favorite",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "job_key",
+          "type": "str",
+          "semantic": "static_ref",
+          "provider": "planet_jobs",
+          "entity": "job_type",
+          "depends_on": [
+            "planet_id"
+          ],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "enabled",
+          "type": "u32",
+          "semantic": "bool",
+          "provider": "boolean",
+          "entity": "",
+          "depends_on": [],
+          "choices": [
+            "0",
+            "1"
+          ],
+          "default": "0",
+          "optional": false,
+          "auto": false,
+          "range": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "name": "assign_governor",
+      "country_param": 0,
+      "ai_queue_compatible": true,
+      "ai_incompatible_reason": "",
+      "maturity": 2,
+      "maturity_label": "L2_Learnable",
+      "maturity_notes": "L2 Learnable: shared Action Registry AI executor, param semantics, candidate providers, observation and generic receipts",
+      "params": [
+        {
+          "name": "country_id",
+          "type": "u32",
+          "semantic": "subject",
+          "provider": "controller_injected",
+          "entity": "country",
+          "depends_on": [],
+          "choices": [],
+          "default": "0",
+          "optional": false,
+          "auto": true,
+          "range": [
+            0,
+            16777215
+          ]
+        },
+        {
+          "name": "planet_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "owned_planets",
+          "entity": "planet",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        },
+        {
+          "name": "leader_id",
+          "type": "u32",
+          "semantic": "entity_ref",
+          "provider": "hired_leaders",
+          "entity": "leader",
+          "depends_on": [],
+          "choices": [],
+          "default": "",
+          "optional": false,
+          "auto": false
+        }
+      ]
+    }
+  ]
+}

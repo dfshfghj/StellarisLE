@@ -1,0 +1,14 @@
+# 大文件不进版本库（可按需保留）
+stellaris-linux-elf
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+decompiled/
+*.png
+!docs/images/*.png
+__pycache__/
+*.pyc
+*.log

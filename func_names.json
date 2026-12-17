@@ -1,0 +1,8854 @@
+{
+"0x96D0B0": [
+"main.cpp"
+],
+"0x96D780": [
+"main.cpp"
+],
+"0x9D4C60": [
+"alert_type.cpp"
+],
+"0x9DB990": [
+"galaxy_configuration.cpp"
+],
+"0x9DC4C0": [
+"galaxy_configuration.cpp"
+],
+"0x9DE9E0": [
+"galaxy_configuration.cpp"
+],
+"0x9DF330": [
+"galaxy_configuration.cpp"
+],
+"0x9DF910": [
+"galaxy_configuration.cpp"
+],
+"0x9E07A0": [
+"galaxy_configuration.cpp"
+],
+"0x9E0D00": [
+"galaxy_configuration.cpp"
+],
+"0x9E11B0": [
+"galaxy_configuration.cpp"
+],
+"0x9E1680": [
+"galaxy_configuration.cpp"
+],
+"0x9E1AF0": [
+"galaxy_configuration.cpp"
+],
+"0x9E2B40": [
+"galaxy_configuration.cpp"
+],
+"0x9F6C00": [
+"game_application.cpp"
+],
+"0x9F8C80": [
+"game_application.cpp"
+],
+"0x9FA940": [
+"game_application.cpp"
+],
+"0x9FD630": [
+"game_application.cpp"
+],
+"0xB29DF0": [
+"game_concept_type.cpp"
+],
+"0xB2A350": [
+"game_concept_type.cpp"
+],
+"0xB2A9B0": [
+"game_concept_type.cpp"
+],
+"0xB2B880": [
+"game_concept_type.cpp"
+],
+"0xB2B9B0": [
+"game_concept_type.cpp"
+],
+"0xB2BDF0": [
+"game_concept_type.cpp"
+],
+"0xB32540": [
+"game_database.cpp"
+],
+"0xB32CD0": [
+"game_enums.cpp"
+],
+"0xB32D40": [
+"game_enums.cpp"
+],
+"0xB34080": [
+"game_enums.cpp"
+],
+"0xB34D80": [
+"game_enums.cpp"
+],
+"0xB34DF0": [
+"game_enums.cpp"
+],
+"0xB352A0": [
+"game_enums.cpp"
+],
+"0xB35320": [
+"game_enums.cpp"
+],
+"0xB363C0": [
+"game_rules.cpp"
+],
+"0xB36960": [
+"game_rules.cpp"
+],
+"0xB6EB40": [
+"game_text.cpp"
+],
+"0xB6F5A0": [
+"game_text.cpp"
+],
+"0xB72630": [
+"game_text.cpp"
+],
+"0xB749B0": [
+"game_text.cpp"
+],
+"0xB7A640": [
+"game_util.cpp"
+],
+"0xB7A740": [
+"game_util.cpp"
+],
+"0xB7A840": [
+"game_util.cpp"
+],
+"0xB7BB40": [
+"game_util.cpp"
+],
+"0xB8D370": [
+"gamestate.cpp"
+],
+"0xB94FC0": [
+"gamestate.cpp"
+],
+"0xB99610": [
+"gamestate.cpp"
+],
+"0xB9C3F0": [
+"gamestate.cpp"
+],
+"0xBB2BD0": [
+"gamestate.cpp"
+],
+"0xBB57B0": [
+"gamestate.cpp"
+],
+"0xBB6840": [
+"gamestate.cpp"
+],
+"0xBC00D0": [
+"gamestate.cpp"
+],
+"0xBC61E0": [
+"gamestate.cpp"
+],
+"0xBC7F80": [
+"gamestate.cpp"
+],
+"0xBCA940": [
+"gamestate.cpp"
+],
+"0xBCAD40": [
+"gamestate.cpp"
+],
+"0xBCAEE0": [
+"gamestate.cpp"
+],
+"0xBCBB00": [
+"gamestate.cpp"
+],
+"0xBCC120": [
+"gamestate.cpp"
+],
+"0xBCD450": [
+"gamestate.cpp"
+],
+"0xBCE2F0": [
+"gamestate.cpp"
+],
+"0xBCE460": [
+"gamestate.cpp"
+],
+"0xBCEF70": [
+"gamestate.cpp"
+],
+"0xBCF020": [
+"gamestate.cpp"
+],
+"0xBD0DD0": [
+"gamestate.cpp"
+],
+"0xBD2BE0": [
+"gamestate.cpp"
+],
+"0xBD3180": [
+"gamestate.cpp"
+],
+"0xC9AD50": [
+"gamestatetimer.cpp"
+],
+"0xC9C2B0": [
+"government.cpp"
+],
+"0xC9CF30": [
+"government.cpp"
+],
+"0xC9D790": [
+"government.cpp"
+],
+"0xC9E4C0": [
+"government.cpp"
+],
+"0xC9E8D0": [
+"government.cpp"
+],
+"0xC9EC90": [
+"government.cpp"
+],
+"0xCA3440": [
+"government_authority_type.cpp"
+],
+"0xCA4E60": [
+"government_authority_type.cpp"
+],
+"0xCA51F0": [
+"government_authority_type.cpp"
+],
+"0xCA5300": [
+"government_authority_type.cpp"
+],
+"0xCB22D0": [
+"government_civic_type.cpp"
+],
+"0xCB3360": [
+"government_civic_type.cpp"
+],
+"0xCB3C10": [
+"government_civic_type.cpp"
+],
+"0xCB3D10": [
+"government_civic_type.cpp"
+],
+"0xCB3F90": [
+"government_civic_type.cpp"
+],
+"0xCB4070": [
+"government_civic_type.cpp"
+],
+"0xCB43D0": [
+"government_civic_type.cpp"
+],
+"0xCB4780": [
+"government_civic_type.cpp"
+],
+"0xCB4890": [
+"government_civic_type.cpp"
+],
+"0xCB4C40": [
+"government_civic_type.cpp"
+],
+"0xCB6B60": [
+"government_civic_type.cpp"
+],
+"0xCB7530": [
+"government_civic_type.cpp"
+],
+"0xCB8170": [
+"government_civic_type.cpp"
+],
+"0xCB9D00": [
+"government_civic_type.cpp"
+],
+"0xCBA020": [
+"government_civic_type.cpp"
+],
+"0xCBDC70": [
+"government_councilor_type.cpp"
+],
+"0xCC0C90": [
+"government_councilor_type.cpp"
+],
+"0xCC2890": [
+"government_restrictions.cpp"
+],
+"0xCC7D70": [
+"government_restrictions.cpp"
+],
+"0xCC8040": [
+"government_restrictions.cpp"
+],
+"0xCC8310": [
+"government_restrictions.cpp"
+],
+"0xCC85E0": [
+"government_restrictions.cpp"
+],
+"0xCC88B0": [
+"government_restrictions.cpp"
+],
+"0xCC8B80": [
+"government_restrictions.cpp"
+],
+"0xCC8E50": [
+"government_restrictions.cpp"
+],
+"0xCC9120": [
+"government_restrictions.cpp"
+],
+"0xCC93F0": [
+"government_restrictions.cpp"
+],
+"0xCC96C0": [
+"government_restrictions.cpp"
+],
+"0xCC9990": [
+"government_restrictions.cpp"
+],
+"0xCD61D0": [
+"government_restrictions.cpp"
+],
+"0xCD6640": [
+"government_restrictions.cpp"
+],
+"0xCD6AB0": [
+"government_restrictions.cpp"
+],
+"0xCD6D70": [
+"government_restrictions.cpp"
+],
+"0xCD7030": [
+"government_restrictions.cpp"
+],
+"0xCD72F0": [
+"government_restrictions.cpp"
+],
+"0xCD7760": [
+"government_restrictions.cpp"
+],
+"0xCD7BD0": [
+"government_restrictions.cpp"
+],
+"0xCD8040": [
+"government_restrictions.cpp"
+],
+"0xCD84F0": [
+"government_restrictions.cpp"
+],
+"0xCD8960": [
+"government_restrictions.cpp"
+],
+"0xCE5E70": [
+"government_type.cpp"
+],
+"0xCEA680": [
+"grand_archive_module.cpp"
+],
+"0xCEAD00": [
+"grand_archive_module.cpp"
+],
+"0xCED970": [
+"grand_archive_module.cpp"
+],
+"0xCEDBA0": [
+"grand_archive_module.cpp"
+],
+"0xCEEDF0": [
+"grand_archive_module.cpp"
+],
+"0xCEF3B0": [
+"grand_archive_module.cpp"
+],
+"0xCF0C20": [
+"grand_archive_module.cpp"
+],
+"0xCF29B0": [
+"grand_archive_module.cpp"
+],
+"0xD020C0": [
+"graphical_culture.cpp"
+],
+"0xD08670": [
+"ground_combat.cpp"
+],
+"0xD096D0": [
+"ground_combat.cpp"
+],
+"0xD0AB40": [
+"ground_combat.cpp"
+],
+"0xD0CF30": [
+"hotjoincheck.cpp"
+],
+"0xD0D410": [
+"hotjoincheck.cpp"
+],
+"0xD0D700": [
+"hotjoincheck.cpp"
+],
+"0xD0D9C0": [
+"hotjoincheck.cpp"
+],
+"0xD0DD10": [
+"hotjoincheck.cpp"
+],
+"0xD14860": [
+"hyperlane.cpp"
+],
+"0xD14FD0": [
+"hyperlane.cpp"
+],
+"0xD1BCA0": [
+"ideology.cpp"
+],
+"0xD1BFB0": [
+"ideology.cpp"
+],
+"0xD1C300": [
+"ideology.cpp"
+],
+"0xD1C4B0": [
+"ideology.cpp"
+],
+"0xD1DCC0": [
+"ideology.cpp"
+],
+"0xD1F3A0": [
+"ideology.cpp"
+],
+"0xD20020": [
+"ideology.cpp"
+],
+"0xD21500": [
+"ideology.cpp"
+],
+"0xD22140": [
+"ideology.cpp"
+],
+"0xD26EF0": [
+"ideology.cpp"
+],
+"0xD27120": [
+"ideology.cpp"
+],
+"0xD27EB0": [
+"ideology.cpp"
+],
+"0xD45170": [
+"ideology_action.cpp"
+],
+"0xD49EE0": [
+"ideology_flag.cpp"
+],
+"0xD4D8F0": [
+"ideology_module.cpp"
+],
+"0xD4E220": [
+"ideology_module.cpp"
+],
+"0xD4EBF0": [
+"ideology_module.cpp"
+],
+"0xD4EF50": [
+"ideology_module.cpp"
+],
+"0xD4F850": [
+"ideology_module.cpp"
+],
+"0xD50EA0": [
+"ideology_module.cpp"
+],
+"0xD51610": [
+"ideology_module.cpp"
+],
+"0xD6E590": [
+"ideology_type.cpp"
+],
+"0xD7B300": [
+"ingameidler.cpp"
+],
+"0xD877B0": [
+"ingameidler.cpp"
+],
+"0xD8A550": [
+"ingameidler.cpp"
+],
+"0xD8AA50": [
+"ingameidler.cpp"
+],
+"0xDA0960": [
+"ingamelobby.cpp"
+],
+"0xDA2AE0": [
+"ingamelobby.cpp"
+],
+"0xDA30A0": [
+"ingamelobby.cpp"
+],
+"0xDA3AD0": [
+"ingamelobby.cpp"
+],
+"0xDA41C0": [
+"ingamelobby.cpp"
+],
+"0xDA4D30": [
+"ingamelobby.cpp"
+],
+"0xDA55E0": [
+"ingamelobby.cpp"
+],
+"0xDA7710": [
+"ingamelobby.cpp"
+],
+"0xDAD2B0": [
+"ingamempcommands.cpp"
+],
+"0xDAE6A0": [
+"ingamempcommands.cpp"
+],
+"0xDC1CA0": [
+"intel_database.cpp"
+],
+"0xDC2DC0": [
+"intel_database.cpp"
+],
+"0xDC6F50": [
+"intel_manager.cpp"
+],
+"0xDC74B0": [
+"intel_manager.cpp"
+],
+"0xDCDEE0": [
+"job_type.cpp"
+],
+"0xDCE450": [
+"job_type.cpp"
+],
+"0xDCF6E0": [
+"job_type.cpp"
+],
+"0xDD7570": [
+"job_type.cpp"
+],
+"0xDF3640": [
+"layered_icon.cpp"
+],
+"0xDF5B10": [
+"leader.cpp"
+],
+"0xDF69C0": [
+"leader.cpp"
+],
+"0xDF78A0": [
+"leader.cpp"
+],
+"0xDF8420": [
+"leader.cpp"
+],
+"0xDF84A0": [
+"leader.cpp"
+],
+"0xDF9940": [
+"leader.cpp"
+],
+"0xDFA160": [
+"leader.cpp"
+],
+"0xDFA750": [
+"leader.cpp"
+],
+"0xDFAA60": [
+"leader.cpp"
+],
+"0xDFB310": [
+"leader.cpp"
+],
+"0xDFEDB0": [
+"leader.cpp"
+],
+"0xE00280": [
+"leader.cpp"
+],
+"0xE09CB0": [
+"leader.cpp"
+],
+"0xE0A970": [
+"leader.cpp"
+],
+"0xE0AEE0": [
+"leader.cpp"
+],
+"0xE0CF30": [
+"leader.cpp"
+],
+"0xE0D750": [
+"leader.cpp"
+],
+"0xE0F3A0": [
+"leader.cpp"
+],
+"0xE0F950": [
+"leader.cpp"
+],
+"0xE0FA60": [
+"leader.cpp"
+],
+"0xE10780": [
+"leader.cpp"
+],
+"0xE11A40": [
+"leader.cpp"
+],
+"0xE12580": [
+"leader.cpp"
+],
+"0xE24FC0": [
+"leader_class.cpp"
+],
+"0xE29C80": [
+"leader_country_module.cpp"
+],
+"0xE2A9F0": [
+"leader_country_module.cpp"
+],
+"0xE2CE60": [
+"leader_country_module.cpp"
+],
+"0xE31730": [
+"leader_location.cpp"
+],
+"0xE39F00": [
+"localization_util.cpp"
+],
+"0xE3B6B0": [
+"logempirestats.cpp"
+],
+"0xE42300": [
+"market.cpp"
+],
+"0xE4A630": [
+"meantimetohappen.cpp"
+],
+"0xE4A830": [
+"meantimetohappen.cpp"
+],
+"0xE4A8A0": [
+"meantimetohappen.cpp"
+],
+"0xE4A920": [
+"meantimetohappen.cpp"
+],
+"0xE4C3C0": [
+"meantimetohappen.cpp"
+],
+"0xE4C860": [
+"meantimetohappen.cpp"
+],
+"0xE4CCE0": [
+"meantimetohappen.cpp"
+],
+"0xE4D100": [
+"meantimetohappen.cpp"
+],
+"0xE4D270": [
+"meantimetohappen.cpp"
+],
+"0xE4D310": [
+"meantimetohappen.cpp"
+],
+"0xE4DBE0": [
+"meantimetohappen.cpp"
+],
+"0xE4E3D0": [
+"meantimetohappen.cpp"
+],
+"0xE4F570": [
+"meantimetohappen.cpp"
+],
+"0xE52280": [
+"meantimetohappen_scaled.cpp"
+],
+"0xE527E0": [
+"meantimetohappen_scaled.cpp"
+],
+"0xE52A30": [
+"meantimetohappen_scaled.cpp"
+],
+"0xE53080": [
+"meantimetohappen_scaled.cpp"
+],
+"0xE547D0": [
+"megastructure_module_type.cpp"
+],
+"0xE5DC10": [
+"message_system.cpp"
+],
+"0xE61CF0": [
+"message_system.cpp"
+],
+"0xE65070": [
+"message_system.cpp"
+],
+"0xE68110": [
+"message_system.cpp"
+],
+"0xE7A0A0": [
+"metascript.cpp"
+],
+"0xE7A7B0": [
+"metascript.cpp"
+],
+"0xE7CC50": [
+"missile.cpp"
+],
+"0xE7E020": [
+"missile.cpp"
+],
+"0xE7E2E0": [
+"missile.cpp"
+],
+"0xE7E770": [
+"missile.cpp"
+],
+"0xE7E7D0": [
+"missile.cpp"
+],
+"0xE7ED60": [
+"missile.cpp"
+],
+"0xE80CF0": [
+"mission.cpp"
+],
+"0xE811D0": [
+"mission.cpp"
+],
+"0xE81860": [
+"mission.cpp"
+],
+"0xE81D00": [
+"mission.cpp"
+],
+"0xE82070": [
+"mission.cpp"
+],
+"0xE824A0": [
+"mission.cpp"
+],
+"0xE82860": [
+"mission.cpp"
+],
+"0xE83C80": [
+"mission.cpp"
+],
+"0xE85130": [
+"mission.cpp"
+],
+"0xE870C0": [
+"mission_type.cpp"
+],
+"0xE9CF90": [
+"modifier.cpp"
+],
+"0xE9E620": [
+"modifier.cpp"
+],
+"0xE9EEC0": [
+"modifier.cpp"
+],
+"0xEA2190": [
+"modifier.cpp"
+],
+"0xEACA80": [
+"musicmanager.cpp"
+],
+"0xEAF230": [
+"mutation.cpp"
+],
+"0xEAF680": [
+"mutation.cpp"
+],
+"0xEB08E0": [
+"mutation.cpp"
+],
+"0xEB31C0": [
+"namelist.cpp"
+],
+"0xEB3D00": [
+"namelist.cpp"
+],
+"0xEB4610": [
+"namelist.cpp"
+],
+"0xEB5E40": [
+"namelist.cpp"
+],
+"0xEB6450": [
+"namelist.cpp"
+],
+"0xEB6F20": [
+"namelist.cpp"
+],
+"0xEB7400": [
+"namelist.cpp"
+],
+"0xEB7710": [
+"namelist.cpp"
+],
+"0xEB7FC0": [
+"namelist.cpp"
+],
+"0xEB8740": [
+"namelist.cpp"
+],
+"0xEB8870": [
+"namelist.cpp"
+],
+"0xEB8A40": [
+"namelist.cpp"
+],
+"0xEB8B60": [
+"namelist.cpp"
+],
+"0xEB8C90": [
+"namelist.cpp"
+],
+"0xEB8D10": [
+"namelist.cpp"
+],
+"0xEB9070": [
+"namelist.cpp"
+],
+"0xEB9220": [
+"namelist.cpp"
+],
+"0xEB9400": [
+"namelist.cpp"
+],
+"0xEBACF0": [
+"namelist.cpp"
+],
+"0xEBAD80": [
+"namelist.cpp"
+],
+"0xEBB440": [
+"namelist.cpp"
+],
+"0xEBC430": [
+"namelist.cpp"
+],
+"0xEBE1A0": [
+"namelist.cpp"
+],
+"0xEBF990": [
+"namelist.cpp"
+],
+"0xEC8EB0": [
+"notification_modifier_type.cpp"
+],
+"0xEC9050": [
+"notification_modifier_type.cpp"
+],
+"0xEC9B50": [
+"objective_counter.cpp"
+],
+"0xEC9D60": [
+"objective_counter.cpp"
+],
+"0xECC2E0": [
+"observation_station_missions.cpp"
+],
+"0xED2840": [
+"onaction.cpp"
+],
+"0xED2CA0": [
+"onaction.cpp"
+],
+"0xED2F50": [
+"onaction.cpp"
+],
+"0xED2FF0": [
+"onaction.cpp"
+],
+"0xED3170": [
+"onaction.cpp"
+],
+"0xED34A0": [
+"onaction.cpp"
+],
+"0xEDA000": [
+"oos_checksums.cpp"
+],
+"0xEDD8C0": [
+"oos_commands.cpp"
+],
+"0xEDE3C0": [
+"oos_commands.cpp"
+],
+"0xEE57C0": [
+"opinion_modifier.cpp"
+],
+"0xEE6A90": [
+"opinion_modifier.cpp"
+],
+"0xEE8BD0": [
+"opinion_modifier.cpp"
+],
+"0xF19420": [
+"overclock_type.cpp"
+],
+"0xF196C0": [
+"overclock_type.cpp"
+],
+"0xF1BEA0": [
+"ownership_limits.cpp"
+],
+"0xF1E860": [
+"patron_calling.cpp"
+],
+"0xF1F650": [
+"patron_calling.cpp"
+],
+"0xF1FD20": [
+"patron_calling.cpp"
+],
+"0xF204D0": [
+"patron_calling.cpp"
+],
+"0xF22700": [
+"patron_deed.cpp"
+],
+"0xF23D90": [
+"patron_objective.cpp"
+],
+"0xF27C80": [
+"patron_relation.cpp"
+],
+"0xF27DD0": [
+"patron_relation.cpp"
+],
+"0xF27EC0": [
+"patron_relation.cpp"
+],
+"0xF28010": [
+"patron_relation.cpp"
+],
+"0xF280A0": [
+"patron_relation.cpp"
+],
+"0xF28730": [
+"patron_relation.cpp"
+],
+"0xF290A0": [
+"patron_relation.cpp"
+],
+"0xF2A3C0": [
+"patron_relation.cpp"
+],
+"0xF2ABD0": [
+"patron_relation.cpp"
+],
+"0xF2BE20": [
+"patron_relation.cpp"
+],
+"0xF2D570": [
+"patron_relation.cpp"
+],
+"0xF2D670": [
+"patron_relation.cpp"
+],
+"0xF2D700": [
+"patron_relation.cpp"
+],
+"0xF32C80": [
+"patron_type.cpp"
+],
+"0xF33080": [
+"patron_type.cpp"
+],
+"0xF33FD0": [
+"patron_type.cpp"
+],
+"0xF35430": [
+"patron_type.cpp"
+],
+"0xF36AD0": [
+"peaceoffer.cpp"
+],
+"0xF398A0": [
+"persistent_name.cpp"
+],
+"0xF39DD0": [
+"persistent_name.cpp"
+],
+"0xF3A610": [
+"persistent_name.cpp"
+],
+"0xF3B1D0": [
+"persistent_name.cpp"
+],
+"0xF3B3B0": [
+"persistent_name.cpp"
+],
+"0xF3BC60": [
+"persistent_name.cpp"
+],
+"0xF3C3B0": [
+"persistent_name.cpp"
+],
+"0xF3CD50": [
+"persistent_name.cpp"
+],
+"0xF42970": [
+"persistent_name_custom.cpp"
+],
+"0xF44A10": [
+"persistent_name_custom.cpp"
+],
+"0xF470C0": [
+"pingmap.cpp"
+],
+"0xF47480": [
+"pingmap.cpp"
+],
+"0xF47500": [
+"pingmap.cpp"
+],
+"0xF4BB60": [
+"planet_armies.cpp"
+],
+"0xF4CC40": [
+"pointofinterest.cpp"
+],
+"0xF4DBA0": [
+"policy.cpp"
+],
+"0xF4E260": [
+"policy.cpp"
+],
+"0xF4E950": [
+"policy.cpp"
+],
+"0xF4EBE0": [
+"policy.cpp"
+],
+"0xF518F0": [
+"policy.cpp"
+],
+"0xF52F10": [
+"policy.cpp"
+],
+"0xF53760": [
+"policy.cpp"
+],
+"0xF53AA0": [
+"policy.cpp"
+],
+"0xF60690": [
+"pop.cpp"
+],
+"0xF64F10": [
+"pop.cpp"
+],
+"0xF66CF0": [
+"pop.cpp"
+],
+"0xF67A30": [
+"pop.cpp"
+],
+"0xF6ABC0": [
+"pop.cpp"
+],
+"0xF6D2F0": [
+"pop.cpp"
+],
+"0xF6ED10": [
+"pop.cpp"
+],
+"0xF6EE20": [
+"pop.cpp"
+],
+"0xF6F8B0": [
+"pop.cpp"
+],
+"0xF6F970": [
+"pop.cpp"
+],
+"0xF6FA00": [
+"pop.cpp"
+],
+"0xF702B0": [
+"pop.cpp"
+],
+"0xF826E0": [
+"pop_category.cpp"
+],
+"0xF82B00": [
+"pop_category.cpp"
+],
+"0xF84B70": [
+"pop_category.cpp"
+],
+"0xF8BEC0": [
+"pop_faction.cpp"
+],
+"0xF8C100": [
+"pop_faction.cpp"
+],
+"0xF8C230": [
+"pop_faction.cpp"
+],
+"0xF8C440": [
+"pop_faction.cpp"
+],
+"0xF93A80": [
+"pop_faction_action.cpp"
+],
+"0xF96290": [
+"pop_faction_type.cpp"
+],
+"0xF96AD0": [
+"pop_faction_type.cpp"
+],
+"0xF9C050": [
+"pop_factions_country_module.cpp"
+],
+"0xF9C290": [
+"pop_factions_country_module.cpp"
+],
+"0xF9F590": [
+"pop_factions_country_module.cpp"
+],
+"0xFCBC20": [
+"prescripted_species.cpp"
+],
+"0xFCD6A0": [
+"prescripted_systems.cpp"
+],
+"0xFCDF50": [
+"prescripted_systems.cpp"
+],
+"0xFCECF0": [
+"prescripted_systems.cpp"
+],
+"0xFD0350": [
+"prescripted_systems.cpp"
+],
+"0xFD0410": [
+"prescripted_systems.cpp"
+],
+"0xFD0F30": [
+"prescripted_systems.cpp"
+],
+"0xFD1160": [
+"prescripted_systems.cpp"
+],
+"0xFD1FE0": [
+"prescripted_systems.cpp"
+],
+"0xFD2720": [
+"prescripted_systems.cpp"
+],
+"0xFD2E80": [
+"prescripted_systems.cpp"
+],
+"0xFD43A0": [
+"prescripted_systems.cpp"
+],
+"0xFD7C30": [
+"psionic_aura.cpp"
+],
+"0xFD7FB0": [
+"psionic_aura.cpp"
+],
+"0xFD81C0": [
+"psionic_aura.cpp"
+],
+"0xFD8B70": [
+"psionic_aura.cpp"
+],
+"0xFD8EA0": [
+"psionic_aura.cpp"
+],
+"0xFDBBB0": [
+"psionic_aura.cpp"
+],
+"0xFE28C0": [
+"psionic_aura_type.cpp"
+],
+"0xFE7710": [
+"randomnamedatabase.cpp"
+],
+"0xFE9E00": [
+"randomnamedatabase.cpp"
+],
+"0xFEA860": [
+"randomnamedatabase.cpp"
+],
+"0xFEB070": [
+"randomnamedatabase.cpp"
+],
+"0xFEC2E0": [
+"randomnamedatabase.cpp"
+],
+"0xFEC9C0": [
+"randomnamedatabase.cpp"
+],
+"0xFECBE0": [
+"randomnamedatabase.cpp"
+],
+"0xFECE00": [
+"randomnamedatabase.cpp"
+],
+"0xFED020": [
+"randomnamedatabase.cpp"
+],
+"0xFED3C0": [
+"randomnamedatabase.cpp"
+],
+"0xFED5E0": [
+"randomnamedatabase.cpp"
+],
+"0xFED960": [
+"randomnamedatabase.cpp"
+],
+"0xFEDB40": [
+"randomnamedatabase.cpp"
+],
+"0xFEDE20": [
+"randomnamedatabase.cpp"
+],
+"0xFEF050": [
+"randomnamedatabase.cpp"
+],
+"0xFEF1B0": [
+"randomnamedatabase.cpp"
+],
+"0xFEF3A0": [
+"randomnamedatabase.cpp"
+],
+"0xFF0250": [
+"randomnamedatabase.cpp"
+],
+"0xFFB030": [
+"relation.cpp"
+],
+"0xFFB320": [
+"relation.cpp"
+],
+"0xFFC2D0": [
+"relation.cpp"
+],
+"0x100B8E0": [
+"resolution.cpp"
+],
+"0x100BEF0": [
+"resolution.cpp"
+],
+"0x100F740": [
+"resolution.cpp"
+],
+"0x1010270": [
+"resolution.cpp"
+],
+"0x1013530": [
+"resolution.cpp"
+],
+"0x101AE30": [
+"resolution_breach_data.cpp"
+],
+"0x10254E0": [
+"resourceutil.cpp"
+],
+"0x1028150": [
+"save_and_load.cpp"
+],
+"0x1029200": [
+"save_and_load.cpp"
+],
+"0x102A110": [
+"save_and_load.cpp"
+],
+"0x1030C90": [
+"save_game_task.cpp"
+],
+"0x103D300": [
+"scripted_action.cpp"
+],
+"0x103DA90": [
+"scripted_action.cpp"
+],
+"0x103DBE0": [
+"scripted_action.cpp"
+],
+"0x104BA10": [
+"scripted_modifier.cpp"
+],
+"0x104D070": [
+"scriptedeffect.cpp"
+],
+"0x104EB20": [
+"scriptedtrigger.cpp"
+],
+"0x10508C0": [
+"scriptvalue.cpp"
+],
+"0x1050CC0": [
+"scriptvalue.cpp"
+],
+"0x10538C0": [
+"secondary_species_data.cpp"
+],
+"0x1054B60": [
+"section.cpp"
+],
+"0x1055450": [
+"section.cpp"
+],
+"0x105C830": [
+"sector_manager.cpp"
+],
+"0x106AC30": [
+"ship_design_manager.cpp"
+],
+"0x106E050": [
+"ship_of_size_limit.cpp"
+],
+"0x107CDB0": [
+"shroud_module.cpp"
+],
+"0x107D630": [
+"shroud_module.cpp"
+],
+"0x107DB10": [
+"shroud_module.cpp"
+],
+"0x107EB90": [
+"shroud_module.cpp"
+],
+"0x107F180": [
+"shroud_module.cpp"
+],
+"0x1081A50": [
+"shroud_module.cpp"
+],
+"0x10892F0": [
+"shroud_delve_util.cpp"
+],
+"0x108A660": [
+"situation.cpp"
+],
+"0x108D500": [
+"situation.cpp"
+],
+"0x108DCF0": [
+"situation.cpp"
+],
+"0x108E120": [
+"situation.cpp"
+],
+"0x108EB60": [
+"situation.cpp"
+],
+"0x108EE20": [
+"situation.cpp"
+],
+"0x10903C0": [
+"situation.cpp"
+],
+"0x10921E0": [
+"situation.cpp"
+],
+"0x1096C00": [
+"situation_log_category.cpp"
+],
+"0x1096E80": [
+"situation_log_category.cpp"
+],
+"0x1097560": [
+"situation_log_category.cpp"
+],
+"0x109C710": [
+"situation_type.cpp"
+],
+"0x109D930": [
+"situation_type.cpp"
+],
+"0x109EFE0": [
+"situation_type.cpp"
+],
+"0x10A0D20": [
+"situation_type.cpp"
+],
+"0x10A6070": [
+"slave_market_manager.cpp"
+],
+"0x10A8E30": [
+"special_project_instance.cpp"
+],
+"0x10A97B0": [
+"special_project_instance.cpp"
+],
+"0x10AD200": [
+"special_project_instance.cpp"
+],
+"0x10AD430": [
+"special_project_instance.cpp"
+],
+"0x10AD550": [
+"special_project_instance.cpp"
+],
+"0x10AD720": [
+"special_project_instance.cpp"
+],
+"0x10AD8F0": [
+"special_project_instance.cpp"
+],
+"0x10ADAC0": [
+"special_project_instance.cpp"
+],
+"0x10ADC90": [
+"special_project_instance.cpp"
+],
+"0x10ADE60": [
+"special_project_instance.cpp"
+],
+"0x10AE610": [
+"special_project_instance.cpp"
+],
+"0x10AF0E0": [
+"special_project_instance.cpp"
+],
+"0x10B0880": [
+"special_project_instance.cpp"
+],
+"0x10B0B70": [
+"special_project_instance.cpp"
+],
+"0x10B1600": [
+"special_project_instance.cpp"
+],
+"0x10B17C0": [
+"special_project_instance.cpp"
+],
+"0x10B41D0": [
+"special_project_type.cpp"
+],
+"0x10B5BF0": [
+"special_project_type.cpp"
+],
+"0x10B6650": [
+"special_project_type.cpp"
+],
+"0x10B6790": [
+"special_project_type.cpp"
+],
+"0x10B70F0": [
+"special_project_type.cpp"
+],
+"0x10BBC90": [
+"special_project_type.cpp"
+],
+"0x10BD850": [
+"special_project_type.cpp"
+],
+"0x10BDBD0": [
+"special_project_type.cpp"
+],
+"0x10C4ED0": [
+"specialist_subject_type.cpp"
+],
+"0x10C51D0": [
+"specialist_subject_type.cpp"
+],
+"0x10CD960": [
+"species.cpp"
+],
+"0x10CE0A0": [
+"species.cpp"
+],
+"0x10CFCB0": [
+"species.cpp"
+],
+"0x10D21B0": [
+"species.cpp"
+],
+"0x10D2340": [
+"species.cpp"
+],
+"0x10D2CE0": [
+"species.cpp"
+],
+"0x10D30E0": [
+"species.cpp"
+],
+"0x10D69A0": [
+"species.cpp"
+],
+"0x10D82B0": [
+"species.cpp"
+],
+"0x10D94E0": [
+"species.cpp"
+],
+"0x10D9BE0": [
+"species.cpp"
+],
+"0x10DA5B0": [
+"species.cpp"
+],
+"0x10DA780": [
+"species.cpp"
+],
+"0x10DBEF0": [
+"species.cpp"
+],
+"0x10DD6D0": [
+"species.cpp"
+],
+"0x10E0620": [
+"species.cpp"
+],
+"0x10E70D0": [
+"species_class.cpp"
+],
+"0x10E7D70": [
+"species_class.cpp"
+],
+"0x10E9400": [
+"species_class.cpp"
+],
+"0x10E9750": [
+"species_class.cpp"
+],
+"0x10E9AA0": [
+"species_class.cpp"
+],
+"0x10E9DF0": [
+"species_class.cpp"
+],
+"0x10EA140": [
+"species_class.cpp"
+],
+"0x10EA490": [
+"species_class.cpp"
+],
+"0x10EA820": [
+"species_class.cpp"
+],
+"0x10EABB0": [
+"species_class.cpp"
+],
+"0x10EAF40": [
+"species_class.cpp"
+],
+"0x10EB2D0": [
+"species_class.cpp"
+],
+"0x10EB660": [
+"species_class.cpp"
+],
+"0x10EB9F0": [
+"species_class.cpp"
+],
+"0x10EBD80": [
+"species_class.cpp"
+],
+"0x10EC110": [
+"species_class.cpp"
+],
+"0x10EC4A0": [
+"species_class.cpp"
+],
+"0x10ECEF0": [
+"species_class.cpp"
+],
+"0x10EDB90": [
+"species_class.cpp"
+],
+"0x10F16B0": [
+"species_design.cpp"
+],
+"0x10F8590": [
+"species_portrait_category.cpp"
+],
+"0x10FB650": [
+"species_portrait_set.cpp"
+],
+"0x10FBA40": [
+"species_portrait_set.cpp"
+],
+"0x10FCBE0": [
+"species_portrait_set.cpp"
+],
+"0x10FDAF0": [
+"species_portrait_set.cpp"
+],
+"0x10FE670": [
+"species_portrait_set.cpp"
+],
+"0x110CF50": [
+"species_rights.cpp"
+],
+"0x110D4D0": [
+"species_rights.cpp"
+],
+"0x110D950": [
+"species_rights.cpp"
+],
+"0x110DDD0": [
+"species_rights.cpp"
+],
+"0x110E290": [
+"species_rights.cpp"
+],
+"0x110E750": [
+"species_rights.cpp"
+],
+"0x110EC30": [
+"species_rights.cpp"
+],
+"0x110F200": [
+"species_rights.cpp"
+],
+"0x110F7D0": [
+"species_rights.cpp"
+],
+"0x111D1D0": [
+"species_rights_module.cpp"
+],
+"0x111E190": [
+"species_rights_module.cpp"
+],
+"0x111E2D0": [
+"species_rights_module.cpp"
+],
+"0x1126090": [
+"specimen.cpp"
+],
+"0x1134440": [
+"star_class.cpp"
+],
+"0x1135850": [
+"star_class_randomizer.cpp"
+],
+"0x11358B0": [
+"star_class_randomizer.cpp"
+],
+"0x1138F50": [
+"starbase.cpp"
+],
+"0x113A750": [
+"starbase.cpp"
+],
+"0x113D960": [
+"starbase.cpp"
+],
+"0x1149360": [
+"starbase.cpp"
+],
+"0x114A090": [
+"starbase.cpp"
+],
+"0x114B140": [
+"starbase.cpp"
+],
+"0x114C620": [
+"starbase.cpp"
+],
+"0x114E2D0": [
+"starbase.cpp"
+],
+"0x1152B70": [
+"starbase.cpp"
+],
+"0x1152E40": [
+"starbase.cpp"
+],
+"0x1153E10": [
+"starbase.cpp"
+],
+"0x11540E0": [
+"starbase.cpp"
+],
+"0x115B110": [
+"starbase_building.cpp"
+],
+"0x115F9D0": [
+"starbase_component.cpp"
+],
+"0x1166D60": [
+"starbase_component.cpp"
+],
+"0x1167840": [
+"starbase_component.cpp"
+],
+"0x11678F0": [
+"starbase_component.cpp"
+],
+"0x116EBB0": [
+"starbase_component.cpp"
+],
+"0x116F630": [
+"starbase_component.cpp"
+],
+"0x117E380": [
+"starbase_level_type.cpp"
+],
+"0x1187A20": [
+"starbase_type.cpp"
+],
+"0x1189360": [
+"start_screen_messages.cpp"
+],
+"0x11895B0": [
+"start_screen_messages.cpp"
+],
+"0x1189BD0": [
+"start_screen_messages.cpp"
+],
+"0x118B6E0": [
+"static_modifier.cpp"
+],
+"0x118C5A0": [
+"static_modifier.cpp"
+],
+"0x118D1B0": [
+"static_modifier.cpp"
+],
+"0x118D3D0": [
+"static_modifier.cpp"
+],
+"0x1191BD0": [
+"strategic_resource.cpp"
+],
+"0x11936F0": [
+"strategic_resource.cpp"
+],
+"0x1194EB0": [
+"strategic_resource.cpp"
+],
+"0x1195800": [
+"strategic_resource.cpp"
+],
+"0x1195B90": [
+"strategic_resource.cpp"
+],
+"0x119A2A0": [
+"strike_craft.cpp"
+],
+"0x119B8A0": [
+"strike_craft.cpp"
+],
+"0x119BDE0": [
+"strike_craft.cpp"
+],
+"0x119BE40": [
+"strike_craft.cpp"
+],
+"0x119C3E0": [
+"strike_craft.cpp"
+],
+"0x11A1B90": [
+"subject_integration.cpp"
+],
+"0x11A3600": [
+"system_tooltips.cpp"
+],
+"0x11A5640": [
+"system_type.cpp"
+],
+"0x11A9700": [
+"targeting.cpp"
+],
+"0x11AFBD0": [
+"technology.cpp"
+],
+"0x11B1400": [
+"technology.cpp"
+],
+"0x11B4620": [
+"technology.cpp"
+],
+"0x11B82A0": [
+"technology.cpp"
+],
+"0x11C3F20": [
+"technology_level.cpp"
+],
+"0x11CB190": [
+"technology_status.cpp"
+],
+"0x11CCB00": [
+"technology_status.cpp"
+],
+"0x11CD640": [
+"technology_status.cpp"
+],
+"0x11D1680": [
+"technology_status.cpp"
+],
+"0x11D2490": [
+"technology_status.cpp"
+],
+"0x11D97B0": [
+"technology_swap.cpp"
+],
+"0x11D9C80": [
+"technology_swap.cpp"
+],
+"0x11DD030": [
+"tenet.cpp"
+],
+"0x11DDA80": [
+"tenet.cpp"
+],
+"0x11DE6C0": [
+"tenet.cpp"
+],
+"0x11E5640": [
+"terraform.cpp"
+],
+"0x11E5BB0": [
+"terraform.cpp"
+],
+"0x11E5D70": [
+"terraform.cpp"
+],
+"0x11E88D0": [
+"terraform.cpp"
+],
+"0x11E8CA0": [
+"terraform.cpp"
+],
+"0x11EDA00": [
+"test_manager.cpp"
+],
+"0x11EDBC0": [
+"test_manager.cpp"
+],
+"0x11EDDA0": [
+"textbase.cpp"
+],
+"0x11EEC00": [
+"timed_modifier.cpp"
+],
+"0x11F0390": [
+"timeline_event_definition.cpp"
+],
+"0x11F08C0": [
+"timeline_event_definition.cpp"
+],
+"0x11F63A0": [
+"tradable_actions.cpp"
+],
+"0x12069E0": [
+"trade.cpp"
+],
+"0x1206E80": [
+"trade.cpp"
+],
+"0x1208230": [
+"trade.cpp"
+],
+"0x1212E20": [
+"tradition_category.cpp"
+],
+"0x1214350": [
+"tradition_category.cpp"
+],
+"0x1217230": [
+"tradition_type.cpp"
+],
+"0x121CE00": [
+"tradition_type.cpp"
+],
+"0x121D270": [
+"tradition_type.cpp"
+],
+"0x121D980": [
+"tradition_type.cpp"
+],
+"0x12229E0": [
+"trait.cpp"
+],
+"0x1225100": [
+"trait.cpp"
+],
+"0x1226C80": [
+"trait.cpp"
+],
+"0x123D350": [
+"trait.cpp"
+],
+"0x123E9E0": [
+"trait.cpp"
+],
+"0x1247E50": [
+"trigger.cpp"
+],
+"0x1248A20": [
+"trigger.cpp"
+],
+"0x1249180": [
+"trigger.cpp"
+],
+"0x12498B0": [
+"trigger.cpp"
+],
+"0x1249A50": [
+"trigger.cpp"
+],
+"0x1249C30": [
+"trigger.cpp"
+],
+"0x1249CD0": [
+"trigger.cpp"
+],
+"0x1249D20": [
+"trigger.cpp"
+],
+"0x1249F30": [
+"trigger.cpp"
+],
+"0x124A360": [
+"trigger.cpp"
+],
+"0x124AB50": [
+"trigger.cpp"
+],
+"0x124B960": [
+"trigger.cpp"
+],
+"0x124BC00": [
+"trigger.cpp"
+],
+"0x124BCD0": [
+"trigger.cpp"
+],
+"0x124F050": [
+"trigger_compare_operator.cpp"
+],
+"0x124F530": [
+"trigger_utils.cpp"
+],
+"0x124FE00": [
+"trigger_utils.cpp"
+],
+"0x1250820": [
+"trigger_utils.cpp"
+],
+"0x1250930": [
+"trigger_utils.cpp"
+],
+"0x1251480": [
+"triggered_event_description.cpp"
+],
+"0x1251640": [
+"triggered_event_description.cpp"
+],
+"0x125DC10": [
+"tutorial_game_state_monitor.cpp"
+],
+"0x125F260": [
+"tutorial_game_state_monitor.cpp"
+],
+"0x1260700": [
+"variable_values.cpp"
+],
+"0x1261850": [
+"variable_values.cpp"
+],
+"0x1262310": [
+"variable_values.cpp"
+],
+"0x1262B80": [
+"variable_values.cpp"
+],
+"0x1262CD0": [
+"variable_values.cpp"
+],
+"0x1263140": [
+"variable_values.cpp"
+],
+"0x12631B0": [
+"variable_values.cpp"
+],
+"0x1263860": [
+"variable_values.cpp"
+],
+"0x1263FB0": [
+"variable_values.cpp"
+],
+"0x1264A50": [
+"variable_values.cpp"
+],
+"0x1265100": [
+"variable_values.cpp"
+],
+"0x12653F0": [
+"variable_values.cpp"
+],
+"0x1265560": [
+"variable_values.cpp"
+],
+"0x1269C10": [
+"vivarium_critter.cpp"
+],
+"0x126A4D0": [
+"vivarium_critter.cpp"
+],
+"0x126D610": [
+"war.cpp"
+],
+"0x126E850": [
+"war.cpp"
+],
+"0x126F300": [
+"war.cpp"
+],
+"0x1274A70": [
+"war.cpp"
+],
+"0x127A110": [
+"war_goal.cpp"
+],
+"0x127D2F0": [
+"war_goal.cpp"
+],
+"0x127D9B0": [
+"war_goal.cpp"
+],
+"0x127DDB0": [
+"war_goal.cpp"
+],
+"0x127E0E0": [
+"war_goal.cpp"
+],
+"0x1281AF0": [
+"war_goal_type.cpp"
+],
+"0x1282470": [
+"war_goal_type.cpp"
+],
+"0x12878A0": [
+"war_util.cpp"
+],
+"0x128D740": [
+"zone_type.cpp"
+],
+"0x128E1F0": [
+"zone_type.cpp"
+],
+"0x128E630": [
+"zone_type.cpp"
+],
+"0x128F000": [
+"zone_type.cpp"
+],
+"0x1291120": [
+"zone_type.cpp"
+],
+"0x12914D0": [
+"zone_type.cpp"
+],
+"0x1296DE0": [
+"zone_type.cpp"
+],
+"0x12A3A50": [
+"construction_system/construction_manager.cpp"
+],
+"0x12AEEA0": [
+"construction_system/construction_queue.cpp"
+],
+"0x12B3F70": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B40F0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B5750": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B5AF0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B5B60": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B5D20": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B6290": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B6750": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B6B30": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B6BA0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B6D60": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B7490": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B7780": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B78B0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B9240": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12B9EE0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BA2A0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BB160": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BC100": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BCFE0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BD460": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BE030": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BE4B0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BF080": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12BF4D0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12C0190": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12C05E0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12C24D0": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12C2890": [
+"construction_system/planet_buildables.cpp"
+],
+"0x12D7AB0": [
+"construction_system/ship_buildables.cpp"
+],
+"0x12EA4E0": [
+"construction_system/starbase_buildables.cpp"
+],
+"0x12EA7C0": [
+"construction_system/starbase_buildables.cpp"
+],
+"0x12EAAA0": [
+"construction_system/starbase_buildables.cpp"
+],
+"0x12EBBB0": [
+"construction_system/starbase_buildables.cpp"
+],
+"0x12EC0A0": [
+"construction_system/starbase_buildables.cpp"
+],
+"0x12EC380": [
+"construction_system/starbase_buildables.cpp"
+],
+"0x12EC660": [
+"construction_system/starbase_buildables.cpp"
+],
+"0x12F6AD0": [
+"achievements.cpp"
+],
+"0x12FA3D0": [
+"additional_content_backend.cpp"
+],
+"0x12FCE00": [
+"additional_content_backend.cpp"
+],
+"0x130FE90": [
+"additional_content_metadata.cpp"
+],
+"0x130FF30": [
+"additional_content_metadata.cpp"
+],
+"0x13102C0": [
+"additional_content_metadata.cpp"
+],
+"0x1310950": [
+"additional_content_metadata.cpp"
+],
+"0x1311DF0": [
+"additional_content_metadata.cpp"
+],
+"0x132FCC0": [
+"advisor_voice_type.cpp"
+],
+"0x1330910": [
+"agreement_manager.cpp"
+],
+"0x1330CF0": [
+"agreement_manager.cpp"
+],
+"0x1331610": [
+"agreement_manager.cpp"
+],
+"0x133AA10": [
+"agreement_terms.cpp"
+],
+"0x133AB20": [
+"agreement_terms.cpp"
+],
+"0x1341680": [
+"agreement_util.cpp"
+],
+"0x13496A0": [
+"agreements.cpp"
+],
+"0x134E220": [
+"anomaly_type.cpp"
+],
+"0x134EC10": [
+"anomaly_type.cpp"
+],
+"0x1353740": [
+"archaeological_site.cpp"
+],
+"0x1354480": [
+"archaeological_site.cpp"
+],
+"0x1354BD0": [
+"archaeological_site.cpp"
+],
+"0x1354F50": [
+"archaeological_site.cpp"
+],
+"0x1355A10": [
+"archaeological_site.cpp"
+],
+"0x1355CA0": [
+"archaeological_site.cpp"
+],
+"0x13575A0": [
+"archaeological_site.cpp"
+],
+"0x1357F10": [
+"archaeological_site.cpp"
+],
+"0x1363840": [
+"archaeological_site_manager.cpp"
+],
+"0x1364C90": [
+"archaeological_site_type.cpp"
+],
+"0x13652F0": [
+"archaeological_site_type.cpp"
+],
+"0x1365700": [
+"archaeological_site_type.cpp"
+],
+"0x1366300": [
+"army.cpp"
+],
+"0x1367B60": [
+"army.cpp"
+],
+"0x1367C60": [
+"army.cpp"
+],
+"0x1368040": [
+"army.cpp"
+],
+"0x13683A0": [
+"army.cpp"
+],
+"0x1368580": [
+"army.cpp"
+],
+"0x13686E0": [
+"army.cpp"
+],
+"0x1368A70": [
+"army.cpp"
+],
+"0x13694E0": [
+"army.cpp"
+],
+"0x136AA70": [
+"army.cpp"
+],
+"0x136B980": [
+"army.cpp"
+],
+"0x136C010": [
+"army.cpp"
+],
+"0x136CF40": [
+"army.cpp"
+],
+"0x136D430": [
+"army.cpp"
+],
+"0x1371BD0": [
+"army.cpp"
+],
+"0x1371DB0": [
+"army.cpp"
+],
+"0x1371E50": [
+"army.cpp"
+],
+"0x1372320": [
+"army.cpp"
+],
+"0x13765E0": [
+"army_type.cpp"
+],
+"0x13856F0": [
+"ascension_perk_category.cpp"
+],
+"0x1391ED0": [
+"bombardment_stance.cpp"
+],
+"0x1392270": [
+"bombardment_stance.cpp"
+],
+"0x13922F0": [
+"bombardment_stance.cpp"
+],
+"0x1396E20": [
+"building_type.cpp"
+],
+"0x139F0F0": [
+"building_type.cpp"
+],
+"0x13A0F10": [
+"building_type.cpp"
+],
+"0x13A1110": [
+"building_type.cpp"
+],
+"0x13A1C40": [
+"building_type.cpp"
+],
+"0x13A8110": [
+"building_type.cpp"
+],
+"0x13B2E30": [
+"bypass.cpp"
+],
+"0x13B7620": [
+"bypass_type.cpp"
+],
+"0x13B79D0": [
+"bypass_type.cpp"
+],
+"0x13CA010": [
+"colony_type.cpp"
+],
+"0x13CADF0": [
+"colony_type.cpp"
+],
+"0x13CBC10": [
+"colony_type.cpp"
+],
+"0x13CBDC0": [
+"colony_type.cpp"
+],
+"0x13CC0A0": [
+"colony_type.cpp"
+],
+"0x13CCC30": [
+"colony_type.cpp"
+],
+"0x13D4410": [
+"combat_debug_idler.cpp"
+],
+"0x13DBE70": [
+"combat_rules.cpp"
+],
+"0x13E0140": [
+"commands_country.cpp"
+],
+"0x13E0430": [
+"commands_country.cpp"
+],
+"0x13E7AC0": [
+"commands_country.cpp"
+],
+"0x13E9730": [
+"commands_country.cpp"
+],
+"0x13E9BA0": [
+"commands_country.cpp"
+],
+"0x13EBF20": [
+"commands_country.cpp"
+],
+"0x13EE3B0": [
+"commands_country.cpp"
+],
+"0x14028F0": [
+"commands_diplomacy.cpp"
+],
+"0x1407680": [
+"commands_planet.cpp"
+],
+"0x140A940": [
+"commands_planet.cpp"
+],
+"0x140C460": [
+"commands_planet.cpp"
+],
+"0x1415890": [
+"commands_ship.cpp"
+],
+"0x14164A0": [
+"commands_ship.cpp"
+],
+"0x1422690": [
+"commands_ship.cpp"
+],
+"0x1422A00": [
+"commands_ship.cpp"
+],
+"0x142DBC0": [
+"component.cpp"
+],
+"0x142DF50": [
+"component.cpp"
+],
+"0x142E0E0": [
+"component.cpp"
+],
+"0x142E2C0": [
+"component.cpp"
+],
+"0x142F100": [
+"component.cpp"
+],
+"0x1432280": [
+"component.cpp"
+],
+"0x1433810": [
+"component.cpp"
+],
+"0x1433A00": [
+"component.cpp"
+],
+"0x1437020": [
+"component.cpp"
+],
+"0x1437600": [
+"component.cpp"
+],
+"0x143D960": [
+"component.cpp"
+],
+"0x143DEF0": [
+"component.cpp"
+],
+"0x143E320": [
+"component.cpp"
+],
+"0x143F690": [
+"component.cpp"
+],
+"0x143FFF0": [
+"component.cpp"
+],
+"0x1442360": [
+"component.cpp"
+],
+"0x1442D60": [
+"component.cpp"
+],
+"0x1442E30": [
+"component.cpp"
+],
+"0x14560A0": [
+"content_modifier.cpp"
+],
+"0x1458CA0": [
+"contract_manager.cpp"
+],
+"0x14596C0": [
+"contract_manager.cpp"
+],
+"0x145DE00": [
+"cosmic_storm_type.cpp"
+],
+"0x145F990": [
+"council_agenda.cpp"
+],
+"0x1475670": [
+"country.cpp"
+],
+"0x147BD80": [
+"country.cpp"
+],
+"0x147C3E0": [
+"country.cpp"
+],
+"0x147D590": [
+"country.cpp"
+],
+"0x147E280": [
+"country.cpp"
+],
+"0x147E4F0": [
+"country.cpp"
+],
+"0x147F0F0": [
+"country.cpp"
+],
+"0x14800F0": [
+"country.cpp"
+],
+"0x1480560": [
+"country.cpp"
+],
+"0x14806D0": [
+"country.cpp"
+],
+"0x14809A0": [
+"country.cpp"
+],
+"0x1481160": [
+"country.cpp"
+],
+"0x1481450": [
+"country.cpp"
+],
+"0x14815A0": [
+"country.cpp"
+],
+"0x1482320": [
+"country.cpp"
+],
+"0x14826A0": [
+"country.cpp"
+],
+"0x1482770": [
+"country.cpp"
+],
+"0x14864C0": [
+"country.cpp"
+],
+"0x1488D10": [
+"country.cpp"
+],
+"0x1493950": [
+"country.cpp"
+],
+"0x1494A40": [
+"country.cpp"
+],
+"0x1495360": [
+"country.cpp"
+],
+"0x14964C0": [
+"country.cpp"
+],
+"0x1496AE0": [
+"country.cpp"
+],
+"0x1496CF0": [
+"country.cpp"
+],
+"0x1497A20": [
+"country.cpp"
+],
+"0x1497C80": [
+"country.cpp"
+],
+"0x149B1D0": [
+"country.cpp"
+],
+"0x149C140": [
+"country.cpp"
+],
+"0x149C180": [
+"country.cpp"
+],
+"0x149DFE0": [
+"country.cpp"
+],
+"0x149E3B0": [
+"country.cpp"
+],
+"0x149F2E0": [
+"country.cpp"
+],
+"0x149F8E0": [
+"country.cpp"
+],
+"0x14A0760": [
+"country.cpp"
+],
+"0x14A4D30": [
+"country.cpp"
+],
+"0x14A62D0": [
+"country.cpp"
+],
+"0x14A8090": [
+"country.cpp"
+],
+"0x14AB090": [
+"country.cpp"
+],
+"0x14B28D0": [
+"country.cpp"
+],
+"0x14B4070": [
+"country.cpp"
+],
+"0x14B7100": [
+"country.cpp"
+],
+"0x14B9640": [
+"country.cpp"
+],
+"0x14B9AA0": [
+"country.cpp"
+],
+"0x14BB620": [
+"country.cpp"
+],
+"0x14BB7E0": [
+"country.cpp"
+],
+"0x14BB9B0": [
+"country.cpp"
+],
+"0x14BBFB0": [
+"country.cpp"
+],
+"0x14BD3F0": [
+"country.cpp"
+],
+"0x14BFD10": [
+"country.cpp"
+],
+"0x14C1A30": [
+"country.cpp"
+],
+"0x14C1A80": [
+"country.cpp"
+],
+"0x14D5990": [
+"country.cpp"
+],
+"0x14D9EB0": [
+"country.cpp"
+],
+"0x14DB9E0": [
+"country.cpp"
+],
+"0x14DC5D0": [
+"country.cpp"
+],
+"0x14DC770": [
+"country.cpp"
+],
+"0x14DD3A0": [
+"country.cpp"
+],
+"0x14DE390": [
+"country.cpp"
+],
+"0x14E5330": [
+"country.cpp"
+],
+"0x14E5840": [
+"country.cpp"
+],
+"0x14E95D0": [
+"country.cpp"
+],
+"0x14EBA80": [
+"country.cpp"
+],
+"0x14EC290": [
+"country.cpp"
+],
+"0x14EE110": [
+"country.cpp"
+],
+"0x14EE480": [
+"country.cpp"
+],
+"0x14F9440": [
+"country.cpp"
+],
+"0x14F9810": [
+"country.cpp"
+],
+"0x14FA990": [
+"country.cpp"
+],
+"0x14FAA60": [
+"country.cpp"
+],
+"0x1505D40": [
+"country.cpp"
+],
+"0x1505F80": [
+"country.cpp"
+],
+"0x1545660": [
+"country_border_fog_machine.cpp"
+],
+"0x15459A0": [
+"country_border_fog_machine.cpp"
+],
+"0x1545C10": [
+"country_border_fog_machine.cpp"
+],
+"0x1546890": [
+"country_border_fog_machine.cpp"
+],
+"0x1547280": [
+"country_border_fog_machine.cpp"
+],
+"0x1547410": [
+"country_border_fog_machine.cpp"
+],
+"0x15475C0": [
+"country_border_fog_machine.cpp"
+],
+"0x1557360": [
+"country_customization.cpp"
+],
+"0x1557B40": [
+"country_customization.cpp"
+],
+"0x155D940": [
+"country_event_manager.cpp"
+],
+"0x15615D0": [
+"country_fleets_manager.cpp"
+],
+"0x1561750": [
+"country_fleets_manager.cpp"
+],
+"0x15618C0": [
+"country_fleets_manager.cpp"
+],
+"0x1561B40": [
+"country_fleets_manager.cpp"
+],
+"0x1561F10": [
+"country_fleets_manager.cpp"
+],
+"0x1562580": [
+"country_fleets_manager.cpp"
+],
+"0x15628B0": [
+"country_fleets_manager.cpp"
+],
+"0x15629B0": [
+"country_fleets_manager.cpp"
+],
+"0x15631E0": [
+"country_fleets_manager.cpp"
+],
+"0x15658F0": [
+"country_fleets_manager.cpp"
+],
+"0x1568360": [
+"country_focus_card.cpp"
+],
+"0x1568820": [
+"country_focus_card_database.cpp"
+],
+"0x1568AC0": [
+"country_focus_card_database.cpp"
+],
+"0x1568DB0": [
+"country_focus_card_database.cpp"
+],
+"0x156A1C0": [
+"country_focus_card_database.cpp"
+],
+"0x1571A60": [
+"country_focus_manager.cpp"
+],
+"0x1571C90": [
+"country_focus_manager.cpp"
+],
+"0x1572000": [
+"country_focus_manager.cpp"
+],
+"0x1572140": [
+"country_focus_manager.cpp"
+],
+"0x1572390": [
+"country_focus_manager.cpp"
+],
+"0x15727E0": [
+"country_focus_manager.cpp"
+],
+"0x1572A30": [
+"country_focus_manager.cpp"
+],
+"0x1572D60": [
+"country_focus_manager.cpp"
+],
+"0x1573100": [
+"country_focus_manager.cpp"
+],
+"0x1576060": [
+"country_focus_reward_database.cpp"
+],
+"0x1576310": [
+"country_focus_reward_database.cpp"
+],
+"0x1576390": [
+"country_focus_reward_database.cpp"
+],
+"0x1576590": [
+"country_focus_reward_database.cpp"
+],
+"0x1576910": [
+"country_focus_reward_database.cpp"
+],
+"0x1578B60": [
+"country_focus_reward_manager.cpp"
+],
+"0x1578C50": [
+"country_focus_reward_manager.cpp"
+],
+"0x15796C0": [
+"country_focus_reward_manager.cpp"
+],
+"0x157DF90": [
+"country_module.cpp"
+],
+"0x157DFF0": [
+"country_module.cpp"
+],
+"0x157F050": [
+"country_relations.cpp"
+],
+"0x1585A00": [
+"country_type.cpp"
+],
+"0x1587130": [
+"country_type.cpp"
+],
+"0x158B230": [
+"country_util.cpp"
+],
+"0x158B2E0": [
+"country_util.cpp"
+],
+"0x1593170": [
+"countrytext.cpp"
+],
+"0x15947A0": [
+"crisis_perk.cpp"
+],
+"0x1597C60": [
+"crisis_progression.cpp"
+],
+"0x1598F90": [
+"crisis_progression.cpp"
+],
+"0x1599E20": [
+"crisis_progression.cpp"
+],
+"0x159A5A0": [
+"crisis_progression.cpp"
+],
+"0x159C580": [
+"custom_assert.cpp"
+],
+"0x15A07A0": [
+"custom_description.cpp"
+],
+"0x15A7AF0": [
+"dead_util.cpp"
+],
+"0x15AE4D0": [
+"defines.cpp"
+],
+"0x15AE780": [
+"defines.cpp"
+],
+"0x15AF450": [
+"defines.cpp"
+],
+"0x15AF500": [
+"defines.cpp"
+],
+"0x15C9780": [
+"delayed_events.cpp"
+],
+"0x15CB660": [
+"deposit.cpp"
+],
+"0x15CB6C0": [
+"deposit.cpp"
+],
+"0x15CB730": [
+"deposit.cpp"
+],
+"0x15CB7A0": [
+"deposit.cpp"
+],
+"0x15CB810": [
+"deposit.cpp"
+],
+"0x15CD580": [
+"deposit.cpp"
+],
+"0x15DCFC0": [
+"deposit_type.cpp"
+],
+"0x15E0330": [
+"deposit_type.cpp"
+],
+"0x15E1CC0": [
+"deposit_type.cpp"
+],
+"0x15ED300": [
+"designer_database.cpp"
+],
+"0x15EDA40": [
+"designer_database.cpp"
+],
+"0x15EF250": [
+"diplo_phrase.cpp"
+],
+"0x15F36D0": [
+"diplomacy_economy.cpp"
+],
+"0x15F8230": [
+"diplomacy_module.cpp"
+],
+"0x15F8650": [
+"diplomacy_module.cpp"
+],
+"0x15F8900": [
+"diplomacy_module.cpp"
+],
+"0x160DBB0": [
+"diplomaticaction_type.cpp"
+],
+"0x160EE40": [
+"diplomaticaction_type.cpp"
+],
+"0x1610430": [
+"diplomaticaction_type.cpp"
+],
+"0x1610AE0": [
+"diplomaticaction_type.cpp"
+],
+"0x1614F70": [
+"district.cpp"
+],
+"0x1618860": [
+"district_type.cpp"
+],
+"0x161CEF0": [
+"district_type.cpp"
+],
+"0x161DD80": [
+"district_type.cpp"
+],
+"0x161DF90": [
+"district_type.cpp"
+],
+"0x161E050": [
+"district_type.cpp"
+],
+"0x161ECB0": [
+"district_type.cpp"
+],
+"0x1626E30": [
+"district_type_zone_slot.cpp"
+],
+"0x1627640": [
+"district_type_zone_slot.cpp"
+],
+"0x1629960": [
+"district_type_zone_slot.cpp"
+],
+"0x162D800": [
+"dlc_recommendations.cpp"
+],
+"0x162FD60": [
+"dust_cloud_type.cpp"
+],
+"0x162FF50": [
+"dust_cloud_type.cpp"
+],
+"0x1630BD0": [
+"dynamic_assets.cpp"
+],
+"0x1631140": [
+"dynamic_assets.cpp"
+],
+"0x1631290": [
+"dynamic_assets.cpp"
+],
+"0x1631590": [
+"dynamic_assets.cpp"
+],
+"0x163DE70": [
+"effect.cpp"
+],
+"0x163DF50": [
+"effect.cpp"
+],
+"0x163E470": [
+"effect.cpp"
+],
+"0x163E940": [
+"effect.cpp"
+],
+"0x163F020": [
+"effect.cpp"
+],
+"0x1640720": [
+"effect.cpp"
+],
+"0x1640920": [
+"effect.cpp"
+],
+"0x1642F00": [
+"effect.cpp"
+],
+"0x1644590": [
+"elastic_logger.cpp"
+],
+"0x1645220": [
+"elastic_logger.cpp"
+],
+"0x16477B0": [
+"election.cpp"
+],
+"0x1647D20": [
+"election.cpp"
+],
+"0x16482B0": [
+"election.cpp"
+],
+"0x16485F0": [
+"election.cpp"
+],
+"0x1648760": [
+"election.cpp"
+],
+"0x16488E0": [
+"election.cpp"
+],
+"0x164D5F0": [
+"empire_design.cpp"
+],
+"0x164DF40": [
+"empire_design.cpp"
+],
+"0x164E6A0": [
+"empire_design.cpp"
+],
+"0x16500E0": [
+"empire_design.cpp"
+],
+"0x1650200": [
+"empire_design.cpp"
+],
+"0x1650290": [
+"empire_design.cpp"
+],
+"0x1650330": [
+"empire_design.cpp"
+],
+"0x16507C0": [
+"empire_design.cpp"
+],
+"0x165D730": [
+"empire_flag.cpp"
+],
+"0x165F9C0": [
+"empire_flag.cpp"
+],
+"0x166A410": [
+"espionage_asset_type.cpp"
+],
+"0x166EB70": [
+"espionage_operation.cpp"
+],
+"0x16741E0": [
+"espionage_operation_manager.cpp"
+],
+"0x1676470": [
+"espionage_operation_type.cpp"
+],
+"0x1676AB0": [
+"espionage_operation_type.cpp"
+],
+"0x16773E0": [
+"espionage_operation_type.cpp"
+],
+"0x167F930": [
+"ethic.cpp"
+],
+"0x167FC80": [
+"ethic.cpp"
+],
+"0x1681510": [
+"ethic.cpp"
+],
+"0x16822D0": [
+"ethic.cpp"
+],
+"0x1682700": [
+"ethic.cpp"
+],
+"0x1683010": [
+"ethic.cpp"
+],
+"0x1683A60": [
+"ethic.cpp"
+],
+"0x1683D10": [
+"ethic.cpp"
+],
+"0x1684080": [
+"ethic.cpp"
+],
+"0x1685C50": [
+"ethic.cpp"
+],
+"0x1689FB0": [
+"ethic.cpp"
+],
+"0x168AFC0": [
+"ethic.cpp"
+],
+"0x168CA70": [
+"ethic.cpp"
+],
+"0x1693C60": [
+"event.cpp"
+],
+"0x1693F80": [
+"event.cpp"
+],
+"0x1694810": [
+"event.cpp"
+],
+"0x1697650": [
+"event.cpp"
+],
+"0x1697700": [
+"event.cpp"
+],
+"0x1697EC0": [
+"event.cpp"
+],
+"0x16981A0": [
+"event.cpp"
+],
+"0x1698700": [
+"event.cpp"
+],
+"0x1698850": [
+"event.cpp"
+],
+"0x169A1D0": [
+"event.cpp"
+],
+"0x169AA50": [
+"event.cpp"
+],
+"0x169AC60": [
+"event.cpp"
+],
+"0x169ADC0": [
+"event.cpp"
+],
+"0x169B720": [
+"event.cpp"
+],
+"0x16A3880": [
+"event_chain.cpp"
+],
+"0x16A4730": [
+"event_country_module.cpp"
+],
+"0x16A6220": [
+"event_country_module.cpp"
+],
+"0x16A8300": [
+"event_history_manager.cpp"
+],
+"0x16A8B60": [
+"event_history_manager.cpp"
+],
+"0x16A8F30": [
+"event_history_manager.cpp"
+],
+"0x16AC100": [
+"event_pre_triggers.cpp"
+],
+"0x16AD8C0": [
+"eventcommands.cpp"
+],
+"0x16AE2B0": [
+"eventcommands.cpp"
+],
+"0x16AE4B0": [
+"eventcommands.cpp"
+],
+"0x16B0320": [
+"eventmanager.cpp"
+],
+"0x16B1050": [
+"eventmanager.cpp"
+],
+"0x16B1D30": [
+"eventmanager.cpp"
+],
+"0x16B3190": [
+"eventmanager.cpp"
+],
+"0x16B4BA0": [
+"eventmanager.cpp"
+],
+"0x16B4FF0": [
+"eventmanager.cpp"
+],
+"0x16B5100": [
+"eventmanager.cpp"
+],
+"0x16B5390": [
+"eventmanager.cpp"
+],
+"0x16B56C0": [
+"eventmanager.cpp"
+],
+"0x16BCC30": [
+"eventoption.cpp"
+],
+"0x16BD620": [
+"eventpicture.cpp"
+],
+"0x16C7000": [
+"eventscope.cpp"
+],
+"0x16D2070": [
+"eventtarget.cpp"
+],
+"0x16D2BC0": [
+"eventtarget.cpp"
+],
+"0x16D9F90": [
+"eventtarget.cpp"
+],
+"0x16E3900": [
+"fallen_empires.cpp"
+],
+"0x16E4D20": [
+"federation.cpp"
+],
+"0x16E5BC0": [
+"federation.cpp"
+],
+"0x16E98B0": [
+"federation_law.cpp"
+],
+"0x16ED2D0": [
+"federation_law.cpp"
+],
+"0x16EE430": [
+"federation_law.cpp"
+],
+"0x16EE800": [
+"federation_law.cpp"
+],
+"0x16EED10": [
+"federation_law.cpp"
+],
+"0x16F41F0": [
+"federation_progression.cpp"
+],
+"0x16F4990": [
+"federation_progression.cpp"
+],
+"0x16F5EF0": [
+"federation_progression.cpp"
+],
+"0x16F63F0": [
+"federation_progression.cpp"
+],
+"0x16FE340": [
+"federation_progression.cpp"
+],
+"0x16FE610": [
+"federation_progression.cpp"
+],
+"0x16FE860": [
+"federation_progression.cpp"
+],
+"0x16FEDF0": [
+"federation_progression.cpp"
+],
+"0x16FF520": [
+"federation_progression.cpp"
+],
+"0x16FFE70": [
+"federation_progression.cpp"
+],
+"0x1700CD0": [
+"federation_progression.cpp"
+],
+"0x17068E0": [
+"federation_type_database.cpp"
+],
+"0x17075C0": [
+"federation_type_database.cpp"
+],
+"0x1709760": [
+"federation_type_database.cpp"
+],
+"0x17097C0": [
+"federation_type_database.cpp"
+],
+"0x170A4C0": [
+"first_contact.cpp"
+],
+"0x170B1C0": [
+"first_contact.cpp"
+],
+"0x170DD20": [
+"first_contact.cpp"
+],
+"0x170E360": [
+"first_contact.cpp"
+],
+"0x170EBA0": [
+"first_contact.cpp"
+],
+"0x1714500": [
+"first_contact_database.cpp"
+],
+"0x1714D90": [
+"first_contact_database.cpp"
+],
+"0x1715050": [
+"first_contact_database.cpp"
+],
+"0x1715580": [
+"first_contact_database.cpp"
+],
+"0x1715830": [
+"first_contact_database.cpp"
+],
+"0x1717AA0": [
+"flag_utils.cpp"
+],
+"0x17198B0": [
+"frontendidler.cpp"
+],
+"0x1719E00": [
+"frontendidler.cpp"
+],
+"0x171C630": [
+"frontendidler.cpp"
+],
+"0x171E450": [
+"frontendidler.cpp"
+],
+"0x17208B0": [
+"frontendidler.cpp"
+],
+"0x1726340": [
+"galactic_community.cpp"
+],
+"0x17267C0": [
+"galactic_community.cpp"
+],
+"0x1729FE0": [
+"galactic_community.cpp"
+],
+"0x172A7D0": [
+"galactic_community.cpp"
+],
+"0x172ACA0": [
+"galactic_community.cpp"
+],
+"0x172BB60": [
+"galactic_community.cpp"
+],
+"0x172C780": [
+"galactic_community.cpp"
+],
+"0x172DBB0": [
+"galactic_community.cpp"
+],
+"0x172F030": [
+"galactic_community.cpp"
+],
+"0x172F3D0": [
+"galactic_community.cpp"
+],
+"0x174D230": [
+"galactic_focus.cpp"
+],
+"0x174D440": [
+"galactic_focus.cpp"
+],
+"0x1755060": [
+"galactic_object.cpp"
+],
+"0x1757080": [
+"galactic_object.cpp"
+],
+"0x1757F60": [
+"galactic_object.cpp"
+],
+"0x1758A00": [
+"galactic_object.cpp"
+],
+"0x1759CD0": [
+"galactic_object.cpp"
+],
+"0x1764030": [
+"galactic_object.cpp"
+],
+"0x1764490": [
+"galactic_object.cpp"
+],
+"0x1765F10": [
+"galactic_object.cpp"
+],
+"0x17670C0": [
+"galactic_object.cpp"
+],
+"0x1767B00": [
+"galactic_object.cpp"
+],
+"0x176B070": [
+"galactic_object.cpp"
+],
+"0x176CD10": [
+"galactic_object.cpp"
+],
+"0x1770BB0": [
+"galactic_object.cpp"
+],
+"0x1770E30": [
+"galactic_object.cpp"
+],
+"0x17825B0": [
+"galaxy_generator.cpp"
+],
+"0x1782660": [
+"galaxy_generator.cpp"
+],
+"0x1782750": [
+"galaxy_generator.cpp"
+],
+"0x1782800": [
+"galaxy_generator.cpp"
+],
+"0x1782970": [
+"galaxy_generator.cpp"
+],
+"0x1782FC0": [
+"galaxy_generator.cpp"
+],
+"0x1783040": [
+"galaxy_generator.cpp"
+],
+"0x17834F0": [
+"galaxy_generator.cpp"
+],
+"0x1783AE0": [
+"galaxy_generator.cpp"
+],
+"0x1786090": [
+"galaxy_generator.cpp"
+],
+"0x1786A60": [
+"galaxy_generator.cpp"
+],
+"0x1787860": [
+"galaxy_generator.cpp"
+],
+"0x1788530": [
+"galaxy_generator.cpp"
+],
+"0x1789670": [
+"galaxy_generator.cpp"
+],
+"0x1789900": [
+"galaxy_generator.cpp"
+],
+"0x178D280": [
+"galaxy_generator.cpp"
+],
+"0x1791190": [
+"galaxy_generator.cpp"
+],
+"0x1791D00": [
+"galaxy_generator.cpp"
+],
+"0x17921D0": [
+"galaxy_generator.cpp"
+],
+"0x1793580": [
+"galaxy_generator.cpp"
+],
+"0x1793C10": [
+"galaxy_generator.cpp"
+],
+"0x1795C00": [
+"galaxy_generator.cpp"
+],
+"0x1795FB0": [
+"galaxy_generator.cpp"
+],
+"0x1796370": [
+"galaxy_generator.cpp"
+],
+"0x17966A0": [
+"galaxy_generator.cpp"
+],
+"0x1796B20": [
+"galaxy_generator.cpp"
+],
+"0x1797480": [
+"galaxy_generator.cpp"
+],
+"0x17A8820": [
+"game_diploactions.cpp"
+],
+"0x17AE9A0": [
+"game_diploactions.cpp"
+],
+"0x17B02B0": [
+"game_diploactions.cpp"
+],
+"0x17B4C50": [
+"game_diploactions.cpp"
+],
+"0x17B6AC0": [
+"game_diploactions.cpp"
+],
+"0x17B86F0": [
+"game_diploactions.cpp"
+],
+"0x17BA5B0": [
+"game_diploactions.cpp"
+],
+"0x17BC5B0": [
+"game_diploactions.cpp"
+],
+"0x17BF380": [
+"game_diploactions.cpp"
+],
+"0x17C5AA0": [
+"game_diploactions.cpp"
+],
+"0x17C5CB0": [
+"game_diploactions.cpp"
+],
+"0x17C76B0": [
+"game_diploactions.cpp"
+],
+"0x17DC940": [
+"game_diploactions_subjugation.cpp"
+],
+"0x17ED950": [
+"gamecontrolcommands.cpp"
+],
+"0x17EDDA0": [
+"gamecontrolcommands.cpp"
+],
+"0x17F00A0": [
+"gamecontrolcommands.cpp"
+],
+"0x17F0680": [
+"gamecontrolcommands.cpp"
+],
+"0x17F3690": [
+"gamesetup.cpp"
+],
+"0x17F5160": [
+"gamesetup.cpp"
+],
+"0x17F6BC0": [
+"government_restrictions_solver.cpp"
+],
+"0x17F8DA0": [
+"government_restrictions_solver.cpp"
+],
+"0x17F8F80": [
+"government_restrictions_solver.cpp"
+],
+"0x17F9150": [
+"government_restrictions_solver.cpp"
+],
+"0x17F9410": [
+"government_restrictions_solver.cpp"
+],
+"0x17F9810": [
+"government_restrictions_solver.cpp"
+],
+"0x17F99E0": [
+"government_restrictions_solver.cpp"
+],
+"0x17FA930": [
+"government_restrictions_solver.cpp"
+],
+"0x17FAE80": [
+"government_restrictions_solver.cpp"
+],
+"0x17FB0E0": [
+"government_restrictions_solver.cpp"
+],
+"0x17FB760": [
+"government_restrictions_solver.cpp"
+],
+"0x17FB950": [
+"government_restrictions_solver.cpp"
+],
+"0x17FBC10": [
+"government_restrictions_solver.cpp"
+],
+"0x17FC0A0": [
+"government_restrictions_solver.cpp"
+],
+"0x17FC550": [
+"government_restrictions_solver.cpp"
+],
+"0x17FCEE0": [
+"government_restrictions_solver.cpp"
+],
+"0x17FCF90": [
+"government_restrictions_solver.cpp"
+],
+"0x17FD0E0": [
+"government_restrictions_solver.cpp"
+],
+"0x1809F50": [
+"patron_accords.cpp"
+],
+"0x18230A0": [
+"relay_network_manager.cpp"
+],
+"0x1826150": [
+"species_conditional_portrait.cpp"
+],
+"0x1826DC0": [
+"subject_specialization.cpp"
+],
+"0x18274A0": [
+"subject_specialization.cpp"
+],
+"0x1827DF0": [
+"subject_specialization.cpp"
+],
+"0x18294D0": [
+"timeline_event.cpp"
+],
+"0x182A030": [
+"construction_system/army_buildables.cpp"
+],
+"0x182A430": [
+"construction_system/army_buildables.cpp"
+],
+"0x182A4A0": [
+"construction_system/army_buildables.cpp"
+],
+"0x182BCF0": [
+"construction_system/commands_construction.cpp"
+],
+"0x182EE40": [
+"astral_action_usage_state.cpp"
+],
+"0x1842C60": [
+"ai/ai_budget_entry.cpp"
+],
+"0x1843A80": [
+"ai/ai_budget_entry.cpp"
+],
+"0x1846FB0": [
+"ai/ai_country.cpp"
+],
+"0x1847A30": [
+"ai/ai_country.cpp"
+],
+"0x184BC80": [
+"ai/ai_country.cpp"
+],
+"0x184BDC0": [
+"ai/ai_country.cpp"
+],
+"0x184C310": [
+"ai/ai_country.cpp"
+],
+"0x1854660": [
+"ai/ai_country.cpp"
+],
+"0x1854AC0": [
+"ai/ai_country.cpp"
+],
+"0x1857440": [
+"ai/ai_country.cpp"
+],
+"0x1857A70": [
+"ai/ai_country.cpp"
+],
+"0x1859CD0": [
+"ai/ai_country.cpp"
+],
+"0x185A080": [
+"ai/ai_country.cpp"
+],
+"0x1880B70": [
+"ai/ai_economic_strategy.cpp"
+],
+"0x1881040": [
+"ai/ai_economic_strategy.cpp"
+],
+"0x18A8B40": [
+"ai/ai_enclave_offer.cpp"
+],
+"0x18CF130": [
+"ai/ai_interior_minister.cpp"
+],
+"0x18D6E90": [
+"ai/ai_interior_minister.cpp"
+],
+"0x18D71D0": [
+"ai/ai_interior_minister.cpp"
+],
+"0x18FD130": [
+"ai/ai_military_minister.cpp"
+],
+"0x19042E0": [
+"ai/ai_military_minister.cpp"
+],
+"0x191F640": [
+"ai/ai_military_minister.cpp"
+],
+"0x196DF50": [
+"ai/aiupdate.cpp"
+],
+"0x197BCB0": [
+"ai/ai_enclave_founder_minister.cpp"
+],
+"0x197CD00": [
+"ai/ai_enclave_mercenary_seller_minister.cpp"
+],
+"0x197D610": [
+"ai/ai_enclave_mercenary_seller_minister.cpp"
+],
+"0x197D840": [
+"ai/ai_enclave_mercenary_seller_minister.cpp"
+],
+"0x198BFF0": [
+"ai/ai_mercenary_buyer_minister.cpp"
+],
+"0x198CB20": [
+"ai/ai_mercenary_buyer_minister.cpp"
+],
+"0x198CF50": [
+"ai/ai_mercenary_buyer_minister.cpp"
+],
+"0x19A3190": [
+"spatial_objects/ambient_object.cpp"
+],
+"0x19A5010": [
+"spatial_objects/ambient_object_database.cpp"
+],
+"0x19A5260": [
+"spatial_objects/ambient_object_database.cpp"
+],
+"0x19A9080": [
+"spatial_objects/astral_rift.cpp"
+],
+"0x19A9E30": [
+"spatial_objects/astral_rift.cpp"
+],
+"0x19AA5A0": [
+"spatial_objects/astral_rift.cpp"
+],
+"0x19ABC90": [
+"spatial_objects/astral_rift.cpp"
+],
+"0x19AC6D0": [
+"spatial_objects/astral_rift.cpp"
+],
+"0x19AFAF0": [
+"spatial_objects/astral_rift.cpp"
+],
+"0x19B0E60": [
+"spatial_objects/astral_rift.cpp"
+],
+"0x19B4920": [
+"spatial_objects/astral_rift_database.cpp"
+],
+"0x19B5360": [
+"spatial_objects/astral_rift_manager.cpp"
+],
+"0x19B6B70": [
+"spatial_objects/astral_rift_manager.cpp"
+],
+"0x19B7370": [
+"spatial_objects/astral_rift_manager.cpp"
+],
+"0x19BDC00": [
+"spatial_objects/colony.cpp"
+],
+"0x19BEAF0": [
+"spatial_objects/colony.cpp"
+],
+"0x19C0C20": [
+"spatial_objects/colony.cpp"
+],
+"0x19C3C30": [
+"spatial_objects/colony.cpp"
+],
+"0x19C5520": [
+"spatial_objects/colony.cpp"
+],
+"0x19C5FD0": [
+"spatial_objects/colony.cpp"
+],
+"0x19C68C0": [
+"spatial_objects/colony.cpp"
+],
+"0x19C7F90": [
+"spatial_objects/colony.cpp"
+],
+"0x19C8280": [
+"spatial_objects/colony.cpp"
+],
+"0x19CC550": [
+"spatial_objects/colony.cpp"
+],
+"0x19CD810": [
+"spatial_objects/colony.cpp"
+],
+"0x19CF9B0": [
+"spatial_objects/colony.cpp"
+],
+"0x19D00E0": [
+"spatial_objects/colony.cpp"
+],
+"0x19D9C30": [
+"spatial_objects/colony.cpp"
+],
+"0x19DA210": [
+"spatial_objects/colony.cpp"
+],
+"0x19DA610": [
+"spatial_objects/colony.cpp"
+],
+"0x19E4460": [
+"spatial_objects/colony.cpp"
+],
+"0x19E4EA0": [
+"spatial_objects/colony.cpp"
+],
+"0x19E4FE0": [
+"spatial_objects/colony.cpp"
+],
+"0x19E7C10": [
+"spatial_objects/colony.cpp"
+],
+"0x19E9990": [
+"spatial_objects/colony.cpp"
+],
+"0x19E9E60": [
+"spatial_objects/colony.cpp"
+],
+"0x19EA950": [
+"spatial_objects/colony.cpp"
+],
+"0x19EB990": [
+"spatial_objects/colony.cpp"
+],
+"0x19EC440": [
+"spatial_objects/colony.cpp"
+],
+"0x19ECDB0": [
+"spatial_objects/colony.cpp"
+],
+"0x19ED110": [
+"spatial_objects/colony.cpp"
+],
+"0x19ED680": [
+"spatial_objects/colony.cpp"
+],
+"0x19ED780": [
+"spatial_objects/colony.cpp"
+],
+"0x19EEEC0": [
+"spatial_objects/colony.cpp"
+],
+"0x19F6C80": [
+"spatial_objects/colony.cpp"
+],
+"0x19FB220": [
+"spatial_objects/colony.cpp"
+],
+"0x1A00E60": [
+"spatial_objects/colony.cpp"
+],
+"0x1A02420": [
+"spatial_objects/colony.cpp"
+],
+"0x1A02960": [
+"spatial_objects/colony.cpp"
+],
+"0x1A029E0": [
+"spatial_objects/colony.cpp"
+],
+"0x1A03D50": [
+"spatial_objects/colony.cpp"
+],
+"0x1A37800": [
+"spatial_objects/colony_carrier.cpp"
+],
+"0x1A3D080": [
+"spatial_objects/colony_carrier.cpp"
+],
+"0x1A50C70": [
+"spatial_objects/colony_update.cpp"
+],
+"0x1A50E00": [
+"spatial_objects/colony_update.cpp"
+],
+"0x1A51610": [
+"spatial_objects/colony_update.cpp"
+],
+"0x1A52BA0": [
+"spatial_objects/colony_update.cpp"
+],
+"0x1A5C2D0": [
+"spatial_objects/cosmic_storm.cpp"
+],
+"0x1A5E190": [
+"spatial_objects/cosmic_storm.cpp"
+],
+"0x1A5FBD0": [
+"spatial_objects/cosmic_storm.cpp"
+],
+"0x1A5FEA0": [
+"spatial_objects/cosmic_storm.cpp"
+],
+"0x1A61240": [
+"spatial_objects/cosmic_storm.cpp"
+],
+"0x1A67800": [
+"spatial_objects/cosmic_storm_manager.cpp"
+],
+"0x1A68880": [
+"spatial_objects/cosmic_storm_manager.cpp"
+],
+"0x1A74320": [
+"spatial_objects/deposit_holder.cpp"
+],
+"0x1A77730": [
+"spatial_objects/deposit_holder.cpp"
+],
+"0x1A77B70": [
+"spatial_objects/deposit_holder.cpp"
+],
+"0x1A794E0": [
+"spatial_objects/deposit_holder.cpp"
+],
+"0x1A824A0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A845C0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A866D0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A874D0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A881D0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A88E40": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A8C320": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A8CBD0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A8CE40": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A8D7F0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A8F7A0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1A96BE0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AA8330": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AAAE00": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AAAEF0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AAEB30": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AAFBD0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AB2870": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AB29E0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1AB2BD0": [
+"spatial_objects/fleet.cpp"
+],
+"0x1ACB690": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ACBC20": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ACC390": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ACC820": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ACD990": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ACE320": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ACE6F0": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ACF480": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1AD00C0": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1AD0F30": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1AD2C40": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1AD3970": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1AD6350": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1AD7250": [
+"spatial_objects/fleet_actions.cpp"
+],
+"0x1ADE480": [
+"spatial_objects/fleet_combat.cpp"
+],
+"0x1AE1BF0": [
+"spatial_objects/fleet_combat.cpp"
+],
+"0x1AE2990": [
+"spatial_objects/fleet_combat.cpp"
+],
+"0x1AE33C0": [
+"spatial_objects/fleet_combat.cpp"
+],
+"0x1AE3770": [
+"spatial_objects/fleet_combat.cpp"
+],
+"0x1AE4840": [
+"spatial_objects/fleet_combat.cpp"
+],
+"0x1AE5E30": [
+"spatial_objects/fleet_combat.cpp"
+],
+"0x1AE9420": [
+"spatial_objects/fleet_movement.cpp"
+],
+"0x1AECA20": [
+"spatial_objects/fleet_movement.cpp"
+],
+"0x1AEDF20": [
+"spatial_objects/fleet_movement.cpp"
+],
+"0x1AF0C50": [
+"spatial_objects/fleet_movement.cpp"
+],
+"0x1AF0FB0": [
+"spatial_objects/fleet_movement.cpp"
+],
+"0x1AF2B70": [
+"spatial_objects/fleet_movement.cpp"
+],
+"0x1B036F0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B046A0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B0C640": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B0C920": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B0CF20": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B0D940": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B0E030": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B0EC80": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B10700": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B11A40": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B23270": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B235E0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B28F40": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B29E40": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B2BF60": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B2C350": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B2CA30": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B2DEF0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B2FD90": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B32460": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B34140": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B356D0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B36EF0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B37040": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B38550": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B38FD0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B3A380": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B3A950": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B406C0": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B43970": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B45A20": [
+"spatial_objects/fleet_orders.cpp"
+],
+"0x1B9FED0": [
+"spatial_objects/ideology_manager.cpp"
+],
+"0x1B9FF50": [
+"spatial_objects/ideology_manager.cpp"
+],
+"0x1BA0240": [
+"spatial_objects/ideology_manager.cpp"
+],
+"0x1BA26B0": [
+"spatial_objects/ideology_manager.cpp"
+],
+"0x1BA72E0": [
+"spatial_objects/megastructure.cpp"
+],
+"0x1BAA0E0": [
+"spatial_objects/megastructure.cpp"
+],
+"0x1BAE870": [
+"spatial_objects/megastructure.cpp"
+],
+"0x1BAF000": [
+"spatial_objects/megastructure.cpp"
+],
+"0x1BAF380": [
+"spatial_objects/megastructure.cpp"
+],
+"0x1BB0BE0": [
+"spatial_objects/megastructure.cpp"
+],
+"0x1BB1DD0": [
+"spatial_objects/megastructure.cpp"
+],
+"0x1BBD840": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BBE7D0": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BBE850": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BBEF80": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC29B0": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC2DD0": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC31F0": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC36C0": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC3AE0": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC4480": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC4550": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC6F40": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC7340": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC7740": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BC97F0": [
+"spatial_objects/megastructure_type.cpp"
+],
+"0x1BD69C0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BD8070": [
+"spatial_objects/planet.cpp"
+],
+"0x1BD99B0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BD9F30": [
+"spatial_objects/planet.cpp"
+],
+"0x1BDBE60": [
+"spatial_objects/planet.cpp"
+],
+"0x1BDC5E0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BDC9F0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BDCCB0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BDDC40": [
+"spatial_objects/planet.cpp"
+],
+"0x1BE42E0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BE4EA0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BE5490": [
+"spatial_objects/planet.cpp"
+],
+"0x1BE5B00": [
+"spatial_objects/planet.cpp"
+],
+"0x1BE5EB0": [
+"spatial_objects/planet.cpp"
+],
+"0x1BE7630": [
+"spatial_objects/planet.cpp"
+],
+"0x1BE8950": [
+"spatial_objects/planet.cpp"
+],
+"0x1BFA960": [
+"spatial_objects/planet_class.cpp"
+],
+"0x1BFB820": [
+"spatial_objects/planet_class.cpp"
+],
+"0x1BFC3A0": [
+"spatial_objects/planet_class.cpp"
+],
+"0x1BFD390": [
+"spatial_objects/planet_class.cpp"
+],
+"0x1BFD650": [
+"spatial_objects/planet_class.cpp"
+],
+"0x1BFD770": [
+"spatial_objects/planet_class.cpp"
+],
+"0x1BFD860": [
+"spatial_objects/planet_class.cpp"
+],
+"0x1C02730": [
+"spatial_objects/planet_manager.cpp"
+],
+"0x1C09430": [
+"spatial_objects/planet_manager.cpp"
+],
+"0x1C09540": [
+"spatial_objects/planet_manager.cpp"
+],
+"0x1C0ADA0": [
+"spatial_objects/planet_modifiers.cpp"
+],
+"0x1C13160": [
+"spatial_objects/psionic_aura_manager.cpp"
+],
+"0x1C1C800": [
+"spatial_objects/ship.cpp"
+],
+"0x1C1D160": [
+"spatial_objects/ship.cpp"
+],
+"0x1C1D4C0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C20B10": [
+"spatial_objects/ship.cpp"
+],
+"0x1C20D20": [
+"spatial_objects/ship.cpp"
+],
+"0x1C21260": [
+"spatial_objects/ship.cpp"
+],
+"0x1C253B0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C35820": [
+"spatial_objects/ship.cpp"
+],
+"0x1C362B0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C372A0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C434F0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C439C0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C4B350": [
+"spatial_objects/ship.cpp"
+],
+"0x1C4B650": [
+"spatial_objects/ship.cpp"
+],
+"0x1C4B8B0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C4BDD0": [
+"spatial_objects/ship.cpp"
+],
+"0x1C4CE60": [
+"spatial_objects/ship.cpp"
+],
+"0x1C4D070": [
+"spatial_objects/ship.cpp"
+],
+"0x1C60050": [
+"spatial_objects/ship_aura.cpp"
+],
+"0x1C602E0": [
+"spatial_objects/ship_aura.cpp"
+],
+"0x1C607F0": [
+"spatial_objects/ship_aura.cpp"
+],
+"0x1C60E20": [
+"spatial_objects/ship_aura.cpp"
+],
+"0x1C67330": [
+"spatial_objects/ship_behavior.cpp"
+],
+"0x1C67920": [
+"spatial_objects/ship_behavior.cpp"
+],
+"0x1C69900": [
+"spatial_objects/ship_category.cpp"
+],
+"0x1C69B40": [
+"spatial_objects/ship_category.cpp"
+],
+"0x1C6A200": [
+"spatial_objects/ship_category.cpp"
+],
+"0x1C6CB50": [
+"spatial_objects/ship_design.cpp"
+],
+"0x1C6D2A0": [
+"spatial_objects/ship_design.cpp"
+],
+"0x1C6D530": [
+"spatial_objects/ship_design.cpp"
+],
+"0x1C6FC60": [
+"spatial_objects/ship_design.cpp"
+],
+"0x1C77800": [
+"spatial_objects/ship_design_implementation.cpp"
+],
+"0x1C7B950": [
+"spatial_objects/ship_design_stats.cpp"
+],
+"0x1C81720": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C82A50": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C82CD0": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C83350": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C83940": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C84400": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C86BC0": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C86DE0": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C89250": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C8B4D0": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C8B680": [
+"spatial_objects/ship_design_templates.cpp"
+],
+"0x1C905B0": [
+"spatial_objects/ship_growth_stage.cpp"
+],
+"0x1C944F0": [
+"spatial_objects/ship_growth_stage.cpp"
+],
+"0x1C94BD0": [
+"spatial_objects/ship_growth_stage.cpp"
+],
+"0x1C950B0": [
+"spatial_objects/ship_growth_stage.cpp"
+],
+"0x1C9F1F0": [
+"spatial_objects/ship_size.cpp"
+],
+"0x1CA15B0": [
+"spatial_objects/ship_size.cpp"
+],
+"0x1CA1EB0": [
+"spatial_objects/ship_size.cpp"
+],
+"0x1CA2420": [
+"spatial_objects/ship_size.cpp"
+],
+"0x1CA4660": [
+"spatial_objects/ship_size.cpp"
+],
+"0x1CA4D00": [
+"spatial_objects/ship_size.cpp"
+],
+"0x1CBF170": [
+"graphics/additional_content_product_info_view.cpp"
+],
+"0x1CBF340": [
+"graphics/additional_content_product_info_view.cpp"
+],
+"0x1CBF3F0": [
+"graphics/additional_content_product_info_view.cpp"
+],
+"0x1CBF900": [
+"graphics/additional_content_product_info_view.cpp"
+],
+"0x1CC0B10": [
+"graphics/additional_content_screenshots.cpp"
+],
+"0x1CC1450": [
+"graphics/additional_content_screenshots.cpp"
+],
+"0x1CC17F0": [
+"graphics/additional_content_screenshots.cpp"
+],
+"0x1CC3310": [
+"graphics/additional_content_ship_previewer.cpp"
+],
+"0x1CC98A0": [
+"graphics/advisor.cpp"
+],
+"0x1CCA520": [
+"graphics/advisor_window.cpp"
+],
+"0x1D16380": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D175A0": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D17620": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D18B30": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D1C890": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D1F440": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D21590": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D21DD0": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D23040": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D23700": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D24860": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D24A60": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D272B0": [
+"clausewitz/clausewitzlib/graphics/pdx_entity.cpp"
+],
+"0x1D5ACA0": [
+"graphics/colors_database.cpp"
+],
+"0x1D99690": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1D9EDC0": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DA01A0": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DA86C0": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DB0D40": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DB5DE0": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DB89F0": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DC6470": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DCACC0": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DCCD30": [
+"graphics/consolecmdimpl.cpp"
+],
+"0x1DEEFD0": [
+"graphics/cosmic_storm_graphics.cpp"
+],
+"0x1E07530": [
+"graphics/country_borders_graphics.cpp"
+],
+"0x1E07BD0": [
+"graphics/country_borders_graphics.cpp"
+],
+"0x1E17E40": [
+"graphics/creature_designer.cpp"
+],
+"0x1E1FE40": [
+"graphics/credits_view.cpp"
+],
+"0x1E43820": [
+"graphics/diplomacy_view.cpp"
+],
+"0x1E5BA30": [
+"graphics/diplomatic_eventwindow.cpp"
+],
+"0x1E9B230": [
+"graphics/entity_sprite.cpp"
+],
+"0x1EB5F00": [
+"graphics/eventwindow.cpp"
+],
+"0x1EF85A0": [
+"graphics/first_contact_view.cpp"
+],
+"0x1F00910": [
+"graphics/flag_sprite_type.cpp"
+],
+"0x1FC78C0": [
+"graphics/galaxy_dust_cloud_graphics.cpp"
+],
+"0x1FC7D20": [
+"graphics/galaxy_dust_cloud_graphics.cpp"
+],
+"0x1FC7DD0": [
+"graphics/galaxy_dust_cloud_graphics.cpp"
+],
+"0x1FC7E90": [
+"graphics/galaxy_dust_cloud_graphics.cpp"
+],
+"0x1FC8080": [
+"graphics/galaxy_dust_cloud_graphics.cpp"
+],
+"0x1FFD2B0": [
+"graphics/game_gfx_util.cpp"
+],
+"0x1FFEE70": [
+"graphics/game_gfx_util.cpp"
+],
+"0x20043B0": [
+"graphics/game_settings_data.cpp"
+],
+"0x2008880": [
+"graphics/gamerendering.cpp"
+],
+"0x200BA60": [
+"graphics/gamerendering.cpp"
+],
+"0x200CBC0": [
+"graphics/gamerendering.cpp"
+],
+"0x2073250": [
+"graphics/gui_highlighter.cpp"
+],
+"0x2077BE0": [
+"graphics/gui_util.cpp"
+],
+"0x2077C40": [
+"graphics/gui_util.cpp"
+],
+"0x207F5B0": [
+"graphics/hotjoin_view.cpp"
+],
+"0x20868E0": [
+"graphics/hud_tutorial.cpp"
+],
+"0x208D7F0": [
+"graphics/ideologies_view.cpp"
+],
+"0x208EFD0": [
+"graphics/ideologies_view.cpp"
+],
+"0x208F690": [
+"graphics/ideologies_view.cpp"
+],
+"0x209A350": [
+"graphics/ideologies_view.cpp"
+],
+"0x209B060": [
+"graphics/ideologies_view.cpp"
+],
+"0x209B520": [
+"graphics/ideologies_view.cpp"
+],
+"0x209B7C0": [
+"graphics/ideologies_view.cpp"
+],
+"0x20A4BB0": [
+"graphics/ideologies_view.cpp"
+],
+"0x20BE5B0": [
+"graphics/leader_event_window.cpp"
+],
+"0x20BF8F0": [
+"graphics/leader_event_window.cpp"
+],
+"0x20F62F0": [
+"graphics/maingui_bottombar.cpp"
+],
+"0x2103720": [
+"graphics/maingui_controllers.cpp"
+],
+"0x21160A0": [
+"graphics/map_modes.cpp"
+],
+"0x2130430": [
+"graphics/megastructure_view.cpp"
+],
+"0x2133D20": [
+"graphics/megastructure_view.cpp"
+],
+"0x2144950": [
+"graphics/meshuserdata.cpp"
+],
+"0x21562B0": [
+"graphics/movement_arrow_graphics.cpp"
+],
+"0x2156800": [
+"graphics/movement_arrow_graphics.cpp"
+],
+"0x215DB10": [
+"graphics/mp_gamesetup_view.cpp"
+],
+"0x2173CC0": [
+"graphics/multiplayerview.cpp"
+],
+"0x217C120": [
+"graphics/navigation_arrow.cpp"
+],
+"0x217C9B0": [
+"graphics/navigation_arrow.cpp"
+],
+"0x220B550": [
+"graphics/planet_destruction_gfx_type.cpp"
+],
+"0x22AA780": [
+"graphics/pop_entries.cpp"
+],
+"0x22ADF00": [
+"graphics/pops_login_gui.cpp"
+],
+"0x22B3530": [
+"graphics/portraitobject.cpp"
+],
+"0x22B7B30": [
+"graphics/portraitobject.cpp"
+],
+"0x22B3B10": [
+"graphics/portraitobject.cpp"
+],
+"0x22B7440": [
+"graphics/portraitobject.cpp"
+],
+"0x22B8620": [
+"graphics/portraitobject.cpp"
+],
+"0x22B8820": [
+"graphics/portraitobject.cpp"
+],
+"0x22BAF10": [
+"graphics/portraits.cpp"
+],
+"0x22BE670": [
+"graphics/portraits.cpp"
+],
+"0x22BF5A0": [
+"graphics/portraits.cpp"
+],
+"0x22BF750": [
+"graphics/portraits.cpp"
+],
+"0x22C0D50": [
+"graphics/portraits.cpp"
+],
+"0x22C5800": [
+"graphics/portraits.cpp"
+],
+"0x22C58D0": [
+"graphics/portraits.cpp"
+],
+"0x22C6D90": [
+"graphics/portraits.cpp"
+],
+"0x22C6EC0": [
+"graphics/portraits.cpp"
+],
+"0x22D5250": [
+"graphics/portraitspritetype.cpp"
+],
+"0x22D59C0": [
+"graphics/portraitspritetype.cpp"
+],
+"0x22D5A40": [
+"graphics/portraitspritetype.cpp"
+],
+"0x22D5AA0": [
+"graphics/portraitspritetype.cpp"
+],
+"0x22D5F00": [
+"graphics/portraitspritetype.cpp"
+],
+"0x22D96E0": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x22D9C30": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x22DA1B0": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x22DA5B0": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x22DA7D0": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x22DAA70": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x22DAF30": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x22DB160": [
+"graphics/projectile_graphics_data.cpp"
+],
+"0x23088A0": [
+"graphics/sector_graphics.cpp"
+],
+"0x2310090": [
+"graphics/select_empire_design_view.cpp"
+],
+"0x2339CD0": [
+"graphics/shield_hit_effect.cpp"
+],
+"0x233A2F0": [
+"graphics/shield_hit_effect.cpp"
+],
+"0x233ACB0": [
+"graphics/shield_hit_effect.cpp"
+],
+"0x233BA60": [
+"graphics/ship_3dview.cpp"
+],
+"0x233DA30": [
+"graphics/ship_3dview.cpp"
+],
+"0x2340220": [
+"graphics/ship_designer.cpp"
+],
+"0x235BF10": [
+"graphics/ship_designer_base.cpp"
+],
+"0x2378CC0": [
+"graphics/ship_graphics.cpp"
+],
+"0x237AFD0": [
+"graphics/ship_graphics.cpp"
+],
+"0x237D5F0": [
+"graphics/ship_graphics.cpp"
+],
+"0x23CD180": [
+"graphics/situation_log_entry.cpp"
+],
+"0x23DB160": [
+"graphics/situation_progress_subview.cpp"
+],
+"0x24599C0": [
+"graphics/startup_info_view.cpp"
+],
+"0x2473340": [
+"graphics/strategic_resources_gui_group.cpp"
+],
+"0x2473730": [
+"graphics/strategic_resources_gui_group.cpp"
+],
+"0x24C1260": [
+"graphics/tooltip_util.cpp"
+],
+"0x250B940": [
+"graphics/topbar_traditions_view.cpp"
+],
+"0x25124C0": [
+"graphics/topbar_traditions_view.cpp"
+],
+"0x253D460": [
+"graphics/tutorial_mission_view_chapter.cpp"
+],
+"0x253E2B0": [
+"graphics/tutorial_mission_view_chapter.cpp"
+],
+"0x253E510": [
+"graphics/tutorial_mission_view_chapter.cpp"
+],
+"0x253F310": [
+"graphics/tutorial_mission_view_chapter.cpp"
+],
+"0x2580270": [
+"graphics/worldgfxdatabase.cpp"
+],
+"0x2580C80": [
+"graphics/worldgfxdatabase.cpp"
+],
+"0x2581040": [
+"graphics/worldgfxdatabase.cpp"
+],
+"0x25AC220": [
+"graphics/asteroid_graphics.cpp"
+],
+"0x25B9880": [
+"graphics/borders_graphics.cpp"
+],
+"0x25BDDC0": [
+"graphics/build_blocker_graphics.cpp"
+],
+"0x25D9640": [
+"graphics/cosmic_storm_forecast_graphics.cpp"
+],
+"0x25FC5A0": [
+"graphics/customize_species_editors.cpp"
+],
+"0x25FF6F0": [
+"graphics/customize_species_editors.cpp"
+],
+"0x26010E0": [
+"graphics/customize_species_editors.cpp"
+],
+"0x26106A0": [
+"graphics/customize_species_editors.cpp"
+],
+"0x2610820": [
+"graphics/customize_species_editors.cpp"
+],
+"0x2610BE0": [
+"graphics/customize_species_editors.cpp"
+],
+"0x263CFF0": [
+"graphics/faction_entry.cpp"
+],
+"0x2672F90": [
+"graphics/patron_entry.cpp"
+],
+"0x26741A0": [
+"graphics/patron_entry.cpp"
+],
+"0x2675910": [
+"graphics/patron_envoy_view.cpp"
+],
+"0x2676770": [
+"graphics/portrait_evolution.cpp"
+],
+"0x26774E0": [
+"graphics/portrait_evolution.cpp"
+],
+"0x2694290": [
+"graphics/terra_incognita_graphics.cpp"
+],
+"0x2694500": [
+"graphics/terra_incognita_graphics.cpp"
+],
+"0x2696760": [
+"graphics/timeline_subview.cpp"
+],
+"0x26971B0": [
+"graphics/timeline_subview.cpp"
+],
+"0x269B030": [
+"graphics/vivarium_3dview.cpp"
+],
+"0x26B0650": [
+"graphics/timeline_grid_item.cpp"
+],
+"0x26B7800": [
+"imgui/paragons_imgui.cpp"
+],
+"0x26BACD0": [
+"imgui/cosmic_storms_imgui.cpp"
+],
+"0x26E36D0": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E3970": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E3BC0": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E3E10": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E4060": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E42B0": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E4500": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E4750": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E49A0": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E4BF0": [
+"map_graphics/mapicons.cpp"
+],
+"0x26E4E40": [
+"map_graphics/mapicons.cpp"
+],
+"0x2743270": [
+"economics/economic_category.cpp"
+],
+"0x27440F0": [
+"economics/economic_category.cpp"
+],
+"0x2744620": [
+"economics/economic_category.cpp"
+],
+"0x2744810": [
+"economics/economic_category.cpp"
+],
+"0x2744A10": [
+"economics/economic_category.cpp"
+],
+"0x2746FE0": [
+"economics/economic_category.cpp"
+],
+"0x27471C0": [
+"economics/economic_category.cpp"
+],
+"0x2748850": [
+"economics/economic_category.cpp"
+],
+"0x2748A30": [
+"economics/economic_category.cpp"
+],
+"0x27496A0": [
+"economics/economic_category.cpp"
+],
+"0x2749880": [
+"economics/economic_category.cpp"
+],
+"0x274A4F0": [
+"economics/economic_category.cpp"
+],
+"0x274A6D0": [
+"economics/economic_category.cpp"
+],
+"0x28A07C0": [
+"economics/economic_unit_template.cpp"
+],
+"0x28AC760": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28AE810": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28AF5E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28AFB90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28AFFD0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B2200": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B2430": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B3DC0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B4220": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B6C90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B87A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B8BE0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B96A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28B9F30": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28BBA50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28BC100": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28BCF80": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28C5E80": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28C67F0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28C7C10": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28C88B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28C95D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CA4E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CA650": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CA740": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CA9A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CB250": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CB410": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CBAD0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CC540": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CD270": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28CE640": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D0640": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D1FC0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D3140": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D3D10": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D3FD0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D4330": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D46A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D5A40": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D7290": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D7470": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28D9270": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28DBE70": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28DCA30": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28DD2D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28DD4A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28DE660": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28DFA00": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28E9660": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28EC630": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F0A90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F1B80": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F1C80": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F27D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F3590": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F3850": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F4020": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F74B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F7660": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28F9300": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FA5C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FAD40": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FBCF0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FC7D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FCA50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FCE20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FE390": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FE500": [
+"effect_impl/effect_impl.cpp"
+],
+"0x28FEC10": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2900CD0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29010D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2901F90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2902480": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29031D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2903860": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2903F90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2905B00": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29075D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2908250": [
+"effect_impl/effect_impl.cpp"
+],
+"0x290BF60": [
+"effect_impl/effect_impl.cpp"
+],
+"0x290D220": [
+"effect_impl/effect_impl.cpp"
+],
+"0x290D770": [
+"effect_impl/effect_impl.cpp"
+],
+"0x290D960": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29103D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2911360": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2911800": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2911E20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2913C00": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2914570": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2914C50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2915150": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2915BC0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2916B90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2917130": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29173A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2917960": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2919130": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29191E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2919290": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2919E20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2919EE0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291A730": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291AC30": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291AD60": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291B710": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291B840": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291C210": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291C4D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291CEA0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291D160": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291D880": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291DE20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291E260": [
+"effect_impl/effect_impl.cpp"
+],
+"0x291E720": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2921060": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2921930": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2923BD0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2923F20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2926390": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2926730": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2927690": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29277A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2928810": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2929100": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2929E30": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292A510": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292BC90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292BF00": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292D1B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292D920": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292DC20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292E720": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292F560": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292F7A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292FBB0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x292FC70": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2930610": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2930730": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2931C50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2931DE0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2932700": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2933860": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2934EA0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2935420": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2936B00": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2937810": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29387B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x293E7E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x293E9C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x293EF20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x293FC90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x293FFC0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29402F0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2940C80": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2941810": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29420C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29430A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2943920": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29442B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2944B70": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2945BA0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294A570": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294B2D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294C150": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294C350": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294CE90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294D280": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294D490": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294DBA0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294E0D0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294E2B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x294EB50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2950200": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2954480": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2955000": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29552E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29568E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2956A50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2956EE0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2957440": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29582F0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2959000": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2959290": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2959490": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29598F0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2959D40": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295A110": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295A330": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295A9A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295B240": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295D860": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295E520": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295E5E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295EF50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295F070": [
+"effect_impl/effect_impl.cpp"
+],
+"0x295F890": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2960280": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2960DC0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2960F30": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2961160": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2961EA0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2964490": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2964990": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2965270": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2965E20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2967900": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296A220": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296B8B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296C560": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296CFA0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296D680": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296D780": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296DD80": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296EA40": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296EE20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296EF50": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296F200": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296F2F0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x296FC90": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29705A0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2970F40": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2971BD0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2972450": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2973920": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2975250": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2976DE0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29777C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29779C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29788B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2978C20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2979030": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29792C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2979F20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x297A9C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x297AE20": [
+"effect_impl/effect_impl.cpp"
+],
+"0x297B910": [
+"effect_impl/effect_impl.cpp"
+],
+"0x297BCC0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x297C980": [
+"effect_impl/effect_impl.cpp"
+],
+"0x297CDF0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29800E0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2981120": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29811F0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2981D30": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29823B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29825F0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29830B0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2983320": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2984CA0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2985910": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2986320": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2986D00": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2987760": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2988270": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29888C0": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2989450": [
+"effect_impl/effect_impl.cpp"
+],
+"0x2989B40": [
+"effect_impl/effect_impl.cpp"
+],
+"0x29C86E0": [
+"effect_impl/effect_impl_agreements.cpp"
+],
+"0x29C8CB0": [
+"effect_impl/effect_impl_agreements.cpp"
+],
+"0x29C96D0": [
+"effect_impl/effect_impl_agreements.cpp"
+],
+"0x29CB4C0": [
+"effect_impl/effect_impl_anomaly.cpp"
+],
+"0x29CCCB0": [
+"effect_impl/effect_impl_archaeology.cpp"
+],
+"0x29CF160": [
+"effect_impl/effect_impl_archaeology.cpp"
+],
+"0x29CF6F0": [
+"effect_impl/effect_impl_archaeology.cpp"
+],
+"0x29D10A0": [
+"effect_impl/effect_impl_astral_action.cpp"
+],
+"0x29D1120": [
+"effect_impl/effect_impl_astral_action.cpp"
+],
+"0x29D1AA0": [
+"effect_impl/effect_impl_astral_rift.cpp"
+],
+"0x29D2D50": [
+"effect_impl/effect_impl_astral_rift.cpp"
+],
+"0x29D2F00": [
+"effect_impl/effect_impl_astral_rift.cpp"
+],
+"0x29D44F0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D4870": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D4AD0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D50F0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D5410": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D5790": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D59E0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D5D50": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D60D0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D6340": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D7020": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D73A0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D75F0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D7960": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D7CE0": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D7F30": [
+"effect_impl/effect_impl_building.cpp"
+],
+"0x29D8C50": [
+"effect_impl/effect_impl_camera.cpp"
+],
+"0x29D9200": [
+"effect_impl/effect_impl_camera.cpp"
+],
+"0x29D9A80": [
+"effect_impl/effect_impl_colony.cpp"
+],
+"0x29DA0C0": [
+"effect_impl/effect_impl_colony.cpp"
+],
+"0x29DA340": [
+"effect_impl/effect_impl_colony.cpp"
+],
+"0x29DABD0": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29DB270": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29DB720": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29DC000": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29DD030": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29DDC20": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29DE270": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29DE890": [
+"effect_impl/effect_impl_cosmic_storms.cpp"
+],
+"0x29E0760": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E0DA0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E0F90": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E1370": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E19B0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E1BE0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E1F80": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E2200": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E2390": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E2610": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E27F0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E2980": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E2C30": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E2D40": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E3180": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E3280": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E3EE0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E4600": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E4BB0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E4C60": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E4D10": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E4E30": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E4FA0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E50D0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E5150": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E55A0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E5710": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E59A0": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E5C30": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E5D40": [
+"effect_impl/effect_impl_country.cpp"
+],
+"0x29E9250": [
+"effect_impl/effect_impl_crisis.cpp"
+],
+"0x29E9500": [
+"effect_impl/effect_impl_crisis.cpp"
+],
+"0x29EA9F0": [
+"effect_impl/effect_impl_diplomacy.cpp"
+],
+"0x29EAC40": [
+"effect_impl/effect_impl_diplomacy.cpp"
+],
+"0x29EAF20": [
+"effect_impl/effect_impl_diplomacy.cpp"
+],
+"0x29EB970": [
+"effect_impl/effect_impl_diplomacy.cpp"
+],
+"0x29ED550": [
+"effect_impl/effect_impl_espionage.cpp"
+],
+"0x29EE0E0": [
+"effect_impl/effect_impl_espionage.cpp"
+],
+"0x29EF9C0": [
+"effect_impl/effect_impl_federation.cpp"
+],
+"0x29EFB50": [
+"effect_impl/effect_impl_federation.cpp"
+],
+"0x29F0040": [
+"effect_impl/effect_impl_federation.cpp"
+],
+"0x29F0350": [
+"effect_impl/effect_impl_federation.cpp"
+],
+"0x29F0C00": [
+"effect_impl/effect_impl_federation.cpp"
+],
+"0x29F10A0": [
+"effect_impl/effect_impl_federation.cpp"
+],
+"0x29F3520": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F3B90": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F3EC0": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F4030": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F41E0": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F4330": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F45D0": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F4B90": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F4F70": [
+"effect_impl/effect_impl_fleet.cpp"
+],
+"0x29F5970": [
+"effect_impl/effect_impl_focus.cpp"
+],
+"0x29F5F10": [
+"effect_impl/effect_impl_forceofwill.cpp"
+],
+"0x29F68C0": [
+"effect_impl/effect_impl_forceofwill.cpp"
+],
+"0x29FA120": [
+"effect_impl/effect_impl_galactic_community.cpp"
+],
+"0x29FA270": [
+"effect_impl/effect_impl_galactic_community.cpp"
+],
+"0x29FA510": [
+"effect_impl/effect_impl_galactic_community.cpp"
+],
+"0x29FAA10": [
+"effect_impl/effect_impl_galactic_community.cpp"
+],
+"0x29FAB20": [
+"effect_impl/effect_impl_galactic_community.cpp"
+],
+"0x29FCEC0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x29FDA20": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x29FDCE0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A000A0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A00320": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A00540": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A005A0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A00B60": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A01110": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A01940": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A01EF0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A020C0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A021B0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A023B0": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A02700": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A02C40": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A03080": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A03360": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A03650": [
+"effect_impl/effect_impl_ideology.cpp"
+],
+"0x2A04D10": [
+"effect_impl/effect_impl_intel.cpp"
+],
+"0x2A04F90": [
+"effect_impl/effect_impl_intel.cpp"
+],
+"0x2A056A0": [
+"effect_impl/effect_impl_intel.cpp"
+],
+"0x2A05A00": [
+"effect_impl/effect_impl_intel.cpp"
+],
+"0x2A05D80": [
+"effect_impl/effect_impl_intel.cpp"
+],
+"0x2A09AB0": [
+"effect_impl/effect_impl_modifiers.cpp"
+],
+"0x2A09BA0": [
+"effect_impl/effect_impl_modifiers.cpp"
+],
+"0x2A0B2C0": [
+"effect_impl/effect_impl_nomads.cpp"
+],
+"0x2A0BEC0": [
+"effect_impl/effect_impl_nomads.cpp"
+],
+"0x2A0BFB0": [
+"effect_impl/effect_impl_nomads.cpp"
+],
+"0x2A0C890": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0C9D0": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0CEB0": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0D250": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0D690": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0DCD0": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0DF00": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0E1F0": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0E460": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A0EF80": [
+"effect_impl/effect_impl_planet.cpp"
+],
+"0x2A122E0": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A12970": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A12A60": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A13390": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A137F0": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A147C0": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A15340": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A15BF0": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A15EA0": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A165F0": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A16C70": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A17190": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A17200": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A176F0": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A17760": [
+"effect_impl/effect_impl_pop.cpp"
+],
+"0x2A1C340": [
+"effect_impl/effect_impl_pop_job.cpp"
+],
+"0x2A1D8A0": [
+"effect_impl/effect_impl_psionic_aura.cpp"
+],
+"0x2A1DEA0": [
+"effect_impl/effect_impl_psionic_aura.cpp"
+],
+"0x2A1E190": [
+"effect_impl/effect_impl_psionic_aura.cpp"
+],
+"0x2A1E320": [
+"effect_impl/effect_impl_psionic_aura.cpp"
+],
+"0x2A1E5D0": [
+"effect_impl/effect_impl_psionic_aura.cpp"
+],
+"0x2A1E880": [
+"effect_impl/effect_impl_psionic_aura.cpp"
+],
+"0x2A1FEB0": [
+"effect_impl/effect_impl_random_list.cpp"
+],
+"0x2A20010": [
+"effect_impl/effect_impl_random_list.cpp"
+],
+"0x2A200D0": [
+"effect_impl/effect_impl_random_list.cpp"
+],
+"0x2A21DB0": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A21FD0": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A22670": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A226D0": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A22D50": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A23280": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A23450": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A236C0": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A23800": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A239B0": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A23A20": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A23C50": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A24520": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A248B0": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A24920": [
+"effect_impl/effect_impl_shroud.cpp"
+],
+"0x2A26C40": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A26D30": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A26F50": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A271D0": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A284F0": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A28560": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A28DF0": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A293B0": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A2A010": [
+"effect_impl/effect_impl_spawn_system.cpp"
+],
+"0x2A2B220": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2B370": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2B4E0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2B650": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2B7C0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2B930": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2BAA0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2BC10": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2C080": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2C290": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2C5A0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2C610": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2CC10": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2D6A0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2D710": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2DD10": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2E6D0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2E740": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2ED40": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2F700": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2F770": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A2FD70": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A30730": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A307A0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A30DA0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A31760": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A317D0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A31DD0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A32790": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A32800": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A32E00": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A337C0": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A33830": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A33E30": [
+"effect_impl/effect_impl_species.cpp"
+],
+"0x2A35200": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A35270": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A35540": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A35F40": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A36510": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A36680": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A37020": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A371F0": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A384F0": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A386A0": [
+"effect_impl/effect_impl_specimen.cpp"
+],
+"0x2A3A250": [
+"effect_impl/effect_impl_starbase.cpp"
+],
+"0x2A3A780": [
+"effect_impl/effect_impl_starbase.cpp"
+],
+"0x2A3AA10": [
+"effect_impl/effect_impl_starbase.cpp"
+],
+"0x2A3AF40": [
+"effect_impl/effect_impl_starbase.cpp"
+],
+"0x2A3B2D0": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3B590": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3B820": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3BA80": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3BB60": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3C770": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3D200": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3D3A0": [
+"effect_impl/effect_impl_technology.cpp"
+],
+"0x2A3E650": [
+"effect_impl/effect_impl_timeline.cpp"
+],
+"0x2A3F090": [
+"effect_impl/effect_impl_timeline.cpp"
+],
+"0x2A3F370": [
+"effect_impl/effect_impl_timeline.cpp"
+],
+"0x2A40070": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A40350": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A40B40": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A41380": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A41B60": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A41C60": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A42B80": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A43410": [
+"effect_impl/effect_impl_vivarium.cpp"
+],
+"0x2A48320": [
+"effect_impl/effect_impl_war.cpp"
+],
+"0x2A49010": [
+"effect_impl/effect_impl_war.cpp"
+],
+"0x2A497F0": [
+"effect_impl/effect_impl_war.cpp"
+],
+"0x2A4A290": [
+"effect_impl/effect_impl_war.cpp"
+],
+"0x2A4B930": [
+"effect_impl/effect_impl_zone.cpp"
+],
+"0x2A4BD40": [
+"effect_impl/effect_impl_zone.cpp"
+],
+"0x2A4C500": [
+"effect_impl/effect_impl_zone.cpp"
+],
+"0x2A4DDD0": [
+"effect_impl/effect_utils.cpp"
+],
+"0x2A4F7D0": [
+"effect_impl/effect_utils.cpp"
+],
+"0x2D77060": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D77240": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D77550": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D78100": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D785E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D78900": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D79C90": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D7AA50": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D7D2D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D7DAA0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D7E290": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D7F1C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D7F720": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D804C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D84F60": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D866A0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D88920": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D8B2B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D8D320": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D91040": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D92DD0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D94330": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D947B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D96BD0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D96E10": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D98BB0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D9CC30": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2D9EDA0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DA1120": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DA1520": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DA74C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DA9900": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DB05E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DB0AD0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DB1940": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DB2400": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DB3210": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DB3CA0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DB9D70": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DBA680": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DBB280": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DBB740": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DBC870": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DBE1D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DBE260": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DBF400": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC04C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC13F0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC19C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC20C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC2550": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC3F60": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC4A10": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC50B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC59E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC60B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC69D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC70A0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC7890": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC7A10": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC8270": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC86E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC8B50": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DC9DE0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DCBE90": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DCC420": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DCF130": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DCF5B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DCFAB0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DCFDB0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DD2810": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DD34E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DD3C70": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DD62D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DD65B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DDA1E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DDB2D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DDCB80": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DDCE90": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DDDFC0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DDE5D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DDF590": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DE29A0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DE3A40": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DE5AF0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DE6B30": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DE73F0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DE8720": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEA4C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEAB00": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEBA30": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEBB90": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEC800": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DECCA0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEEB80": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEF170": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEFB70": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DEFE80": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF0980": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF12D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF1A40": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF3820": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF51D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF7BC0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF85B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF8960": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF9180": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DF9990": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DFA380": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DFAC20": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DFDA60": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DFDCB0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2DFFE80": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E00FD0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E01F20": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E02530": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E02650": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E031E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E03920": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E04270": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E049A0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E05830": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E07510": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E08050": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E083D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E0B860": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E0CEA0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E0D5D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E0E580": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E0EDC0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E0F390": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E0FD40": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E12D40": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E13450": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E13850": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E14130": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E14A00": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E152D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E15BA0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E16460": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E16D40": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E17490": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E187F0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E18A00": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E197C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E19D70": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E1B380": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E1C110": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E1C190": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E1E300": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E223F0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E243C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E245D0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E24710": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E24980": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E24B10": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E24C20": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E25BB0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E25D20": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E267B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E26F90": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E271B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E29780": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E2A960": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E2B2B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E2BC00": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E2C550": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E2CBA0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E2D310": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E2FE80": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E308B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E312E0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E32030": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E32BC0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E32D10": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E33470": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E33700": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E33990": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E354B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E36CC0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E39870": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E399C0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E3A090": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E3C3B0": [
+"trigger_impl/trigger_impl.cpp"
+],
+"0x2E61360": [
+"trigger_impl/trigger_impl_agreements.cpp"
+],
+"0x2E62CE0": [
+"trigger_impl/trigger_impl_agreements.cpp"
+],
+"0x2E63C60": [
+"trigger_impl/trigger_impl_agreements.cpp"
+],
+"0x2E67EB0": [
+"trigger_impl/trigger_impl_archaeology.cpp"
+],
+"0x2E694E0": [
+"trigger_impl/trigger_impl_army.cpp"
+],
+"0x2E6AEC0": [
+"trigger_impl/trigger_impl_colony.cpp"
+],
+"0x2E6DAB0": [
+"trigger_impl/trigger_impl_espionage.cpp"
+],
+"0x2E794F0": [
+"trigger_impl/trigger_impl_galactic_community.cpp"
+],
+"0x2E79640": [
+"trigger_impl/trigger_impl_galactic_community.cpp"
+],
+"0x2E7FAA0": [
+"trigger_impl/trigger_impl_ideology.cpp"
+],
+"0x2E7FD20": [
+"trigger_impl/trigger_impl_ideology.cpp"
+],
+"0x2E80140": [
+"trigger_impl/trigger_impl_ideology.cpp"
+],
+"0x2E85280": [
+"trigger_impl/trigger_impl_intel.cpp"
+],
+"0x2E86DE0": [
+"trigger_impl/trigger_impl_menace_crisis.cpp"
+],
+"0x2E86F10": [
+"trigger_impl/trigger_impl_menace_crisis.cpp"
+],
+"0x2E88B20": [
+"trigger_impl/trigger_impl_missions.cpp"
+],
+"0x2E89070": [
+"trigger_impl/trigger_impl_missions.cpp"
+],
+"0x2E8A190": [
+"trigger_impl/trigger_impl_planet.cpp"
+],
+"0x2E8BF60": [
+"trigger_impl/trigger_impl_planet.cpp"
+],
+"0x2E911F0": [
+"trigger_impl/trigger_impl_pop.cpp"
+],
+"0x2E91A40": [
+"trigger_impl/trigger_impl_pop.cpp"
+],
+"0x2E92810": [
+"trigger_impl/trigger_impl_pop.cpp"
+],
+"0x2E941E0": [
+"trigger_impl/trigger_impl_relay_network.cpp"
+],
+"0x2E95700": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E95A50": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E95D00": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E95E80": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E960B0": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E96980": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E96CA0": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E96DC0": [
+"trigger_impl/trigger_impl_ship.cpp"
+],
+"0x2E984B0": [
+"trigger_impl/trigger_impl_shroud.cpp"
+],
+"0x2E99F70": [
+"trigger_impl/trigger_impl_shroud.cpp"
+],
+"0x2E9A510": [
+"trigger_impl/trigger_impl_shroud.cpp"
+],
+"0x2E9DBB0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9DD10": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9DE70": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9DFD0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9E130": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9E290": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9E450": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9E610": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9E710": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9FE40": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2E9FEB0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA0740": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA0E20": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA0E90": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA1720": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA1E00": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA1E70": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA2700": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA2DE0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA2E50": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA36E0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA3DC0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA3E30": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA46C0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA4DA0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA4E40": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA56D0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA5DD0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA5E70": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA6700": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA6E00": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA6EA0": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EA7730": [
+"trigger_impl/trigger_impl_species.cpp"
+],
+"0x2EAA820": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAA980": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAAC80": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAB620": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EABC90": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAC190": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAC340": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAC4B0": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAC630": [
+"trigger_impl/trigger_impl_specimen.cpp"
+],
+"0x2EAD6D0": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EAD8D0": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EAE960": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EAECB0": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EAEEE0": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EAF130": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EAF3D0": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EAFB80": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EB0270": [
+"trigger_impl/trigger_impl_starbase.cpp"
+],
+"0x2EB2E50": [
+"trigger_impl/trigger_impl_system.cpp"
+],
+"0x2EB3EB0": [
+"trigger_impl/trigger_impl_vivarium.cpp"
+],
+"0x2EB41E0": [
+"trigger_impl/trigger_impl_vivarium.cpp"
+],
+"0x2EB4230": [
+"trigger_impl/trigger_impl_vivarium.cpp"
+],
+"0x2EB7EB0": [
+"clausewitz/clausewitzlib/assetfactory_audio.cpp"
+],
+"0x2EB9780": [
+"clausewitz/clausewitzlib/assetfactory_audio.cpp"
+],
+"0x2EBC960": [
+"clausewitz/clausewitzlib/assetfactory_audio.cpp"
+],
+"0x2EBD3C0": [
+"clausewitz/clausewitzlib/assetfactory_audio.cpp"
+],
+"0x2EBDA00": [
+"clausewitz/clausewitzlib/assetfactory_audio.cpp"
+],
+"0x2ED3CE0": [
+"clausewitz/clausewitzlib/chat.cpp"
+],
+"0x2ED3F50": [
+"clausewitz/clausewitzlib/chat.cpp"
+],
+"0x2EE53E0": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EE6900": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EE7CD0": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EE8AB0": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EEA460": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EEBFB0": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EEC690": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EECCE0": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EED8E0": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EEE590": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EEFD40": [
+"clausewitz/clausewitzlib/dlc.cpp"
+],
+"0x2EF59A0": [
+"clausewitz/clausewitzlib/id.cpp"
+],
+"0x2EF9470": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EF9B40": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EF9D30": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EF9EE0": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EFA380": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EFA510": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EFAAE0": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EFAD80": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EFB460": [
+"clausewitz/clausewitzlib/largefile.cpp"
+],
+"0x2EFF790": [
+"clausewitz/clausewitzlib/order.cpp"
+],
+"0x2F016F0": [
+"clausewitz/clausewitzlib/random.cpp"
+],
+"0x2F017B0": [
+"clausewitz/clausewitzlib/random.cpp"
+],
+"0x2F03870": [
+"clausewitz/clausewitzlib/remotefile.cpp"
+],
+"0x2F03AD0": [
+"clausewitz/clausewitzlib/remotefile.cpp"
+],
+"0x2F03EE0": [
+"clausewitz/clausewitzlib/remotefile.cpp"
+],
+"0x2F04170": [
+"clausewitz/clausewitzlib/remotefile.cpp"
+],
+"0x2F073C0": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F07530": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F07F20": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F08C00": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F090D0": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F091F0": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F094A0": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F095A0": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F09790": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F09980": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F0A860": [
+"clausewitz/clausewitzlib/session.cpp"
+],
+"0x2F0F470": [
+"clausewitz/clausewitzlib/savegamehelper.cpp"
+],
+"0x2F0FED0": [
+"clausewitz/clausewitzlib/savegamehelper.cpp"
+],
+"0x2F12490": [
+"clausewitz/clausewitzlib/definesreader.cpp"
+],
+"0x2F12560": [
+"clausewitz/clausewitzlib/definesreader.cpp"
+],
+"0x2F12630": [
+"clausewitz/clausewitzlib/definesreader.cpp"
+],
+"0x2F127D0": [
+"clausewitz/clausewitzlib/definesreader.cpp"
+],
+"0x2F12980": [
+"clausewitz/clausewitzlib/definesreader.cpp"
+],
+"0x2F16020": [
+"clausewitz/clausewitzlib/hotkeymanager.cpp"
+],
+"0x2F161E0": [
+"clausewitz/clausewitzlib/hotkeymanager.cpp"
+],
+"0x2F16260": [
+"clausewitz/clausewitzlib/hotkeymanager.cpp"
+],
+"0x2F162D0": [
+"clausewitz/clausewitzlib/hotkeymanager.cpp"
+],
+"0x2F16470": [
+"clausewitz/clausewitzlib/hotkeymanager.cpp"
+],
+"0x2F16790": [
+"clausewitz/clausewitzlib/hotkeymanager.cpp"
+],
+"0x2F1B6A0": [
+"clausewitz/clausewitzlib/graphics/assetfactory.cpp"
+],
+"0x2F1C4A0": [
+"clausewitz/clausewitzlib/graphics/assetfactory.cpp"
+],
+"0x2F207A0": [
+"clausewitz/clausewitzlib/graphics/assetfactory.cpp"
+],
+"0x2F21B70": [
+"clausewitz/clausewitzlib/graphics/assetfactory.cpp"
+],
+"0x2F29FE0": [
+"clausewitz/clausewitzlib/graphics/assetfactory_particle.cpp"
+],
+"0x2F4EDC0": [
+"clausewitz/clausewitzlib/graphics/assetfactory_font.cpp"
+],
+"0x2F54710": [
+"clausewitz/clausewitzlib/graphics/graphics.cpp"
+],
+"0x2F553C0": [
+"clausewitz/clausewitzlib/graphics/graphics.cpp"
+],
+"0x2F55800": [
+"clausewitz/clausewitzlib/graphics/graphics.cpp"
+],
+"0x2F57AF0": [
+"clausewitz/clausewitzlib/graphics/graphics.cpp"
+],
+"0x2F57DC0": [
+"clausewitz/clausewitzlib/graphics/graphics.cpp"
+],
+"0x2F583E0": [
+"clausewitz/clausewitzlib/graphics/graphics.cpp"
+],
+"0x2F5D280": [
+"clausewitz/clausewitzlib/graphics/graphics.cpp"
+],
+"0x2F5E730": [
+"clausewitz/clausewitzlib/graphics/graphicssettings.cpp"
+],
+"0x2F5EE30": [
+"clausewitz/clausewitzlib/graphics/graphicssettings.cpp"
+],
+"0x2F5FEE0": [
+"clausewitz/clausewitzlib/graphics/graphicssettings.cpp"
+],
+"0x2F60450": [
+"clausewitz/clausewitzlib/graphics/graphicssettings.cpp"
+],
+"0x2F60DF0": [
+"clausewitz/clausewitzlib/graphics/graphicssettings.cpp"
+],
+"0x2F61050": [
+"clausewitz/clausewitzlib/graphics/graphicssettings.cpp"
+],
+"0x2F71E90": [
+"clausewitz/clausewitzlib/graphics/pdxassetutil.cpp"
+],
+"0x2F724A0": [
+"clausewitz/clausewitzlib/graphics/pdxassetutil.cpp"
+],
+"0x2F72F10": [
+"clausewitz/clausewitzlib/graphics/pdxassetutil.cpp"
+],
+"0x2F74690": [
+"clausewitz/clausewitzlib/graphics/pdxassetutil.cpp"
+],
+"0x2F77800": [
+"clausewitz/clausewitzlib/graphics/pdxassetutil.cpp"
+],
+"0x2F78B70": [
+"clausewitz/clausewitzlib/graphics/pdxassetutil.cpp"
+],
+"0x2F79E30": [
+"clausewitz/clausewitzlib/graphics/pdxassetutil.cpp"
+],
+"0x2F7F8C0": [
+"clausewitz/clausewitzlib/graphics/pdxmeshobject.cpp"
+],
+"0x2F81A50": [
+"clausewitz/clausewitzlib/graphics/pdxmeshobject.cpp"
+],
+"0x2F824C0": [
+"clausewitz/clausewitzlib/graphics/pdxmeshobject.cpp"
+],
+"0x2F8A080": [
+"clausewitz/clausewitzlib/graphics/pdxmeshtype.cpp"
+],
+"0x2F8C750": [
+"clausewitz/clausewitzlib/graphics/pdxmeshtype.cpp"
+],
+"0x2F8C9B0": [
+"clausewitz/clausewitzlib/graphics/pdxmeshtype.cpp"
+],
+"0x2F8D850": [
+"clausewitz/clausewitzlib/graphics/pdxmeshtype.cpp"
+],
+"0x2F90F90": [
+"clausewitz/clausewitzlib/graphics/pdxparticletype.cpp"
+],
+"0x2F916C0": [
+"clausewitz/clausewitzlib/graphics/pdxparticletype.cpp"
+],
+"0x2F917E0": [
+"clausewitz/clausewitzlib/graphics/pdxparticletype.cpp"
+],
+"0x2F971E0": [
+"clausewitz/clausewitzlib/graphics/pdxshaderparser.cpp"
+],
+"0x2FA3B60": [
+"clausewitz/clausewitzlib/graphics/pdxshaderparser.cpp"
+],
+"0x2FA4680": [
+"clausewitz/clausewitzlib/graphics/pdx3dtext.cpp"
+],
+"0x2FA8890": [
+"clausewitz/clausewitzlib/assetfactory_common.cpp"
+],
+"0x2FA8CC0": [
+"clausewitz/clausewitzlib/assetfactory_common.cpp"
+],
+"0x2FA9850": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FA9E70": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FAA0F0": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FAA700": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FAB820": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FABEF0": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FABFC0": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FAC330": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FAE6F0": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FAEDC0": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FAFC80": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB01E0": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB05C0": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB0760": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB0A60": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB0E00": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB2C90": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB3530": [
+"clausewitz/clausewitzlib/server.cpp"
+],
+"0x2FB5A80": [
+"clausewitz/clausewitzlib/graphics/animatedmaptexttype.cpp"
+],
+"0x31A68A0": [
+"Hello.cpp"
+],
+"0x31BCF30": [
+"aaa2.cpp",
+"bbb2.cpp",
+"ccc2.cpp"
+],
+"0x3437110": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x34372F0": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x3437550": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x3438180": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x34385F0": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x3438710": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x3438840": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x3438CC0": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x3438F50": [
+"clausewitz/pdx_audio/pdx_audio.cpp"
+],
+"0x3442940": [
+"clausewitz/pdx_audio/pdx_audio_sdl.cpp"
+],
+"0x3443BB0": [
+"clausewitz/pdx_audio/pdx_audio_sdl.cpp"
+],
+"0x3449710": [
+"clausewitz/pdx_audio/pdx_audio_util.cpp"
+],
+"0x344B410": [
+"clausewitz/pdx_audio/impl/pdx_audiomusic_sdl.cpp"
+],
+"0x344C960": [
+"clausewitz/pdx_audio/impl/pdx_audiosound_sdl.cpp"
+],
+"0x3455370": [
+"clausewitz/pdx_applicationutils/online/pdx_online_telemetry.cpp"
+],
+"0x3455640": [
+"clausewitz/pdx_applicationutils/online/pdx_online_telemetry.cpp"
+],
+"0x3455870": [
+"clausewitz/pdx_applicationutils/online/pdx_online_telemetry.cpp"
+],
+"0x3456AB0": [
+"clausewitz/pdx_applicationutils/online/pdx_online_utils.cpp"
+],
+"0x3456CD0": [
+"clausewitz/pdx_applicationutils/encryption/pdx_encryption.cpp"
+],
+"0x3456EE0": [
+"clausewitz/pdx_applicationutils/encryption/pdx_encryption.cpp"
+],
+"0x3470920": [
+"clausewitz/pdx_applicationutils/pdx_dearimgui.cpp"
+],
+"0x347AFA0": [
+"clausewitz/pdx_core/bitmap.cpp"
+],
+"0x347B1F0": [
+"clausewitz/pdx_core/bitmap.cpp"
+],
+"0x347B510": [
+"clausewitz/pdx_core/bitmap.cpp"
+],
+"0x347B8E0": [
+"clausewitz/pdx_core/bitmap.cpp"
+],
+"0x347BC20": [
+"clausewitz/pdx_core/bitmap.cpp"
+],
+"0x347BF70": [
+"clausewitz/pdx_core/bitmap.cpp"
+],
+"0x347C360": [
+"clausewitz/pdx_core/bitmap.cpp"
+],
+"0x3485820": [
+"clausewitz/pdx_core/console/consolecmdmanager.cpp"
+],
+"0x348CEE0": [
+"clausewitz/pdx_core/ConvertUTF.cpp"
+],
+"0x3497F20": [
+"clausewitz/pdx_core/pdx_commandline.cpp"
+],
+"0x349E190": [
+"clausewitz/pdx_core/pdx_profiling.cpp"
+],
+"0x34A2D70": [
+"clausewitz/pdx_core/pdxasset.cpp"
+],
+"0x34A4200": [
+"clausewitz/pdx_core/pdxasset.cpp"
+],
+"0x34D4870": [
+"clausewitz/pdx_core/variedvalue.cpp"
+],
+"0x34D84A0": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34D8910": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34D8A30": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34D8D40": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34D8EC0": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34D9160": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34D92A0": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34D93E0": [
+"clausewitz/pdx_core/virtualfilesystem.cpp"
+],
+"0x34DA900": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DAD20": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DAE30": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DAFF0": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DB0D0": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DB3F0": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DB4D0": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DBCA0": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DC330": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DC5E0": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34DD320": [
+"clausewitz/pdx_core/virtualfilesystem_physfs.cpp"
+],
+"0x34F6890": [
+"clausewitz/pdx_core/debug/pdx_assert.cpp"
+],
+"0x34FEC50": [
+"clausewitz/pdx_core/threads/pdx_task.cpp"
+],
+"0x3501B30": [
+"clausewitz/pdx_core/threads/pdx_task_scheduler.cpp"
+],
+"0x3505E00": [
+"clausewitz/pdx_core/threads/pdx_thread_cxx11.cpp"
+],
+"0x3508370": [
+"clausewitz/pdx_localize/localize.cpp"
+],
+"0x3508930": [
+"clausewitz/pdx_localize/localize.cpp"
+],
+"0x3508DB0": [
+"clausewitz/pdx_localize/localize.cpp"
+],
+"0x3509580": [
+"clausewitz/pdx_localize/localize.cpp"
+],
+"0x3509A50": [
+"clausewitz/pdx_localize/localize.cpp"
+],
+"0x3510D60": [
+"clausewitz/pdx_localize/localize.cpp"
+],
+"0x3519EA0": [
+"clausewitz/pdx_localize/pdx_localize.cpp"
+],
+"0x351A580": [
+"clausewitz/pdx_localize/pdx_localize.cpp"
+],
+"0x351A6B0": [
+"clausewitz/pdx_localize/pdx_localize.cpp"
+],
+"0x3539500": [
+"clausewitz/pdx_localize/localization_reader.cpp"
+],
+"0x353B520": [
+"clausewitz/pdx_input/highperformanceclock.cpp"
+],
+"0x353D5D0": [
+"clausewitz/pdx_input/keyevent.cpp"
+],
+"0x3541170": [
+"clausewitz/pdx_input/pdxinput.cpp"
+],
+"0x3545F30": [
+"clausewitz/pdx_parser/inline_script_database.cpp"
+],
+"0x3546D80": [
+"clausewitz/pdx_parser/inline_script_database.cpp"
+],
+"0x3547110": [
+"clausewitz/pdx_parser/inline_script_database.cpp"
+],
+"0x354AAD0": [
+"clausewitz/pdx_parser/lexer.cpp"
+],
+"0x354B400": [
+"clausewitz/pdx_parser/lexer.cpp"
+],
+"0x354B820": [
+"clausewitz/pdx_parser/lexer.cpp"
+],
+"0x354D450": [
+"clausewitz/pdx_parser/parser_deferred_database_objects.cpp"
+],
+"0x354D730": [
+"clausewitz/pdx_parser/parser_deferred_database_objects.cpp"
+],
+"0x354E7A0": [
+"clausewitz/pdx_parser/persistent.cpp"
+],
+"0x35505A0": [
+"clausewitz/pdx_parser/reader.cpp"
+],
+"0x35517F0": [
+"clausewitz/pdx_parser/reader.cpp"
+],
+"0x3555860": [
+"clausewitz/pdx_parser/reader.cpp"
+],
+"0x3562270": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35628B0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3562B20": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35631F0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3563BF0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3563DD0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3564E80": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35652D0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3565710": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3565850": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35659A0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3565AE0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3565C20": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3566080": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35661F0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35663F0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3566530": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35666A0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x35667E0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3566AD0": [
+"clausewitz/pdx_account/pdx_account.cpp"
+],
+"0x3568570": [
+"clausewitz/pdx_account/pdx_legal_documents.cpp"
+],
+"0x3568700": [
+"clausewitz/pdx_account/pdx_legal_documents.cpp"
+],
+"0x3568780": [
+"clausewitz/pdx_account/pdx_legal_documents.cpp"
+],
+"0x3568930": [
+"clausewitz/pdx_account/pdx_legal_documents.cpp"
+],
+"0x3569060": [
+"clausewitz/pdx_account/pdx_legal_documents.cpp"
+],
+"0x3569720": [
+"clausewitz/pdx_account/pdx_sdk_utils.cpp"
+],
+"0x35699F0": [
+"clausewitz/pdx_account/pdx_social_profile.cpp"
+],
+"0x3569B50": [
+"clausewitz/pdx_account/pdx_social_profile.cpp"
+],
+"0x3569BE0": [
+"clausewitz/pdx_account/pdx_social_profile.cpp"
+],
+"0x3569C70": [
+"clausewitz/pdx_account/pdx_social_profile.cpp"
+],
+"0x3569EA0": [
+"clausewitz/pdx_account/pdx_social_profile.cpp"
+],
+"0x356A630": [
+"clausewitz/pdx_editor/startup.cpp"
+],
+"0x35830E0": [
+"commands_army.cpp"
+],
+"0x3583680": [
+"commands_army.cpp"
+],
+"0x358A790": [
+"commands_designers.cpp"
+],
+"0x358DDD0": [
+"commands_espionage.cpp"
+],
+"0x35907D0": [
+"commands_ideology.cpp"
+],
+"0x3590A60": [
+"commands_ideology.cpp"
+],
+"0x3591A30": [
+"commands_ideology.cpp"
+],
+"0x3599100": [
+"commands_market.cpp"
+],
+"0x359AC60": [
+"commands_pops.cpp"
+],
+"0x35A7900": [
+"clausewitz/pdx_oldgui/graphics/3dicon.cpp"
+],
+"0x35A7F00": [
+"clausewitz/pdx_oldgui/graphics/3dicontype.cpp"
+],
+"0x35A97A0": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35AA7D0": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35AAB10": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35AB630": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35ADA80": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35ADB70": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35B0EB0": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35B4D20": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35AF050": [
+"clausewitz/pdx_oldgui/graphics/bitmapfont.cpp"
+],
+"0x35B9B00": [
+"clausewitz/pdx_oldgui/graphics/buttondrag.cpp"
+],
+"0x35C1A70": [
+"clausewitz/pdx_oldgui/graphics/buttontype.cpp"
+],
+"0x35C2000": [
+"clausewitz/pdx_oldgui/graphics/buttontype.cpp"
+],
+"0x35C86F0": [
+"clausewitz/pdx_oldgui/graphics/containerwindow.cpp"
+],
+"0x35C8D10": [
+"clausewitz/pdx_oldgui/graphics/containerwindow.cpp"
+],
+"0x35D2460": [
+"clausewitz/pdx_oldgui/graphics/containerwindow.cpp"
+],
+"0x35D2830": [
+"clausewitz/pdx_oldgui/graphics/containerwindow.cpp"
+],
+"0x35D3AD0": [
+"clausewitz/pdx_oldgui/graphics/containerwindow.cpp"
+],
+"0x35D3BF0": [
+"clausewitz/pdx_oldgui/graphics/containerwindow.cpp"
+],
+"0x35DF310": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E0B00": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E0D70": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E10E0": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E11C0": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E12A0": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E1370": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E1440": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E1630": [
+"clausewitz/pdx_oldgui/graphics/containerwindowtype.cpp"
+],
+"0x35E87D0": [
+"clausewitz/pdx_oldgui/graphics/dropdownbox.cpp"
+],
+"0x35E88F0": [
+"clausewitz/pdx_oldgui/graphics/dropdownbox.cpp"
+],
+"0x35E98B0": [
+"clausewitz/pdx_oldgui/graphics/dropdownboxtype.cpp"
+],
+"0x35EE330": [
+"clausewitz/pdx_oldgui/graphics/editboxtype.cpp"
+],
+"0x35EE3F0": [
+"clausewitz/pdx_oldgui/graphics/editboxtype.cpp"
+],
+"0x35F0F20": [
+"clausewitz/pdx_oldgui/graphics/extendedscrollbar.cpp"
+],
+"0x35F1040": [
+"clausewitz/pdx_oldgui/graphics/extendedscrollbar.cpp"
+],
+"0x35F1160": [
+"clausewitz/pdx_oldgui/graphics/extendedscrollbar.cpp"
+],
+"0x35F1280": [
+"clausewitz/pdx_oldgui/graphics/extendedscrollbar.cpp"
+],
+"0x35F13A0": [
+"clausewitz/pdx_oldgui/graphics/extendedscrollbar.cpp"
+],
+"0x35F24D0": [
+"clausewitz/pdx_oldgui/graphics/extendedscrollbartype.cpp"
+],
+"0x35F8000": [
+"clausewitz/pdx_oldgui/graphics/fixedwindow.cpp"
+],
+"0x35F9310": [
+"clausewitz/pdx_oldgui/graphics/fixedwindow.cpp"
+],
+"0x3605540": [
+"clausewitz/pdx_oldgui/graphics/fontatlas.cpp"
+],
+"0x3609BA0": [
+"clausewitz/pdx_oldgui/graphics/gridbox.cpp"
+],
+"0x360CCF0": [
+"clausewitz/pdx_oldgui/graphics/gui.cpp"
+],
+"0x360CF70": [
+"clausewitz/pdx_oldgui/graphics/gui.cpp"
+],
+"0x360D0C0": [
+"clausewitz/pdx_oldgui/graphics/gui.cpp"
+],
+"0x360D1E0": [
+"clausewitz/pdx_oldgui/graphics/gui.cpp"
+],
+"0x360D310": [
+"clausewitz/pdx_oldgui/graphics/gui.cpp"
+],
+"0x360D440": [
+"clausewitz/pdx_oldgui/graphics/gui.cpp"
+],
+"0x36117C0": [
+"clausewitz/pdx_oldgui/graphics/guigraphics.cpp"
+],
+"0x3612C20": [
+"clausewitz/pdx_oldgui/graphics/guigraphics.cpp"
+],
+"0x3614750": [
+"clausewitz/pdx_oldgui/graphics/guigraphics.cpp"
+],
+"0x3619460": [
+"clausewitz/pdx_oldgui/graphics/guitype.cpp"
+],
+"0x3619A70": [
+"clausewitz/pdx_oldgui/graphics/guitype.cpp"
+],
+"0x361B340": [
+"clausewitz/pdx_oldgui/graphics/instanttextbox.cpp"
+],
+"0x361D2A0": [
+"clausewitz/pdx_oldgui/graphics/instanttextbox.cpp"
+],
+"0x361D4C0": [
+"clausewitz/pdx_oldgui/graphics/instanttextbox.cpp"
+],
+"0x361E580": [
+"clausewitz/pdx_oldgui/graphics/instanttextboxtype.cpp"
+],
+"0x3622AA0": [
+"clausewitz/pdx_oldgui/graphics/listboxtype.cpp"
+],
+"0x364C790": [
+"clausewitz/pdx_oldgui/graphics/spritetype.cpp"
+],
+"0x364D630": [
+"clausewitz/pdx_oldgui/graphics/spritetype.cpp"
+],
+"0x364DA00": [
+"clausewitz/pdx_oldgui/graphics/spritetype.cpp"
+],
+"0x364E680": [
+"clausewitz/pdx_oldgui/graphics/spritetype.cpp"
+],
+"0x364EBC0": [
+"clausewitz/pdx_oldgui/graphics/spritetype.cpp"
+],
+"0x364F820": [
+"clausewitz/pdx_oldgui/graphics/spritetype.cpp"
+],
+"0x3659BA0": [
+"clausewitz/pdx_oldgui/graphics/textboxtype.cpp"
+],
+"0x3684FC0": [
+"clausewitz/pdx_net/pdx_net.cpp"
+],
+"0x3685080": [
+"clausewitz/pdx_net/pdx_net.cpp"
+],
+"0x3685320": [
+"clausewitz/pdx_net/pdx_net.cpp"
+],
+"0x3686340": [
+"clausewitz/pdx_net/internal/steam/pdx_net_steam.cpp"
+],
+"0x3686440": [
+"clausewitz/pdx_net/internal/steam/pdx_net_steam.cpp"
+],
+"0x3686B00": [
+"clausewitz/pdx_net/internal/steam/pdx_net_steam.cpp"
+],
+"0x3687780": [
+"clausewitz/pdx_net/internal/steam/pdx_net_steam.cpp"
+],
+"0x3688D10": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x3688D70": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x3688FC0": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x3689310": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x36896B0": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x3689910": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x3689B80": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x3689D40": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x368A6F0": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x368A7D0": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x368A910": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x368AD80": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x368AEB0": [
+"clausewitz/pdx_net/internal/nakama/pdx_net_nakama.cpp"
+],
+"0x368C9F0": [
+"clausewitz/pdx_achievements/internal/steam/pdx_achievements_steam.cpp"
+],
+"0x368CBE0": [
+"clausewitz/pdx_achievements/internal/steam/pdx_achievements_steam.cpp"
+],
+"0x368D170": [
+"clausewitz/pdx_achievements/internal/steam/pdx_achievements_steam.cpp"
+],
+"0x368D7E0": [
+"clausewitz/pdx_achievements/internal/steam/pdx_achievements_steam.cpp"
+],
+"0x368E1F0": [
+"clausewitz/pdx_cloudstorage/pdx_cloudstorage.cpp"
+],
+"0x368EE00": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_cloudstorage.cpp"
+],
+"0x36904A0": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x36907B0": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3690B60": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3690D20": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3690ED0": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3691000": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3691250": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x36916E0": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x36917E0": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3691840": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x36918E0": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3691E40": [
+"clausewitz/pdx_cloudstorage/internal/pdx_sdk/pdx_sdk_file_storage_client.cpp"
+],
+"0x3695BB0": [
+"clausewitz/pdx_social/pdx_social.cpp"
+],
+"0x3695C00": [
+"clausewitz/pdx_social/pdx_social.cpp"
+],
+"0x36A0960": [
+"clausewitz/pdx_crashreport2/pdx_crashreport.cpp"
+],
+"0x36A1A60": [
+"clausewitz/pdx_crashreport2/pdx_crashreport.cpp"
+],
+"0x36B00B0": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B0730": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B09B0": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B1090": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B1E30": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B2460": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B2E80": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B3420": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B3800": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4050": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B40B0": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4140": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B41A0": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B41E0": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4220": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4260": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4510": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4550": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4590": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B45D0": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4610": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B4D60": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B5560": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B5650": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B6090": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_wrapper.cpp"
+],
+"0x36B7130": [
+"clausewitz/pdx_nakama_wrapper/pdx_nakama_client_settings.cpp"
+],
+"0x36B7400": [
+"clausewitz/pdx_anim/pdx_anim.cpp"
+],
+"0x36B7680": [
+"clausewitz/pdx_anim/pdx_anim.cpp"
+],
+"0x36B9B10": [
+"clausewitz/pdx_anim/pdx_anim.cpp"
+],
+"0x36BA070": [
+"clausewitz/pdx_anim/pdx_anim.cpp"
+],
+"0x36BF5C0": [
+"clausewitz/pdx_ugc/pdx_ugc.cpp"
+],
+"0x36BFCD0": [
+"clausewitz/pdx_ugc/internal/steam/pdx_ugc_steam.cpp"
+],
+"0x36C0100": [
+"clausewitz/pdx_ugc/internal/steam/pdx_ugc_steam.cpp"
+],
+"0x36C11D0": [
+"clausewitz/pdx_store/pdx_store.cpp"
+],
+"0x36C2620": [
+"clausewitz/pdx_store/internal/steam/pdx_store_steam.cpp"
+],
+"0x36CC7F0": [
+"clausewitz/pdx_http_wrapper/http_request_steam.cpp"
+],
+"0x36D1B40": [
+"clausewitz/pdx_particle/pdx_particle.cpp"
+],
+"0x36D21B0": [
+"clausewitz/pdx_particle/pdx_particle.cpp"
+],
+"0x36D2AE0": [
+"clausewitz/pdx_particle/pdx_particle.cpp"
+],
+"0x3712E50": [
+"clausewitz/pdx_font/pdx_font.cpp"
+],
+"0x377B2D0": [
+"clausewitz/pdx_gfx/gfx.cpp"
+],
+"0x377B310": [
+"clausewitz/pdx_gfx/gfx.cpp"
+],
+"0x377B350": [
+"clausewitz/pdx_gfx/gfx.cpp"
+],
+"0x377B390": [
+"clausewitz/pdx_gfx/gfx.cpp"
+],
+"0x377DB10": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377DCB0": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377DE30": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377E000": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377E320": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377E6E0": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377E830": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377EA30": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377EC30": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x377ED80": [
+"clausewitz/pdx_gfx/gfx_helper.cpp"
+],
+"0x3780500": [
+"clausewitz/pdx_gfx/gfx_texture_loader.cpp"
+],
+"0x3783090": [
+"clausewitz/pdx_gfx/gfx_texture_cache.cpp"
+],
+"0x378C670": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x378D030": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x378D390": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x378D620": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x378D980": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x378DCC0": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x378F570": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x378FC30": [
+"clausewitz/pdx_gfx/texturehandler.cpp"
+],
+"0x37941C0": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3795890": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3795BF0": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3796480": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3796680": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x37967E0": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x37968D0": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3796C00": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3797020": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3798CD0": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x3799920": [
+"clausewitz/pdx_gfx/gfx_opengl.cpp"
+],
+"0x379B9F0": [
+"clausewitz/pdx_gfx/gfx_glsl_builder.cpp"
+],
+"0x379BC20": [
+"clausewitz/pdx_gfx/gfx_glsl_builder.cpp"
+],
+"0x379C450": [
+"clausewitz/pdx_gfx/gfx_glsl_builder.cpp"
+],
+"0x379CAD0": [
+"clausewitz/pdx_gfx/gfx_glsl_builder.cpp"
+],
+"0x37A0100": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A1800": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A1EC0": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A20C0": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A2220": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A2310": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A2640": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A2AD0": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A46F0": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A50D0": [
+"clausewitz/pdx_gfx/gfx_opengl_4.cpp"
+],
+"0x37A5760": [
+"clausewitz/pdx_gfx/gfx_util_textures.cpp"
+],
+"0x37A59B0": [
+"clausewitz/pdx_gfx/gfx_util_textures.cpp"
+],
+"0x37A5B10": [
+"clausewitz/pdx_gfx/gfx_util_textures.cpp"
+],
+"0x3826FB0": [
+"clausewitz/pdx_module/pdx_module.cpp"
+],
+"0x38272E0": [
+"clausewitz/pdx_module/pdx_module.cpp"
+]
+}

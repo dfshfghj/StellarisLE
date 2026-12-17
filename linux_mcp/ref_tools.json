@@ -1,0 +1,662 @@
+[
+ {
+  "name": "stellaris_get_status",
+  "method": "get_status",
+  "kind": "read",
+  "description": "Retrieves current Stellaris game status (Layer 1 Global Perception in progressive disclosure architecture). Includes session active state, pause state, speed (0-4), date, empire statistics (empire_size, colonies, starbases, naval_capacity), empire resources (stockpile/income/expense/net for all 26 resources), situation_log indicators, council indicators, society indicators, leaders indicators, market indicators (is_galactic_market, market_fee_percent), discoveries indicators (held_relics_count, can_activate_relic), and contacts indicators (known_empires_count, pending_first_contacts_count)."
+ },
+ {
+  "name": "stellaris_set_paused",
+  "method": "set_paused",
+  "kind": "action",
+  "description": "Pauses or unpauses the Stellaris game deterministically via native CPauseCommand."
+ },
+ {
+  "name": "stellaris_set_speed",
+  "method": "set_speed",
+  "kind": "action",
+  "description": "Adjusts the game simulation speed using native game speed commands."
+ },
+ {
+  "name": "stellaris_get_active_events",
+  "method": "get_active_events",
+  "kind": "read",
+  "description": "Retrieves all currently active pending event windows: window_id, event_key (script id), title, description, and the shown options. Each option carries `effects`, the effect tooltip the game shows on hover (icons rendered as their names, requirement marks as ✓ / ✗); options without immediate effects have none. Hidden options are not listed."
+ },
+ {
+  "name": "stellaris_resolve_event",
+  "method": "resolve_event",
+  "kind": "action",
+  "description": "Resolves an active event choice natively on the main game thread by window ID and option index, applying the decision and closing the event dialog. The start screen closes as its button does (fires on_press_begin). The anomaly window's option 0 leaves it be; to research it use stellaris_research_anomalies with the science ship's fleet. Option 0 of the first contact view closes the view."
+ },
+ {
+  "name": "stellaris_get_notifications",
+  "method": "get_notifications",
+  "kind": "read",
+  "description": "Retrieves the active notification queue (top bar message badges), including queue index, notification type name, title key, parameter, and whether it can be clicked."
+ },
+ {
+  "name": "stellaris_open_notification",
+  "method": "open_notification",
+  "kind": "action",
+  "description": "Triggers a left-click on an active top-bar notification by its queue index (0-based) on the main game thread. This opens/expands the notification into an active modal event or anomaly window and removes it from the top-bar queue."
+ },
+ {
+  "name": "stellaris_get_alerts",
+  "method": "get_alerts",
+  "kind": "read",
+  "description": "Retrieves all currently active top-bar alerts (CAlertIconsWindow banners in the center top bar), including alert_id (0..65), internal type name, title, description, and hover tooltip."
+ },
+ {
+  "name": "stellaris_open_alert",
+  "method": "open_alert",
+  "kind": "action",
+  "description": "Triggers a native left-click on an active top-bar alert banner by its alert_id on the main game thread. For First Contact alerts (alert_id: 38), this opens the First Contact narrative and stage view."
+ },
+ {
+  "name": "stellaris_get_research_state",
+  "method": "get_research_state",
+  "kind": "read",
+  "description": "Retrieves the complete research state across all three technological departments (physics, society, engineering), including currently active research (key, name, tier, cost) and candidate card choices (pool of drawn technologies)."
+ },
+ {
+  "name": "stellaris_select_research",
+  "method": "select_research",
+  "kind": "action",
+  "description": "Selects a technology to research for the specified department area from the candidate pool using native CSelectTechCommand. If a technology is already currently being researched in that area, it is automatically and safely cancelled first (preserving accumulated points into stored research) before switching to the new technology."
+ },
+ {
+  "name": "stellaris_cancel_research",
+  "method": "cancel_research",
+  "kind": "action",
+  "description": "Cancels the currently active technology research in the specified department area using native CCancelTechCommand, preserving accumulated research points into stored research."
+ },
+ {
+  "name": "stellaris_get_galaxy_overview",
+  "method": "get_galaxy_overview",
+  "kind": "read",
+  "description": "Galaxy overview (Layer 1): system and hyperlane totals, a topology_version (a cached stellaris_get_galaxy_map topology stays valid while it is unchanged), the player's capital system and owned systems, how many systems the player has each intel level on, surveyed / unsurveyed systems, unclaimed systems bordering the player's space, known empires with the number of their systems the player can see, and unresearched anomalies. Only what the player knows."
+ },
+ {
+  "name": "stellaris_get_galaxy_map",
+  "method": "get_galaxy_map",
+  "kind": "read",
+  "description": "Galaxy map around a system (Layer 1.5): every system within `jumps` hyperlane jumps of center_system_id (default: the player's capital system) as table rows [id, name, x, y, owner_id, intel, jumps, flags] plus the hyperlanes between them as [a, b, length] and the names of the owners shown. flags: S surveyed, C colonized, B starbase, F own fleet present, A unresearched anomaly, K claimed by the player, M megastructure, G gateway / wormhole / relay. owner_id is null when the system is unowned or its owner is unknown to the player. Use stellaris_get_system for one system's planets, starbase and fleets."
+ },
+ {
+  "name": "stellaris_get_system",
+  "method": "get_system",
+  "kind": "read",
+  "description": "One star system (Layer 2) as the player knows it: position, intel level, owner, whether it is fully surveyed, hyperlanes (neighbor id, name, length), the starbase (level) when the owner is known, planets (class, size, owner, colony, surveyed; deposits only on surveyed planets; an unresearched anomaly if the player has discovered one) when intel is medium or better or the planets are surveyed, and fleets (own fleets always with their stance, other fleets only with high intel). With medium intel or in own space also: megastructures (type, owner), bypasses (relay / gateway / wormhole / L-gate with the systems they lead to), astral rifts and debris; archaeological sites the player can see (type, chapter, clues, difficulty). player_claims is the player's claims on the system. unknown_planets counts planets the player cannot see yet."
+ },
+ {
+  "name": "stellaris_move_fleet",
+  "method": "move_fleet",
+  "kind": "action",
+  "description": "Orders one of the player's fleets to fly to a star system (native CSendFleetToLocationCommand, a move to the system's centre; the engine plans the route). queue=true appends the move after the fleet's current orders instead of replacing them. Rejected with the engine's reason for stations or immobile fleets. The fleet's new orders show in stellaris_get_fleets on a later call."
+ },
+ {
+  "name": "stellaris_cancel_fleet_orders",
+  "method": "cancel_fleet_orders",
+  "kind": "action",
+  "description": "Cancels every order of the given player fleets (native CFleetCancelOrdersCommand: orders cleared, movement stopped). Refused when none of them has an order."
+ },
+ {
+  "name": "stellaris_follow_fleet",
+  "method": "follow_fleet",
+  "kind": "action",
+  "description": "Orders a player fleet to follow another fleet (native CFollowFleetCommand); attack=true engages the target when it catches up. The game's own order check decides whether it is allowed."
+ },
+ {
+  "name": "stellaris_set_fleet_stance",
+  "method": "set_fleet_stance",
+  "kind": "action",
+  "description": "Sets a player fleet's stance (native CSwitchFleetStanceCommand): passive (never engages; the path finder avoids danger), aggressive (engages hostiles), evasive (flees combat). A fleet that follows another (e.g. in an armada) keeps the leader's stance. Own fleets' current stance shows in stellaris_get_system."
+ },
+ {
+  "name": "stellaris_fleet_mia",
+  "method": "fleet_mia",
+  "kind": "action",
+  "description": "Sends player fleets missing in action (native CGoMIACommand): return_home jumps them home (they are unreachable until they arrive), emergency_ftl retreats them from combat. Refused when none of them can go MIA now."
+ },
+ {
+  "name": "stellaris_claim_system",
+  "method": "claim_system",
+  "kind": "action",
+  "description": "Adds or removes the player's claims on a star system (native CAddSystemClaimCommand / CRemoveSystemClaimCommand; claims cost influence and are what a war goal needs to take the system). Refused with the game's reason (not claimable, not enough influence, at war with the owner ...). The current count is player_claims in stellaris_get_system; the map flags claimed systems with K."
+ },
+ {
+  "name": "stellaris_land_armies",
+  "method": "land_armies",
+  "kind": "action",
+  "description": "Invades a planet: orders a player army fleet (transports with armies, see stellaris_get_armies / stellaris_embark_all_armies) to land on the planet's colony (native CFleetLandArmiesCommand). On an own or friendly planet the armies disembark there instead. Refused with the game's reason (not at war, no armies aboard, planetary shields up ...)."
+ },
+ {
+  "name": "stellaris_collect_data",
+  "method": "collect_data",
+  "kind": "action",
+  "description": "Orders a player science ship to research a located special project (native CCollectDataFleetOrderCommand): debris analysis (project_id from stellaris_get_system debris / special_projects, or stellaris_get_situation_log) or an event project that must be researched at a place. With system_id instead, every such project of the player in that system. Refused when there is none the fleet can research."
+ },
+ {
+  "name": "stellaris_orbit_planet",
+  "method": "orbit_planet",
+  "kind": "action",
+  "description": "Orders a player fleet to fly to a planet and orbit it (native CFleetOrbitPlanetCommand)."
+ },
+ {
+  "name": "stellaris_research_anomalies",
+  "method": "research_anomalies",
+  "kind": "action",
+  "description": "Orders a player science ship to research the discovered anomalies in a system (native CFleetResearchAnomaliesCommand). Refused with the game's reason, e.g. when the system has no anomaly to research. Anomalies show on planets in stellaris_get_system and as flag A on the map."
+ },
+ {
+  "name": "stellaris_excavate_site",
+  "method": "excavate_site",
+  "kind": "action",
+  "description": "Orders a player science ship to excavate an archaeological site (native CExcavateArchaeologicalSiteFleetOrderCommand). Sites the player can see are listed in stellaris_get_system (archaeological_sites). The game refuses when the site has no chapters left or its own conditions reject the fleet."
+ },
+ {
+  "name": "stellaris_use_bypass",
+  "method": "use_bypass",
+  "kind": "action",
+  "description": "Orders a player fleet to jump through a bypass (hyper relay, gateway, wormhole, L-gate; native CUseBypassCommand) to one of the systems it leads to. The fleet first flies to the bypass. Bypasses and their leads_to systems are listed in stellaris_get_system; stellaris_find_path already routes through bypasses the fleet may use."
+ },
+ {
+  "name": "stellaris_explore_bypass",
+  "method": "explore_bypass",
+  "kind": "action",
+  "description": "Orders a player science ship to explore a bypass such as a natural wormhole or an unexplored gateway (native CExploreBypassCommand), which reveals where it leads."
+ },
+ {
+  "name": "stellaris_find_systems",
+  "method": "find_systems",
+  "kind": "action",
+  "description": "Finds systems for a purpose, nearest first by hyperlane jumps from from_system_id (default: the capital), using only what the player knows. purpose: 'unsurveyed' (systems not fully surveyed that the science ship can survey now: the survey order's own check decides route, border access and whether anything is left to survey; the rest are counted by the game's reason in not_surveyable), 'outpost' (unowned systems; with a construction ship, can_build and the game's reason come from the build order's own check), 'deposit' (surveyed planets whose deposit key contains `resource`, e.g. 'minerals', 'energy', 'alloys'), 'colonizable' (the expansion planner's list: unowned surveyed planets in systems with medium+ intel, with the game's habitability for species_id (default: the founder species) and the player's modifiers, best first)."
+ },
+ {
+  "name": "stellaris_find_path",
+  "method": "find_path",
+  "kind": "action",
+  "description": "The route the game's own path finder plans for one of your fleets from where it is now (closed borders, gateways, wormholes and the fleet's FTL as it may use them) and the travel time in days, the same ETA the fleet gets when ordered there: the systems on the way with the arrival day at each and how the fleet gets there (via: hyperlane, or bypass for a gateway / wormhole / L-gate). reachable=false when the game finds no route for that fleet."
+ },
+ {
+  "name": "stellaris_build_outpost",
+  "method": "build_outpost",
+  "kind": "action",
+  "description": "Orders a player construction ship to build an outpost (a starbase) in a star system (native CFleetBuildOrbitalStationCommand). Rejected with the game's reason (for example the system is owned, not surveyed, not bordering your space, or influence is short). Candidates: stellaris_find_systems purpose=outpost."
+ },
+ {
+  "name": "stellaris_get_megastructure",
+  "method": "get_megastructure",
+  "kind": "read",
+  "description": "One megastructure (Layer 2): type, name, owner, system, planet, an upgrade under way (target, days done, halted) and, for the player's own, the upgrades its view offers: each with the engine's cost (the cost the upgrade charges), possible and the game's reason when not. Megastructure ids come from stellaris_get_system."
+ },
+ {
+  "name": "stellaris_upgrade_megastructure",
+  "method": "upgrade_megastructure",
+  "kind": "action",
+  "description": "Starts an upgrade of one of the player's megastructures (native CCountryUpgradeMegaStructureCommand, as the megastructure view's upgrade button): pays the cost and begins the next stage. type is one of stellaris_get_megastructure upgrades[].type; it may be omitted when exactly one upgrade is offered. Rejected with the game's reason (cost, a requirement, already upgrading)."
+ },
+ {
+  "name": "stellaris_get_buildable_megastructures",
+  "method": "get_buildable_megastructures",
+  "kind": "read",
+  "description": "A construction ship's megastructure build menu (CCountry::ListBuildableMegaStructures: first stages and repairs it can start; upgrades of existing ones are stellaris_upgrade_megastructure): each type with its placement and the engine's cost. With system_id also the sites there the game accepts: planets and stars that meet the type's placement rules (placement=planet), or for open-space types (placement=inside_gravity_well / outside_gravity_well: gateways, citadels, seals) points toward each hyperlane neighbour, the way the AI places them; otherwise the game's reason (a construction already under way, cost, a per-system limit)."
+ },
+ {
+  "name": "stellaris_build_megastructure",
+  "method": "build_megastructure",
+  "kind": "action",
+  "description": "Orders a player construction ship to build a megastructure (native CBuildMegaStructureCommand, as the build menu's site pick): at a planet or star (planet_id), or for open-space types at the point toward a hyperlane neighbour (system_id + toward_system_id). The ship travels there and starts the construction site, paying the cost. Sites come from stellaris_get_buildable_megastructures. Rejected with the game's reason."
+ },
+ {
+  "name": "stellaris_colonize",
+  "method": "colonize",
+  "kind": "action",
+  "description": "Orders a player colony ship to colonize a planet (native CFleetColonizePlanetCommand). Rejected with the game's reason (for example uninhabitable, not surveyed, outside your borders)."
+ },
+ {
+  "name": "stellaris_survey",
+  "method": "survey",
+  "kind": "action",
+  "description": "Orders a player science ship fleet to survey (native CFleetSurveyDepositHolderCommand): one planet when planet_id is given, otherwise every planet of system_id. The ship travels there first. Rejected with the engine's reason (for example no scientist, already surveyed, no access)."
+ },
+ {
+  "name": "stellaris_get_situation_log",
+  "method": "get_situation_log",
+  "kind": "read",
+  "description": "Retrieves the detailed situation log state, including active situations (stage progress, monthly change rate, current approach, owner country), the player's special projects (kind, days left, species for species modification / uplift) and the anomalies it has discovered but not researched (planet and anomaly category). Implements progressive disclosure (Layer 2) for F1 Situation Log."
+ },
+ {
+  "name": "stellaris_set_situation_approach",
+  "method": "set_situation_approach",
+  "kind": "action",
+  "description": "Selects and adopts an approach for a situation using native CSetSituationApproachCommand (0x417D). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_get_government",
+  "method": "get_government",
+  "kind": "read",
+  "description": "Retrieves detailed Government and Council domain state (Layer 2 Detailed Domain Query). Includes Authority (auth_democratic), Government Type (gov_representative_democracy), Origin, Civics (with keys and localized names), Ethics (fanatic/regular with keys and localized names), Ruler leader details (ID, name, class, level, age, ethic), Active Council Agenda (key, localized name, progress, cost, ready flag), and Council Seats (all positions and assigned leader details)."
+ },
+ {
+  "name": "stellaris_launch_council_agenda",
+  "method": "launch_council_agenda",
+  "kind": "action",
+  "description": "Launches and activates the currently prepared council agenda using native CFinishAgendaCommand (0x2B16/0x38CA). Validates that the active agenda is ready (progress >= cost) before execution. Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_set_council_agenda",
+  "method": "set_council_agenda",
+  "kind": "action",
+  "description": "Starts a new council agenda via native CSetCouncilAgendaCommand (Layer 3 Action Command). Choose agenda_key from stellaris_get_government available_agendas (only agendas the engine currently accepts are listed). Finish a ready agenda with stellaris_launch_council_agenda."
+ },
+ {
+  "name": "stellaris_get_civics",
+  "method": "get_civics",
+  "kind": "read",
+  "description": "Government civics (Layer 2): adopted civics with their civic point cost, civic points (total/used/free), and every civic the game would accept added now (each checked with the engine's own government validation). Also returns `reform`: can_reform (with the game's reason, e.g. the 20-year reform cooldown), reform_cost_unity and unity_stockpile. Pass civic_key to check one civic: `requirements` lists the civic's own conditions for this empire, one per line with [trigger_yes]/[trigger_no] (ethics, authority, conflicting civics, origin), and `blocked_by` lists every obstacle (civic points, requirements, reform)."
+ },
+ {
+  "name": "stellaris_change_civics",
+  "method": "change_civics",
+  "kind": "action",
+  "description": "Reforms the government's civics via native CChangeGovernmentCommand (Layer 3 Action Command), keeping the authority: adds the civics in `add` and removes those in `remove`. Refused when the civics would cost more civic points than the empire has, or when the game rejects the reform: the error carries the game's reason, `reform` (cooldown/unity cost) and `unmet_requirements` per added civic. Any change starts the game's government reform cooldown (20 years), so check stellaris_get_civics first."
+ },
+ {
+  "name": "stellaris_select_leader_trait",
+  "method": "select_leader_trait",
+  "kind": "action",
+  "description": "Picks a level-up trait for a leader via native CAddTraitFromPoolCommand (Layer 3 Action Command). Offered choices are listed per leader as trait_options / trait_upgrade_options with trait_selections_available (stellaris_get_leaders, and council seats in stellaris_get_government). Rejects traits that are not currently offered."
+ },
+ {
+  "name": "stellaris_get_traditions",
+  "method": "get_traditions",
+  "kind": "read",
+  "description": "Retrieves detailed Traditions and Ascension Perks state (Layer 2 Detailed Domain Query). Includes summary (adopted_trees_count, max_trees_count: 7, unlocked_traditions_count, next_tradition_cost, can_unlock_tradition, ascension_perk_slots_available), adopted_trees (keys, localized names, unlocked_count, is_finished), unlocked_traditions (keys, localized names, tree_key, tree_name), available_trees (keys, localized names, adopt_tradition_key, adopt_tradition_name), and ascension_perks (adopted perks, total_slots: 8, available_slots)."
+ },
+ {
+  "name": "stellaris_adopt_tradition",
+  "method": "adopt_tradition",
+  "kind": "action",
+  "description": "Adopts a new tradition tree or unlocks a tradition perk within an adopted tree via native CActivateTraditionCommand (0x37C2). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_get_edicts",
+  "method": "get_edicts",
+  "kind": "read",
+  "description": "Retrieves detailed Edicts domain state (Layer 2 Detailed Domain Query). Includes summary (active_edicts_count, edict_fund), active_edicts (keys, localized names), and available_edicts catalog (keys, localized names, is_active)."
+ },
+ {
+  "name": "stellaris_toggle_edict",
+  "method": "toggle_edict",
+  "kind": "action",
+  "description": "Enables or disables an edict via native CAddEdictCommand (0x2F36) or CRemoveEdictCommand (0x3628). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_get_leaders",
+  "method": "get_leaders",
+  "kind": "read",
+  "description": "Retrieves full leader and recruitment pool details (Layer 2 Domain Deep-Dive in progressive disclosure architecture). Returns summary counts, list of all hired leaders (id, localized name, class, background_job (job held before recruitment), level, age, ethic, assignment_type, target_id, hire_date), and candidate recruitment pool (id, name, class, level, age, hire_cost, ethic)."
+ },
+ {
+  "name": "stellaris_hire_leader",
+  "method": "hire_leader",
+  "kind": "action",
+  "description": "Recruits a leader candidate from the candidate pool via native engine CHireLeaderCommand (0x4073). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_dismiss_leader",
+  "method": "dismiss_leader",
+  "kind": "action",
+  "description": "Dismisses/fires an existing hired leader via native engine CFireLeaderCommand (0x2EB3). Implements progressive disclosure (Layer 3 Action Command). Cannot dismiss the empire ruler."
+ },
+ {
+  "name": "stellaris_assign_leader",
+  "method": "assign_leader",
+  "kind": "action",
+  "description": "Assigns a leader to a planetary governorship, fleet/science ship, army, or council seat via native engine CAssignLeaderCommand (0x4076). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_get_species",
+  "method": "get_species",
+  "kind": "read",
+  "description": "Queries species details in the player's empire or across the galaxy (Layer 2 Domain Query in progressive disclosure architecture). Returns founder species, species names, classes/portraits, traits, detailed 9-category rights configurations (citizenship, living standards, military service, slavery, purge, population controls, colonization controls, migration controls, subspecies integration), remaining cooldown days, empire pop counts, and the complete available rights catalog."
+ },
+ {
+  "name": "stellaris_set_species_rights",
+  "method": "set_species_rights",
+  "kind": "action",
+  "description": "Modifies a species' rights configuration via native engine CSetSpeciesRightCommand (0x3832). Implements progressive disclosure (Layer 3 Action Command). Supports categories: 'citizenship', 'living_standards', 'military_service', 'slavery_type', 'purge_type', 'population_controls', 'colonization_controls', 'migration_controls', 'subspecies_integration'."
+ },
+ {
+  "name": "stellaris_get_species_modification_info",
+  "method": "get_species_modification_info",
+  "kind": "read",
+  "description": "Queries species genetic modification capabilities, points, picks, current traits, and available traits catalog (Layer 2 Detailed Query in progressive disclosure architecture)."
+ },
+ {
+  "name": "stellaris_create_species_template",
+  "method": "create_species_template",
+  "kind": "action",
+  "description": "Creates a new subspecies modification template with custom traits via native engine CCountryCreateSpeciesModTemplate (0x33B1). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_modify_species_template",
+  "method": "modify_species_template",
+  "kind": "action",
+  "description": "Modifies an existing subspecies modification template with updated name and traits via native engine CCountryUpdateSpeciesModTemplate (0x33B0). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_delete_species_template",
+  "method": "delete_species_template",
+  "kind": "action",
+  "description": "Deletes an existing owned subspecies modification template via native engine CCountryDeleteSpeciesModTemplate (0x33B2). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_apply_species_template",
+  "method": "apply_species_template",
+  "kind": "action",
+  "description": "Applies a subspecies modification template to pops on owned colonies, initiating a genetic modification special project via native engine CCreateSpeciesModSpecialProjectCommand (0x4645). Implements progressive disclosure (Layer 3 Action Command)."
+ },
+ {
+  "name": "stellaris_get_fleets",
+  "method": "get_fleets",
+  "kind": "read",
+  "description": "Queries detailed fleet and fleet template information (Layer 2 Domain Query in progressive disclosure architecture). Returns fleet ID, template ID, fleet name, military power estimate, total actual ships, total quota, reinforceable status, and breakdown of ship design items (design ID, design name like 'Corvette'/'护卫舰', actual count, target quota, deficit, and whether it can be reinforced)."
+ },
+ {
+  "name": "stellaris_reinforce_fleet",
+  "method": "reinforce_fleet",
+  "kind": "action",
+  "description": "Reinforces a fleet according to its template deficit via native engine CReinforceFleetCommand (0x3B3C). Dispatches shipbuilding orders to available shipyards, deducting alloy/strategic resources natively and incrementing pending queues."
+ },
+ {
+  "name": "stellaris_set_fleet_template_quota",
+  "method": "set_fleet_template_quota",
+  "kind": "action",
+  "description": "Sets the target ship quota for a specific ship design in a fleet template via native CFleetTemplate modification (base + 0xE14840 / CFleetTemplate::AddDesign). Allows dynamic expansion or reduction of fleet composition."
+ },
+ {
+  "name": "stellaris_get_ship_designs",
+  "method": "get_ship_designs",
+  "kind": "read",
+  "description": "Your designable ship designs (the hulls the ship designer offers): for each, the hull, sections with every slot (slot_index, slot_name, equipped component or empty), and the required components (reactor, FTL drive, thrusters, sensor, combat computer, aura ... as the hull defines them) as an indexed list. Use the slot and component keys with stellaris_create_ship_design / stellaris_update_ship_design."
+ },
+ {
+  "name": "stellaris_get_ship_design_catalog",
+  "method": "get_ship_design_catalog",
+  "kind": "read",
+  "description": "Queries the global component database (CComponentDatabase at base + 0x3156198) and available ship size hulls. Returns component sets, localized names, icons, size variants (small/medium/large/aux/core), and standard hull sizes."
+ },
+ {
+  "name": "stellaris_get_component_details",
+  "method": "get_component_details",
+  "kind": "read",
+  "description": "Queries full native in-memory live attributes for a ship component or component set (from Clausewitz CComponentDatabase / CComponentSetTemplate / CComponentTemplate). Matches by component_key (e.g. 'PERDITION_BEAM_ION', 'SMALL_PLASMA_3', 'LARGE_ARMOR_5') or set_key (e.g. 'PERDITION_BEAM', 'PLASMA_3', 'DARK_MATTER_DEFLECTOR'). Returns all size variants in the series (small, medium, large, titanic, aux, etc.) with exact native attributes: min/max damage, range, cooldown, accuracy, tracking, shield/armor/hull multipliers, penetration, windup intervals, power, shield/armor/hull points, regen, evasion/speed modifiers, sensor ranges, ship behavior, and empire tech unlock status."
+ },
+ {
+  "name": "stellaris_create_ship_design",
+  "method": "create_ship_design",
+  "kind": "action",
+  "description": "Creates a new ship design the way the game's ship designer saves one (native CCreateOrUpdateShipDesignCommand): it starts from your existing design of the hull, applies the slot and required-component changes, and is checked by the game's own rules (component fits the slot, allowed on this hull, technology researched, required components, power). Refused with the reason otherwise. The name must be new, and the result must differ from every design you have (an identical design would replace it). The new design and its id appear in stellaris_get_ship_designs on the next call."
+ },
+ {
+  "name": "stellaris_update_ship_design",
+  "method": "update_ship_design",
+  "kind": "action",
+  "description": "Changes components of one of your ship designs the way the game's ship designer re-saves it (native CCreateOrUpdateShipDesignCommand, with the same checks as stellaris_create_ship_design). The game stores the result as a new design with a new id that replaces this one (same name) and refits fleet templates that used it. Renaming is not supported."
+ },
+ {
+  "name": "stellaris_upgrade_fleet",
+  "method": "upgrade_fleet",
+  "kind": "action",
+  "description": "Orders a military fleet to refit and upgrade to the latest ship designs via native engine command CFleetUpgradeDesignCommand (Opcode 0x2F93). The fleet automatically moves to the nearest available shipyard starbase to carry out refit orders."
+ },
+ {
+  "name": "stellaris_delete_ship_design",
+  "method": "delete_ship_design",
+  "kind": "action",
+  "description": "Deletes an obsolete or unused ship design from the empire via native engine command CRemoveShipDesignCommand (Opcode 0x31B2)."
+ },
+ {
+  "name": "stellaris_get_market",
+  "method": "get_market",
+  "kind": "read",
+  "description": "Retrieves current galactic/internal market state (Layer 2 Domain Perception) settled in trade value. Returns galactic market status, current market fee percentage, settlement currency ('trade'), all unlocked tradable commodities (including energy, minerals, food, consumer goods, alloys, and unlocked strategic resources like volatile motes; with stockpiles, batch sizes, unit base price, buy price with fee, and sell price with fee), and active monthly trades."
+ },
+ {
+  "name": "stellaris_market_trade",
+  "method": "market_trade",
+  "kind": "action",
+  "description": "Executes an instant spot trade (buy or sell) on the market via native engine command CMarketBuyResourceCommand / CMarketSellResourceCommand."
+ },
+ {
+  "name": "stellaris_set_monthly_trade",
+  "method": "set_monthly_trade",
+  "kind": "action",
+  "description": "Creates or cancels a recurring monthly market trade order (Layer 3 Directive Intervention) via native engine command CAddMonthlyTradeCommand / CRemoveMonthlyTradeCommand. Existing orders and their order_id are listed by stellaris_get_market (monthly_trades)."
+ },
+ {
+  "name": "stellaris_get_discoveries",
+  "method": "get_discoveries",
+  "kind": "read",
+  "description": "Retrieves relics, astral actions, and minor artifact actions (Layer 2 Domain Perception). Includes player held relics with passive/triumph descriptions and activation status, all galaxy relics, astral actions, and artifact actions."
+ },
+ {
+  "name": "stellaris_activate_relic",
+  "method": "activate_relic",
+  "kind": "action",
+  "description": "Activates the triumph effect of an owned relic (Layer 3 Directive Intervention) via native engine command CActivateRelicCommand (Opcode 0x3CEA)."
+ },
+ {
+  "name": "stellaris_get_contacts",
+  "method": "get_contacts",
+  "kind": "read",
+  "description": "Retrieves galactic contacts and diplomatic communications (Layer 2 Domain Perception). Lists all known empires, contact flags, diplomatic treaties (commercial pact, research agreement, migration pact), and pending first contact logs. NOTE: Claims (宣称) are excluded."
+ },
+ {
+  "name": "stellaris_get_outliner",
+  "method": "get_outliner",
+  "kind": "read",
+  "description": "Retrieves the macro summary of the empire's Outliner (Layer 1 Progressive Disclosure). Summarizes counts and KPI indicators across the 4 key categories: Sectors/Colonies (total sectors, total colonies, total pops, capital system, and sector catalog with sector_id/name/KPI), Military Fleets (combat fleets count, total military power), Civilian Fleets (civilian fleets count), and Armies (garrison armies count, transport armies count). NOTE: Uncolonized / colonizing planets without definitive sector assignment are excluded."
+ },
+ {
+  "name": "stellaris_get_sectors",
+  "method": "get_sectors",
+  "kind": "read",
+  "description": "Expands a specific sector or all sectors to inspect member colonies (Layer 2 Progressive Disclosure). Provide 'sector_id' (from stellaris_get_outliner; colonies in no sector are grouped with sector_id null). If omitted, expands all sectors. Returns colony_id (the colony) and planet_id/id (use it for planet tools), name, system name, population, size, capital status, colonizing progress, current construction (building/district and progress), and the planet status alerts the game's outliner shows: crisis states (blockaded = under orbital bombardment, with the blockading empire and its bombardment stance; occupied) and notices (construction slot, capital upgrade, unemployment, excess civilians, overcrowding, low stability, clearable blocker)."
+ },
+ {
+  "name": "stellaris_get_military_fleets",
+  "method": "get_military_fleets",
+  "kind": "read",
+  "description": "Retrieves detailed list of all military combat fleets (Layer 2 Progressive Disclosure). Includes fleet ID, fleet name, military power rating, current ship count, template quota, reinforcement capability, and current operational status."
+ },
+ {
+  "name": "stellaris_get_civilian_fleets",
+  "method": "get_civilian_fleets",
+  "kind": "read",
+  "description": "Retrieves list of all civilian ships and non-combat fleets (Layer 2 Progressive Disclosure). Categorizes science ships, construction ships, and colony ships with fleet ID, ship name, and operational status."
+ },
+ {
+  "name": "stellaris_get_armies",
+  "method": "get_armies",
+  "kind": "read",
+  "description": "Retrieves list of ground armies and transport fleets (Layer 2 Progressive Disclosure). Distinguishes planetary garrison armies from embarked transport fleets, including army ID, type/name, combat strength power, health percentage, and stationed planet ID/name."
+ },
+ {
+  "name": "stellaris_get_planet_details",
+  "method": "get_planet_details",
+  "kind": "read",
+  "description": "Retrieves comprehensive planetary details for a specific colony in Stellaris 4.5.0 Cygnus (Layer 3 Progressive Disclosure Entity Deep-Dive). Fully aligned with Stellaris 4.5.0 Districts & Zones mechanics: 1) Planet overview (planet type, habitability %, colony date, planet size); 2) Top KPI bar (stability %, pop groups scale e.g. 5.9K, pop capacity, crime %, housing, amenities, unemployed, pop growth); 3) 4 Primary Districts (City, Generator, Mining, Agriculture) with their respective Zone Specializations, zone slots, unlock requirements, and buildings; 4) Monthly resources from the colony's own economy tables: produced, upkeep and net per resource (non-zero only); 5) Active construction queue; 6) Planetary features (all natural deposits and blockers with clear time, clear costs, modifiers, swap unlock types, and queued clearance status); 7) Current population breakdown (species list with pop counts, display '5.9K', share %, net change, portrait); 8) Monthly population summary (net change, growth, migration, assembly, categories, demographic pie chart); 9) Colony ascension (tier 0-10, designation multiplier +25%/tier, can_ascend, status text); 10) Colony status alerts, identical to the outliner: blockaded (orbital bombardment; name carries the blockader, desc the bombardment stance), occupied, construction_available, upgrade_available, unemployment, excess_civilians, overcrowding, low_stability, blocker_available. Species ids are the full ids used by the species tools."
+ },
+ {
+  "name": "stellaris_set_district_zone",
+  "method": "set_district_zone",
+  "kind": "action",
+  "description": "Queues a zone into a district's zone slot (native construction queue, CBuildableZone), replacing the zone there. Rejected with the game's reason when the zone is not allowed in that slot. Get district ids, slots and allowed zones from stellaris_get_available_district_zones."
+ },
+ {
+  "name": "stellaris_get_available_district_zones",
+  "method": "get_available_district_zones",
+  "kind": "read",
+  "description": "Zone slots of a colony's districts (Layer 2): per district (id, type) and slot, the zone currently there and every zone type the game would queue into that slot (the construction queue's own validation of a CBuildableZone), with cost and build days. include_blocked=true also lists the refused zone types with the game's reason. Build one with stellaris_set_district_zone."
+ },
+ {
+  "name": "stellaris_get_buildable_buildings",
+  "method": "get_buildable_buildings",
+  "kind": "read",
+  "description": "Buildings the game accepts in each building zone of a planet now (Layer 2), each checked with the engine's own construction validation. Per zone: zone_id, zone key/name, district, buildings/max_buildings, and buildable[] with cost (after the empire's cost modifiers) and build_days. Pass building_key to check one building in every zone (can_build, or the game's reason), and zone_id to limit to one zone."
+ },
+ {
+  "name": "stellaris_build_building",
+  "method": "build_building",
+  "kind": "action",
+  "description": "Queues construction of a building (native CAddBuildableToQueueCommand with a CBuildableBuilding), validated by the engine; the game's reason is returned when refused. slot_index is the target zone id (see stellaris_get_buildable_buildings); without it the first zone that accepts the building is used."
+ },
+ {
+  "name": "stellaris_upgrade_building",
+  "method": "upgrade_building",
+  "kind": "action",
+  "description": "Upgrades an existing building on a planet in Stellaris 4.5.0 Cygnus via native CBuildableUpgradeBuilding entity and CAddBuildableToQueueCommand. Automatically resolves the building's current slot/zone and target upgrade definition if omitted."
+ },
+ {
+  "name": "stellaris_get_clearable_blockers",
+  "method": "get_clearable_blockers",
+  "kind": "read",
+  "description": "Retrieves all planetary deposit blockers (e.g. Great Pacific Garbage Patch, Failing Infrastructure, Decrepit Dwellings, Deep Sinkhole) on a specified planet/colony. Evaluates real-time clearance status using native game engine validation (can_clear, is_queued, prerequisites, and resource affordability)."
+ },
+ {
+  "name": "stellaris_clear_blocker",
+  "method": "clear_blocker",
+  "kind": "action",
+  "description": "Queues a deposit blocker clearance order on a planet via native CBuildableClearDepositBlocker entity and CAddBuildableToQueueCommand. Enforces strict engine validation of technology prerequisites, resource costs, and queue availability before dispatching to the main thread."
+ },
+ {
+  "name": "stellaris_get_planetary_decisions",
+  "method": "get_planetary_decisions",
+  "kind": "read",
+  "description": "Queries planetary decisions for a given planet or colony. Evaluates native engine enactment preconditions (technologies, resources, cooldowns, planet features) via CEnactDecisionCommand::IsValid, returning the list of available decisions with localized names, durations, and can_enact status."
+ },
+ {
+  "name": "stellaris_enact_planetary_decision",
+  "method": "enact_decision",
+  "kind": "action",
+  "description": "Enacts a planetary decision on a colony using native engine command CEnactDecisionCommand. Enforces strict engine validation of conditions, resources, and prerequisites before dispatching to the main thread."
+ },
+ {
+  "name": "stellaris_get_terraforming_options",
+  "method": "get_terraforming_options",
+  "kind": "read",
+  "description": "Queries the current terraforming state and available terraforming target options for a planet from the global CTerraformDatabase. Returns ongoing terraforming progress (progress days, total days, remaining days, percentage) if active, and all valid target planetary classes with duration and can_terraform readiness."
+ },
+ {
+  "name": "stellaris_start_terraforming",
+  "method": "start_terraforming",
+  "kind": "action",
+  "description": "Initiates planetary terraformation project using native engine command CStartTerraformationCommand. Enforces full prerequisite validation (technologies such as Climate Restoration / Terrestrial Sculpting, energy credits stockpile) before dispatching to the game thread."
+ },
+ {
+  "name": "stellaris_cancel_terraforming",
+  "method": "cancel_terraforming",
+  "kind": "action",
+  "description": "Cancels an ongoing planetary terraforming project on a planet using native engine command CCancelTerraformationCommand. Restores energy credits and resets the planetary terraforming state."
+ },
+ {
+  "name": "stellaris_get_planetary_features",
+  "method": "get_planetary_features",
+  "kind": "read",
+  "description": "Retrieves all planetary features and blockers for a specific planet in Stellaris 4.5.0 Cygnus. Includes complete natural features, deposit blockers, queued clearance orders, clearance times (days), resource clearing costs (e.g. 300 energy), modifier effects (e.g. planet_max_districts_add, generator/mining/farming district capacity bonuses), and on-clear swap replacements (e.g. unlocking Delhi Sprawl)."
+ },
+ {
+  "name": "stellaris_ascend_colony",
+  "method": "ascend_colony",
+  "kind": "action",
+  "description": "Ascends a colony to the next planetary ascension tier (1-10) using native engine command CIncreasePlanetaryAscensionTierCommand. Increases planetary designation efficiency bonus by +25% per tier. Validates prerequisites (traditions unlocked, unity cost) before dispatching."
+ },
+ {
+  "name": "stellaris_get_planet_jobs",
+  "method": "get_planet_jobs",
+  "kind": "read",
+  "description": "Retrieves detailed job and workforce allocation for a colony in Stellaris 4.5.0 Cygnus (Layer 2 Progressive Disclosure). Returns jobs categorized by stratum (ruler, specialist, worker, civilian), detailing current workforce, max workforce capacity, bonus workforce, effective workforce, workforce limit, whether prioritized (favorite), and whether it can be prioritized."
+ },
+ {
+  "name": "stellaris_set_job_priority",
+  "method": "set_job_priority",
+  "kind": "action",
+  "description": "Toggles or sets the priority (favorite) status for a job type on a planet using native engine command CSetFavoriteJobCommand. Prioritized jobs receive preferential workforce allocation from available pops."
+ },
+ {
+  "name": "stellaris_set_job_workforce_limit",
+  "method": "set_job_workforce_limit",
+  "kind": "action",
+  "description": "Adjusts the workforce limit slider for a specific job on a planet using native engine command CChangeJobWorkforceLimitCommand. Allows capping or reopening workforce capacity for specific jobs (e.g. 0 to disable, or -1 for max capacity)."
+ },
+ {
+  "name": "stellaris_get_planet_armies",
+  "method": "get_planet_armies",
+  "kind": "read",
+  "description": "Retrieves complete army information for a planet/colony in Stellaris 4.5.0 Cygnus (Layer 2 Progressive Disclosure). Returns overview (stationed armies count, garrison power, assault power, deploy_in_orbit, include_in_builder), stationed armies list (army_id = full id accepted by disband, engine-rendered name, type_key, is_defense, is_occupation, power as computed by the game, health/max_health, morale/max_morale for types with morale, species), recruitable army types catalog (build time and the type's health/damage/morale/morale-damage multipliers), and current army recruitment queue."
+ },
+ {
+  "name": "stellaris_set_planet_army_settings",
+  "method": "set_planet_army_settings",
+  "kind": "action",
+  "description": "Controls planet army status settings in Stellaris 4.5.0 Cygnus. Toggles or sets '部署到轨道上' (deploy_in_orbit) via CToggleDeployArmiesInOrbitCommand and/or '包含在陆军建造功能中' (include_in_builder) via CToggleIncludeInArmyBuilderCommand."
+ },
+ {
+  "name": "stellaris_embark_all_armies",
+  "method": "embark_all_armies",
+  "kind": "action",
+  "description": "Embarks all stationed assault armies from a colony into orbit as a transport fleet using native engine command CMoveArmyToOrbitCommand ('全部登船'). Defense armies remain on the planet."
+ },
+ {
+  "name": "stellaris_disband_planet_army",
+  "method": "disband_planet_army",
+  "kind": "action",
+  "description": "Disbands a specific army stationed on a planet using native engine command CDisbandArmyCommand."
+ },
+ {
+  "name": "stellaris_recruit_planet_army",
+  "method": "recruit_planet_army",
+  "kind": "action",
+  "description": "Recruits an assault army on a colony into the planet's recruitment queue (Queue 1) using native engine command CAddBuildableToQueueCommand with CBuildableArmy."
+ },
+ {
+  "name": "stellaris_cancel_construction",
+  "method": "cancel_construction",
+  "kind": "action",
+  "description": "Removes one item from a construction queue (native CRemoveBuildableFromQueueCommand, as the queue's cancel button): a building, district or zone on a planet (get_planet_details construction_queue) or a ship at a shipyard (stellaris_get_buildable_ships queue). Refunds as the game does."
+ },
+ {
+  "name": "stellaris_get_buildable_ships",
+  "method": "get_buildable_ships",
+  "kind": "read",
+  "description": "Ships a starbase's shipyard can build now (Layer 2): every design of the empire (science, construction and colony ships as well as warships), each checked with the engine's own construction validation, with cost after the empire's modifiers and build_days. Pass design_id to check one design and get the game's reason when it cannot be built. To keep military fleets topped up, the fleet manager (stellaris_set_fleet_template_quota / stellaris_reinforce_fleet) is the better tool."
+ },
+ {
+  "name": "stellaris_build_ship",
+  "method": "build_ship",
+  "kind": "action",
+  "description": "Queues ships of a design at a starbase's shipyard (native CAddBuildableToQueueCommand with the engine's ship buildable, as the starbase view's Build button): science, construction and colony ships (colony ships carry species_id, default the founder species), or single warships. Refused with the game's reason (no shipyard, resources, tech, ...). For building warships in bulk, use the fleet manager instead (stellaris_set_fleet_template_quota, then stellaris_reinforce_fleet): it plans and queues them for you."
+ },
+ {
+  "name": "stellaris_get_buildable_districts",
+  "method": "get_buildable_districts",
+  "kind": "read",
+  "description": "Districts the game accepts on a planet now (Layer 2), each checked with the engine's own construction validation (planet size, free district capacity, tech, resources). Returns current[] (district types on the colony with their count) and buildable[] (key, name, built, cost after the empire's modifiers, build_days). Pass district_key to check one type: can_build, or the game's reason."
+ },
+ {
+  "name": "stellaris_build_district",
+  "method": "build_district",
+  "kind": "action",
+  "description": "Queues one more district of a type on a planet (native CAddBuildableToQueueCommand with the engine's CBuildableDistrict, as the planet view builds it). Refused with the game's reason when it cannot be built."
+ },
+ {
+  "name": "stellaris_demolish_district",
+  "method": "demolish_district",
+  "kind": "action",
+  "description": "Demolishes one district of a type on a planet (native CDestroyDistrictCommand). Refused with the game's reason when the game does not allow it."
+ }
+]

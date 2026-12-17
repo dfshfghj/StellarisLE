@@ -1,0 +1,5906 @@
+{
+  "abort_dismantle_megastructure_command": {
+    "class": "CAbortDismantleMegastructureCommand",
+    "factory_rva": 70456272,
+    "fields": {
+      "actor": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11608
+      },
+      "megastructure": {
+        "kind": "ref<CMegaStructure>",
+        "off": 28,
+        "win_tok": 14248
+      }
+    },
+    "isvalid_rva": 70454288
+  },
+  "activate_accord_command": {
+    "class": "CActivateAccordCommand",
+    "factory_rva": 70446352,
+    "fields": {
+      "active_accord": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 12060
+      },
+      "relation": {
+        "kind": "ref<CPatronRelation>",
+        "off": 28,
+        "win_tok": 16399
+      }
+    },
+    "isvalid_rva": 70444208
+  },
+  "activate_ascension_perk_command": {
+    "class": "CCountryActivateAscensionPerkCommand",
+    "factory_rva": 28018160,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "object": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 65
+      }
+    },
+    "isvalid_rva": 36371024
+  },
+  "activate_astral_action_command": {
+    "class": "CActivateAstralActionCommand",
+    "factory_rva": 36469312,
+    "fields": {
+      "astral_action": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 17038
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 40,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36391952
+  },
+  "activate_cosmic_storm_command": {
+    "class": "CActivateCosmicStormCommand",
+    "factory_rva": 70374960,
+    "fields": {
+      "cosmic_storm": {
+        "kind": "ref<CCosmicStorm>",
+        "off": 28,
+        "win_tok": 17186
+      }
+    },
+    "isvalid_rva": 70373728
+  },
+  "activate_relic_command": {
+    "class": "CActivateRelicCommand",
+    "factory_rva": 36449088,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 80,
+        "win_tok": 11400
+      },
+      "human": {
+        "kind": "i32",
+        "off": 84,
+        "win_tok": 16465
+      },
+      "relic": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 15597
+      }
+    },
+    "isvalid_rva": 36379152
+  },
+  "activate_tradition_command": {
+    "class": "CCountryActivateTraditionCommand",
+    "factory_rva": 28018080,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "object": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 65
+      }
+    },
+    "isvalid_rva": 36370464
+  },
+  "active_reconnaissance_command": {
+    "class": "CActiveReconnaissanceCommand",
+    "factory_rva": 36643280,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 10777
+      },
+      "queue_mode": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16966
+      }
+    },
+    "isvalid_rva": 36603184
+  },
+  "add_buildable_to_queue_command": {
+    "class": "CAddBuildableToQueueCommand",
+    "factory_rva": 40715200,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 40,
+        "win_tok": 11400
+      },
+      "queue": {
+        "kind": "ref<CConstructionQueue>",
+        "off": 44,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 40703024
+  },
+  "add_country_controller": {
+    "class": "CAddCountryControllerCommand",
+    "factory_rva": 40469104,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "machineid": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 22
+      }
+    },
+    "isvalid_rva": 40456400
+  },
+  "add_design_to_fleet_template_command": {
+    "class": "CAddDesignToFleetTemplateCommand",
+    "factory_rva": 70408128,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 1368,
+        "win_tok": 11400
+      },
+      "fleet_template": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 28,
+        "win_tok": 15169
+      },
+      "is_human_request": {
+        "kind": "other",
+        "off": 1372,
+        "win_tok": 11033
+      },
+      "ship_design": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11375
+      }
+    },
+    "isvalid_rva": 70403552
+  },
+  "add_edict_command": {
+    "class": "CAddEdictCommand",
+    "factory_rva": 36428304,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 80,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 36344848
+  },
+  "add_experience_command": {
+    "class": "CAddExperienceCommand",
+    "factory_rva": 41467312,
+    "fields": {
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 28,
+        "win_tok": 16444
+      },
+      "level": {
+        "kind": "u64",
+        "off": 32,
+        "win_tok": 16133
+      }
+    },
+    "isvalid_rva": 70409552
+  },
+  "add_fleet_to_armada_command": {
+    "class": "CAddFleetToArmadaCommand",
+    "factory_rva": 36643856,
+    "fields": {
+      "armada_flag_fleet": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 17813
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      }
+    },
+    "isvalid_rva": 36610176
+  },
+  "add_monthly_trade_command": {
+    "class": "CAddMonthlyTradeCommand",
+    "factory_rva": 70435024,
+    "fields": {
+      "monthly_trade_data": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 13260
+      }
+    },
+    "isvalid_rva": 70420464
+  },
+  "add_player_command": {
+    "class": "CAddPlayerCommand",
+    "factory_rva": 40468592,
+    "fields": {},
+    "isvalid_rva": 40450560
+  },
+  "add_policy_command": {
+    "class": "CSetPolicyCommand",
+    "factory_rva": 36428672,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 48,
+        "win_tok": 11400
+      },
+      "option": {
+        "kind": "other (ptr; value at +0x38)",
+        "off": 40,
+        "win_tok": 16356
+      },
+      "policy": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 12628
+      }
+    },
+    "isvalid_rva": 36348256
+  },
+  "add_ship_to_coordinates": {
+    "class": "CAddShipToCoordCommand",
+    "factory_rva": 36642512,
+    "fields": {
+      "coordinate": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 11346
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "design": {
+        "kind": "ref<CShipDesign>",
+        "off": 32,
+        "win_tok": 11371
+      }
+    },
+    "isvalid_rva": 36598144
+  },
+  "add_system_claim_command": {
+    "class": "CAddSystemClaimCommand",
+    "factory_rva": 36448912,
+    "fields": {
+      "claims": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 12248
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "date": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 11511
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 36375632
+  },
+  "add_to_council_command": {
+    "class": "CAddToCouncilCommand",
+    "factory_rva": 36426960,
+    "fields": {
+      "council_position": {
+        "kind": "ref<CCouncilPosition>",
+        "off": 28,
+        "win_tok": 10872
+      },
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 32,
+        "win_tok": 16444
+      }
+    },
+    "isvalid_rva": 36337344
+  },
+  "add_to_sector_command": {
+    "class": "CAddToSectorCommand",
+    "factory_rva": 40777056,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "sector": {
+        "kind": "ref<CSector>",
+        "off": 28,
+        "win_tok": 13120
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 36,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 40770880
+  },
+  "add_trait_from_pool_command": {
+    "class": "CAddTraitFromPoolCommand",
+    "factory_rva": 41467776,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 28,
+        "win_tok": 16444
+      },
+      "trait": {
+        "kind": "string",
+        "off": 40,
+        "win_tok": 11295
+      }
+    },
+    "isvalid_rva": 70414592
+  },
+  "ai_add_strategy_command": {
+    "class": "CAIAddStrategyCommand",
+    "factory_rva": 36440432,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 44,
+        "win_tok": 11400
+      },
+      "id": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 11
+      },
+      "target": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 107
+      },
+      "type": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 225
+      },
+      "value": {
+        "kind": "i32",
+        "off": 40,
+        "win_tok": 722
+      }
+    },
+    "isvalid_rva": 36359920
+  },
+  "ai_remove_diplo_action_command": {
+    "class": "CAIRemoveDiploAction",
+    "factory_rva": 36460672,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "target": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 36387616
+  },
+  "ai_set_nemesis_command": {
+    "class": "CAISetNemesisCommand",
+    "factory_rva": 36440512,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "nemesis": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 15899
+      }
+    },
+    "isvalid_rva": 36360416
+  },
+  "artifact_action_command": {
+    "class": "CArtifactActionCommand",
+    "factory_rva": 36449504,
+    "fields": {
+      "artifact_action": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 15600
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 40,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36382512
+  },
+  "assign_leader_command": {
+    "class": "CAssignLeaderCommand",
+    "factory_rva": 41467216,
+    "fields": {
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 28,
+        "win_tok": 16444
+      },
+      "location": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 16348
+      },
+      "reset_cooldown": {
+        "kind": "other",
+        "off": 48,
+        "win_tok": 15917
+      }
+    },
+    "isvalid_rva": 70408976
+  },
+  "assign_leader_in_view_command": {
+    "class": "CAssignLeaderInViewCommand",
+    "factory_rva": 70418176,
+    "fields": {
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 28,
+        "win_tok": 16444
+      },
+      "view_to_assign_to": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 17073
+      }
+    },
+    "isvalid_rva": 70415456
+  },
+  "assist_detection_command": {
+    "class": "CAssistDetectionCommand",
+    "factory_rva": 36641392,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      },
+      "target_fleet": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 11996
+      }
+    },
+    "isvalid_rva": 36579984
+  },
+  "auto_research_technology_command": {
+    "class": "CAutoResearchTechnologyCommand",
+    "factory_rva": 36424832,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "set_enabled": {
+        "kind": "other",
+        "off": 33,
+        "win_tok": 15937
+      },
+      "tech_area": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 11730
+      }
+    },
+    "isvalid_rva": 36324848
+  },
+  "auto_ship_design_command": {
+    "class": "CAutoGenerateShipDesignCommand",
+    "factory_rva": 70393104,
+    "fields": {
+      "setting": {
+        "kind": "bool_cond",
+        "off": 32,
+        "win_tok": 10447
+      },
+      "ship_owner_type": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16049
+      }
+    },
+    "isvalid_rva": 70388672
+  },
+  "begin_uplifting_command": {
+    "class": "CBeginUpliftingCommand",
+    "factory_rva": 36428768,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 32,
+        "win_tok": 11090
+      }
+    },
+    "isvalid_rva": 36349536
+  },
+  "borrow_diplo_weight_for_resolution_command": {
+    "class": "CBorrowDiploWeightForResolutionCommand",
+    "factory_rva": 36449728,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 56,
+        "win_tok": 11400
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 36385552
+  },
+  "build_megastructure_command": {
+    "class": "CBuildMegaStructureCommand",
+    "factory_rva": 36641584,
+    "fields": {
+      "coordinate": {
+        "kind": "persistent",
+        "off": 48,
+        "win_tok": 11346
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 40,
+        "win_tok": 10777
+      },
+      "queue": {
+        "kind": "other",
+        "off": 44,
+        "win_tok": 16538
+      },
+      "type": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 225
+      }
+    },
+    "isvalid_rva": 36586192
+  },
+  "build_orbital_station_order": {
+    "class": "CFleetBuildOrbitalStationCommand",
+    "factory_rva": 36631808,
+    "fields": {
+      "class_": {
+        "kind": "other",
+        "off": 52,
+        "win_tok": 11498
+      },
+      "deposit_holder": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 12968
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "galactic_object": {
+        "kind": "ref<CGalacticObject>",
+        "off": 48,
+        "win_tok": 11759
+      },
+      "queue": {
+        "kind": "other",
+        "off": 53,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 54,
+        "win_tok": 13795
+      }
+    },
+    "isvalid_rva": 36533152
+  },
+  "buy_slave_from_market_command": {
+    "class": "CBuySlaveFromMarketCommand",
+    "factory_rva": 70436464,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 11400
+      },
+      "destination": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 15051
+      },
+      "pop": {
+        "kind": "ref<CPopGroup>",
+        "off": 28,
+        "win_tok": 11082
+      }
+    },
+    "isvalid_rva": 70426624
+  },
+  "cancel_contract_command": {
+    "class": "CCancelContractCommand",
+    "factory_rva": 70371904,
+    "fields": {
+      "contract": {
+        "kind": "ref<CMission>",
+        "off": 32,
+        "win_tok": 10758
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "refund": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 17840
+      },
+      "show_message": {
+        "kind": "other",
+        "off": 37,
+        "win_tok": 11674
+      }
+    },
+    "isvalid_rva": 70369392
+  },
+  "cancel_expansion_command": {
+    "class": "CCountryCancelExpansionCommand",
+    "factory_rva": 28017840,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "target_planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 11676
+      }
+    },
+    "isvalid_rva": 36368368
+  },
+  "cancel_fleets_contract_command": {
+    "class": "CCancelFleetsContractCommand",
+    "factory_rva": 30070144,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 56,
+        "win_tok": 11400
+      },
+      "fleet": {
+        "kind": "ref_array<TPdxRef<CFleet>>",
+        "off": 40,
+        "win_tok": 11350
+      }
+    },
+    "isvalid_rva": 36547872
+  },
+  "cancel_research_technology_command": {
+    "class": "CCancelResearchTechnologyCommand",
+    "factory_rva": 36424752,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "technology": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 11533
+      }
+    },
+    "isvalid_rva": 36324432
+  },
+  "cancel_terraformation": {
+    "class": "CCancelTerraformationCommand",
+    "factory_rva": 28018560,
+    "fields": {
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 28,
+        "win_tok": 10777
+      },
+      "who": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11947
+      }
+    },
+    "isvalid_rva": 36502944
+  },
+  "capture_space_critter_command": {
+    "class": "CCaptureSpaceCritterCommand",
+    "factory_rva": 36643632,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "galactic_object": {
+        "kind": "ref<CGalacticObject>",
+        "off": 36,
+        "win_tok": 11759
+      },
+      "sender": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 576
+      },
+      "target_fleet": {
+        "kind": "ref<CFleet>",
+        "off": 40,
+        "win_tok": 11996
+      }
+    },
+    "isvalid_rva": 36608176
+  },
+  "cast_vote_command": {
+    "class": "CCastVoteCommand",
+    "factory_rva": 40753696,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "force_valid_vote_command": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 16856
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      },
+      "vote": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 11876
+      }
+    },
+    "isvalid_rva": 40732848
+  },
+  "change_army_name_command": {
+    "class": "CChangeArmyNameCommand",
+    "factory_rva": 70361072,
+    "fields": {
+      "army": {
+        "kind": "ref<CArmy>",
+        "off": 32,
+        "win_tok": 16346
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 70358784
+  },
+  "change_council_position_titles_command": {
+    "class": "CChangeCouncilPositionTitlesCommand",
+    "factory_rva": 41467648,
+    "fields": {
+      "council_position": {
+        "kind": "ref<CCouncilPosition>",
+        "off": 28,
+        "win_tok": 10872
+      },
+      "female": {
+        "kind": "string",
+        "off": 80,
+        "win_tok": 11980
+      },
+      "male": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 11979
+      }
+    },
+    "isvalid_rva": 70412608
+  },
+  "change_faction_name_command": {
+    "class": "CChangeFactionNameCommand",
+    "factory_rva": 28016960,
+    "fields": {
+      "faction": {
+        "kind": "ref<CPopFaction>",
+        "off": 28,
+        "win_tok": 11977
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 36361280
+  },
+  "change_fleet_name_command": {
+    "class": "CChangeFleetNameCommand",
+    "factory_rva": 30070448,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 11350
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 36582304
+  },
+  "change_government": {
+    "class": "CChangeGovernmentCommand",
+    "factory_rva": 36425152,
+    "fields": {
+      "country": {
+        "kind": "u32",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "government": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 11556
+      }
+    },
+    "isvalid_rva": 36327232
+  },
+  "change_job_automated_workforce_limit_command": {
+    "class": "CChangeJobAutomatedWorkforceLimitCommand",
+    "factory_rva": 36524384,
+    "fields": {
+      "amount": {
+        "kind": "u64",
+        "off": 40,
+        "win_tok": 417
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "job": {
+        "kind": "ref<CPopJob>",
+        "off": 32,
+        "win_tok": 11484
+      }
+    },
+    "isvalid_rva": 36509200
+  },
+  "change_job_priority_command": {
+    "class": "CChangeJobWorkforceLimitCommand",
+    "factory_rva": 36524304,
+    "fields": {
+      "amount": {
+        "kind": "u64",
+        "off": 40,
+        "win_tok": 417
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "job": {
+        "kind": "ref<CPopJob>",
+        "off": 32,
+        "win_tok": 11484
+      }
+    },
+    "isvalid_rva": 36508448
+  },
+  "change_leader_assignment_command": {
+    "class": "CChangeLeaderAssignmentCommand",
+    "factory_rva": 70418256,
+    "fields": {
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 28,
+        "win_tok": 16444
+      },
+      "occupation": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 16679
+      }
+    },
+    "isvalid_rva": 70415776
+  },
+  "change_leader_name_command": {
+    "class": "CChangeLeaderNameCommand",
+    "factory_rva": 41467392,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 32,
+        "win_tok": 16444
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 70411136
+  },
+  "change_planet_name_command": {
+    "class": "CChangePlanetNameCommand",
+    "factory_rva": 28018432,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      },
+      "planet": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 10777
+      }
+    },
+    "isvalid_rva": 36490000
+  },
+  "change_ruler_titles_command": {
+    "class": "CChangeRulerTitlesCommand",
+    "factory_rva": 41467504,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "female": {
+        "kind": "persistent",
+        "off": 120,
+        "win_tok": 11980
+      },
+      "heir": {
+        "kind": "other",
+        "off": 208,
+        "win_tok": 13333
+      },
+      "male": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11979
+      }
+    },
+    "isvalid_rva": 70411712
+  },
+  "change_ship_name_command": {
+    "class": "CChangeShipNameCommand",
+    "factory_rva": 30070560,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      },
+      "ship": {
+        "kind": "ref<CShip>",
+        "off": 32,
+        "win_tok": 11472
+      }
+    },
+    "isvalid_rva": 36583056
+  },
+  "chat_message": {
+    "class": "CChatCommand",
+    "factory_rva": 63421472,
+    "fields": {
+      "channel": {
+        "kind": "i32",
+        "off": 84,
+        "win_tok": 214
+      },
+      "color": {
+        "kind": "i32",
+        "off": 88,
+        "win_tok": 86
+      },
+      "datetime": {
+        "kind": "other",
+        "off": 96,
+        "win_tok": 217
+      },
+      "receiver": {
+        "kind": "i32",
+        "off": 92,
+        "win_tok": 198
+      },
+      "user": {
+        "kind": "i32",
+        "off": 80,
+        "win_tok": 226
+      }
+    },
+    "isvalid_rva": 63399472
+  },
+  "chat_new_channel": {
+    "class": "CChatNewChannelCommand",
+    "factory_rva": 30069424,
+    "fields": {
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      },
+      "userslist": {
+        "kind": "ref_array<int>",
+        "off": 88,
+        "win_tok": 228
+      }
+    },
+    "isvalid_rva": 63399232
+  },
+  "chat_request_sync": {
+    "class": "CChatRequestSyncCommand",
+    "factory_rva": 49319504,
+    "fields": {},
+    "isvalid_rva": 63401280
+  },
+  "chat_sync": {
+    "class": "CChatSyncAllCommand",
+    "factory_rva": 63422000,
+    "fields": {
+      "channel": {
+        "kind": "ref_array<CChatSyncAllCommand::SChannelInfo> (ptr; value at +0x0)",
+        "off": 40,
+        "win_tok": 214
+      },
+      "id": {
+        "kind": "i32",
+        "off": 128,
+        "win_tok": 11
+      },
+      "userslist": {
+        "kind": "ref_array<int>",
+        "off": 88,
+        "win_tok": 228
+      }
+    },
+    "isvalid_rva": 63401040
+  },
+  "chat_user_joined": {
+    "class": "CChatUserJoinedCommand",
+    "factory_rva": 63421584,
+    "fields": {
+      "id": {
+        "kind": "i32",
+        "off": 80,
+        "win_tok": 11
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 63389824
+  },
+  "chat_user_joined_channel": {
+    "class": "CChatUserJoinedChannelCommand",
+    "factory_rva": 63421872,
+    "fields": {
+      "channel": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 214
+      },
+      "id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 63400288
+  },
+  "chat_user_left": {
+    "class": "CChatUserLeftCommand",
+    "factory_rva": 63421808,
+    "fields": {
+      "id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 63390448
+  },
+  "chat_user_left_channel": {
+    "class": "CChatUserLeftChannelCommand",
+    "factory_rva": 63421936,
+    "fields": {
+      "banuser": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 216
+      },
+      "channel": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 214
+      },
+      "id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 63400464
+  },
+  "chatmessage": {
+    "class": "CChatBuffer::CSendChatMessage",
+    "factory_rva": 63440304,
+    "fields": {
+      "chatbuffer": {
+        "kind": "ref<CChatBuffer>",
+        "off": 28,
+        "win_tok": 291
+      }
+    },
+    "isvalid_rva": 63435264
+  },
+  "check_sync_command": {
+    "class": "CCheckSyncCommand",
+    "factory_rva": 28022544,
+    "fields": {
+      "human": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 16465
+      }
+    },
+    "isvalid_rva": 31322160
+  },
+  "check_sync_response_command": {
+    "class": "CCheckSyncResponseCommand",
+    "factory_rva": 31346496,
+    "fields": {
+      "machineid": {
+        "kind": "i32",
+        "off": 80,
+        "win_tok": 22
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      },
+      "success": {
+        "kind": "other",
+        "off": 84,
+        "win_tok": 16466
+      }
+    },
+    "isvalid_rva": 31322768
+  },
+  "chunkreceived": {
+    "class": "CChunkReceived",
+    "factory_rva": 63555472,
+    "fields": {
+      "announcedone": {
+        "kind": "other",
+        "off": 48,
+        "win_tok": 213
+      },
+      "id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 11
+      },
+      "up": {
+        "kind": "u64",
+        "off": 40,
+        "win_tok": 108
+      },
+      "user": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 226
+      }
+    },
+    "isvalid_rva": 63548368
+  },
+  "clear_fleet_flag_command": {
+    "class": "CClearFleetFlagCommand",
+    "factory_rva": 36642048,
+    "fields": {
+      "flag": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 900
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      }
+    },
+    "isvalid_rva": 36594400
+  },
+  "client_oos_detected": {
+    "class": "CClientOOSDetected",
+    "factory_rva": 31346624,
+    "fields": {
+      "client": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 202
+      },
+      "hash": {
+        "kind": "string",
+        "off": 80,
+        "win_tok": 14643
+      },
+      "values": {
+        "kind": "ref_array<unsigned_int>",
+        "off": 40,
+        "win_tok": 16502
+      }
+    },
+    "isvalid_rva": 31325344
+  },
+  "client_ping": {
+    "class": "CClientPingCommand",
+    "factory_rva": 34383552,
+    "fields": {
+      "machineid": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 22
+      },
+      "turn": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 16350
+      }
+    },
+    "isvalid_rva": 34377696
+  },
+  "close_branch_office_command": {
+    "class": "CCloseBranchOfficeCommand",
+    "factory_rva": 36523504,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36497392
+  },
+  "collect_data_fleet_order_command": {
+    "class": "CCollectDataFleetOrderCommand",
+    "factory_rva": 36640224,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "galactic_object": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 11759
+      },
+      "id": {
+        "kind": "u32",
+        "off": 36,
+        "win_tok": 11
+      },
+      "queue": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36565360
+  },
+  "colonize_planet_order": {
+    "class": "CFleetColonizePlanetCommand",
+    "factory_rva": 36631920,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 10777
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 37,
+        "win_tok": 13795
+      }
+    },
+    "isvalid_rva": 36537232
+  },
+  "confirm_calling_completion_command": {
+    "class": "CConfirmCallingCompletionCommand",
+    "factory_rva": 70446416,
+    "fields": {
+      "relation": {
+        "kind": "ref<CPatronRelation>",
+        "off": 28,
+        "win_tok": 16399
+      }
+    },
+    "isvalid_rva": 70445280
+  },
+  "copy_fleet_template_command": {
+    "class": "CCopyFleetTemplateCommand",
+    "factory_rva": 70408000,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "template_": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 32,
+        "win_tok": 717
+      }
+    },
+    "isvalid_rva": 70402448
+  },
+  "create_espionage_operation_command": {
+    "class": "CCreateEspionageOperationCommand",
+    "factory_rva": 70401248,
+    "fields": {
+      "auto_accept": {
+        "kind": "other",
+        "off": 116,
+        "win_tok": 16227
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 64,
+        "win_tok": 11400
+      },
+      "espionage_assets": {
+        "kind": "ref_array<TPdxRef<CEspionageAsset>>",
+        "off": 48,
+        "win_tok": 16754
+      },
+      "espionage_operation": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 15979
+      },
+      "spy_network": {
+        "kind": "ref<CSpyNetwork>",
+        "off": 68,
+        "win_tok": 16753
+      },
+      "target": {
+        "kind": "persistent",
+        "off": 72,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 70395168
+  },
+  "create_fleet_command": {
+    "class": "CCreateFleetCommand",
+    "factory_rva": 30069968,
+    "fields": {
+      "ship": {
+        "kind": "ref<CShip>",
+        "off": 28,
+        "win_tok": 11472
+      }
+    },
+    "isvalid_rva": 36544496
+  },
+  "create_lobby_coop_group_command": {
+    "class": "CCreateLobbyCoopGroupCommand",
+    "factory_rva": 40768672,
+    "fields": {
+      "group_owner_id": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 10853
+      }
+    },
+    "isvalid_rva": 40763696
+  },
+  "create_new_fleet_template_command": {
+    "class": "CCreateNewFleetTemplateCommand",
+    "factory_rva": 70407920,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "is_human_request": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 11033
+      }
+    },
+    "isvalid_rva": 70401872
+  },
+  "create_or_update_ship_design": {
+    "class": "CCreateOrUpdateShipDesignCommand",
+    "factory_rva": 52100624,
+    "fields": {
+      "alliance": {
+        "kind": "ref<CFederation>",
+        "off": 556,
+        "win_tok": 11870
+      },
+      "design": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11371
+      },
+      "ignore_auto_gen": {
+        "kind": "bool_cond",
+        "off": 564,
+        "win_tok": 15176
+      },
+      "ship_owner_type": {
+        "kind": "other",
+        "off": 560,
+        "win_tok": 16049
+      },
+      "update_upgrade_for_all_variants": {
+        "kind": "bool_cond",
+        "off": 565,
+        "win_tok": 17384
+      }
+    },
+    "isvalid_rva": 70384848
+  },
+  "create_sector_command": {
+    "class": "CCreateSectorCommand",
+    "factory_rva": 40777312,
+    "fields": {
+      "capital": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 11414
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 40773904
+  },
+  "create_species_mod_and_start_special_project": {
+    "class": "CCreateSpeciesModAndStartSpecialProjectCommand",
+    "factory_rva": 70383568,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species": {
+        "kind": "ref_array<NSpeciesModification::SSpeciesColonyPair>",
+        "off": 1376,
+        "win_tok": 11090
+      },
+      "template_": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 717
+      }
+    },
+    "isvalid_rva": 70382112
+  },
+  "create_species_mod_special_project": {
+    "class": "CCreateSpeciesModSpecialProjectCommand",
+    "factory_rva": 70383472,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species": {
+        "kind": "ref_array<NSpeciesModification::SSpeciesColonyPair>",
+        "off": 48,
+        "win_tok": 11090
+      },
+      "template_": {
+        "kind": "ref<CSpecies>",
+        "off": 32,
+        "win_tok": 717
+      }
+    },
+    "isvalid_rva": 70380864
+  },
+  "create_species_mod_template_command": {
+    "class": "CCountryCreateSpeciesModTemplate",
+    "factory_rva": 41466896,
+    "fields": {
+      "apply_template": {
+        "kind": "other",
+        "off": 1376,
+        "win_tok": 17436
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 32,
+        "win_tok": 11090
+      },
+      "template_": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 717
+      }
+    },
+    "isvalid_rva": 70378400
+  },
+  "create_vassal_command": {
+    "class": "CCreateVassalCommand",
+    "factory_rva": 36431152,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "string",
+        "off": 40,
+        "win_tok": 27
+      },
+      "random": {
+        "kind": "bool_cond",
+        "off": 88,
+        "win_tok": 11419
+      },
+      "sector": {
+        "kind": "ref<CSector>",
+        "off": 32,
+        "win_tok": 13120
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 36,
+        "win_tok": 11090
+      }
+    },
+    "isvalid_rva": 36351728
+  },
+  "cull_vivarium_critter": {
+    "class": "CCullVivariumCritterCommand",
+    "factory_rva": 36487856,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "vivarium_critter": {
+        "kind": "ref<CVivariumCritter>",
+        "off": 32,
+        "win_tok": 17257
+      }
+    },
+    "isvalid_rva": 36484688
+  },
+  "deactivate_cloaking": {
+    "class": "CDeactivateFleetCloakingCommand",
+    "factory_rva": 36642704,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "forced": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 12401
+      }
+    },
+    "isvalid_rva": 36599952
+  },
+  "decrease_game_speed": {
+    "class": "CDecreaseGameSpeedCommand",
+    "factory_rva": 30074400,
+    "fields": {},
+    "isvalid_rva": 34377408
+  },
+  "decrease_max_buildable_priority_command": {
+    "class": "CDecreaseMaxBuildablePriorityCommand",
+    "factory_rva": 40715600,
+    "fields": {},
+    "isvalid_rva": 40709040
+  },
+  "decrease_max_buildable_priority_command_2": {
+    "class": "CDecreaseMaxBuildablePriorityCommand",
+    "factory_rva": 40715600,
+    "fields": {},
+    "isvalid_rva": 40709040
+  },
+  "decrease_once_buildable_priority_command": {
+    "class": "CDecreaseOnceBuildablePriorityCommand",
+    "factory_rva": 40715520,
+    "fields": {},
+    "isvalid_rva": 40707680
+  },
+  "decrease_once_buildable_priority_command_2": {
+    "class": "CDecreaseOnceBuildablePriorityCommand",
+    "factory_rva": 40715520,
+    "fields": {},
+    "isvalid_rva": 40707680
+  },
+  "defensive_platforms_upgrade_design": {
+    "class": "CDefensivePlatformsUpgradeDesignCommand",
+    "factory_rva": 70456144,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "starbase": {
+        "kind": "ref<CStarbase>",
+        "off": 32,
+        "win_tok": 14911
+      }
+    },
+    "isvalid_rva": 70451376
+  },
+  "delete_sector_command": {
+    "class": "CDeleteSectorCommand",
+    "factory_rva": 40777376,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "sector": {
+        "kind": "ref<CSector>",
+        "off": 28,
+        "win_tok": 13120
+      }
+    },
+    "isvalid_rva": 40774976
+  },
+  "delete_species_mod_template_command": {
+    "factory_rva": 41467024,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 32
+      }
+    },
+    "isvalid_rva": 70379184
+  },
+  "destroy_building_command": {
+    "class": "CDestroyBuildingCommand",
+    "factory_rva": 36524048,
+    "fields": {
+      "building": {
+        "kind": "ref<CBuilding>",
+        "off": 32,
+        "win_tok": 11192
+      },
+      "building_owner": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 14988
+      },
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      }
+    },
+    "isvalid_rva": 36506544
+  },
+  "destroy_cosmic_storm_command": {
+    "class": "CDestroyCosmicStormCommand",
+    "factory_rva": 70374896,
+    "fields": {
+      "cosmic_storm": {
+        "kind": "ref<CCosmicStorm>",
+        "off": 28,
+        "win_tok": 17186
+      }
+    },
+    "isvalid_rva": 70373472
+  },
+  "destroy_district_command": {
+    "class": "CDestroyDistrictCommand",
+    "factory_rva": 36524112,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      },
+      "district": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 11194
+      }
+    },
+    "isvalid_rva": 36507072
+  },
+  "destroy_espionage_operation_command": {
+    "class": "CDestroyEspionageOperationCommand",
+    "factory_rva": 70401472,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "espionage_operation": {
+        "kind": "ref<CEspionageOperation>",
+        "off": 36,
+        "win_tok": 15979
+      },
+      "spy_network": {
+        "kind": "ref<CSpyNetwork>",
+        "off": 32,
+        "win_tok": 16753
+      }
+    },
+    "isvalid_rva": 70398432
+  },
+  "destroy_fleet_template_command": {
+    "class": "CDestroyFleetTemplateCommand",
+    "factory_rva": 70408064,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "template_": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 28,
+        "win_tok": 717
+      }
+    },
+    "isvalid_rva": 70402928
+  },
+  "diplo_action_propose_command": {
+    "class": "CDiploActionProposeCommand",
+    "factory_rva": 36478480,
+    "fields": {},
+    "isvalid_rva": 36470944
+  },
+  "diplo_action_respond_command": {
+    "class": "CDiploActionRespondCommand",
+    "factory_rva": 36478544,
+    "fields": {
+      "accept": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 11945
+      },
+      "id": {
+        "kind": "ulonglong",
+        "off": 32,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 36471344
+  },
+  "diplo_action_set_defender_war_goal_command": {
+    "class": "CDiploActionSetDefenderWarGoalCommand",
+    "factory_rva": 36478704,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "defender_war_goal": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 13540
+      },
+      "war": {
+        "kind": "ref<CWar>",
+        "off": 32,
+        "win_tok": 11616
+      }
+    },
+    "isvalid_rva": 36472192
+  },
+  "diplo_action_start_proxy_war_command": {
+    "class": "CStartProxyWarCommand",
+    "factory_rva": 36478816,
+    "fields": {
+      "attackers": {
+        "kind": "ref_array<NWar::SWarAttendantData>",
+        "off": 48,
+        "win_tok": 11583
+      },
+      "instigator": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 17484
+      },
+      "target": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 36475680
+  },
+  "diplo_action_vote_command": {
+    "class": "CDiploActionVoteCommand",
+    "factory_rva": 36478624,
+    "fields": {
+      "id": {
+        "kind": "ulonglong",
+        "off": 32,
+        "win_tok": 11
+      },
+      "vote": {
+        "kind": "other",
+        "off": 44,
+        "win_tok": 11876
+      },
+      "voter": {
+        "kind": "ref<CCountry>",
+        "off": 40,
+        "win_tok": 11875
+      }
+    },
+    "isvalid_rva": 36471792
+  },
+  "disable_autogen_and_save": {
+    "class": "CDisableAutogenAndSaveCommand",
+    "factory_rva": 70393184,
+    "fields": {
+      "designs": {
+        "kind": "ref_array<CShipDesign> (ptr; value at +0x0)",
+        "off": 48,
+        "win_tok": 17470
+      },
+      "owner_type": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 14986
+      }
+    },
+    "isvalid_rva": 70390368
+  },
+  "disband_army_command": {
+    "class": "CDisbandArmyCommand",
+    "factory_rva": 70360304,
+    "fields": {},
+    "isvalid_rva": 70355456
+  },
+  "disband_fleets_command": {
+    "class": "CDisbandFleetsCommand",
+    "factory_rva": 30070048,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 56,
+        "win_tok": 11400
+      },
+      "fleet": {
+        "kind": "ref_array<TPdxRef<CFleet>>",
+        "off": 40,
+        "win_tok": 11350
+      }
+    },
+    "isvalid_rva": 36546640
+  },
+  "disband_lobby_coop_group_command": {
+    "class": "CDisbandLobbyCoopGroupCommand",
+    "factory_rva": 40768816,
+    "fields": {
+      "group_owner_id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 10853
+      }
+    },
+    "isvalid_rva": 40763984
+  },
+  "disband_ships_command": {
+    "class": "CDisbandShipsCommand",
+    "factory_rva": 36632816,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 56,
+        "win_tok": 11400
+      },
+      "ships": {
+        "kind": "ref_array<TPdxRef<CShip>>",
+        "off": 40,
+        "win_tok": 11285
+      }
+    },
+    "isvalid_rva": 36550208
+  },
+  "dismantle_megastructure_command": {
+    "class": "CDismantleMegastructureCommand",
+    "factory_rva": 70456208,
+    "fields": {
+      "actor": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11608
+      },
+      "megastructure": {
+        "kind": "ref<CMegaStructure>",
+        "off": 28,
+        "win_tok": 14248
+      }
+    },
+    "isvalid_rva": 70453824
+  },
+  "dismantle_starbase_command": {
+    "class": "CDismantleStarbaseCommand",
+    "factory_rva": 70456016,
+    "fields": {
+      "actor": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11608
+      },
+      "starbase": {
+        "kind": "ref<CStarbase>",
+        "off": 28,
+        "win_tok": 14911
+      }
+    },
+    "isvalid_rva": 70449440
+  },
+  "dismantle_starbase_component_command": {
+    "class": "CDismantleStarbaseComponentCommand",
+    "factory_rva": 70456080,
+    "fields": {
+      "slot": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 11369
+      },
+      "starbase": {
+        "kind": "ref<CStarbase>",
+        "off": 28,
+        "win_tok": 14911
+      },
+      "type": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 225
+      }
+    },
+    "isvalid_rva": 70450224
+  },
+  "downgrade_building_command": {
+    "class": "CDowngradeBuildingCommand",
+    "factory_rva": 36523984,
+    "fields": {
+      "building": {
+        "kind": "ref<CBuilding>",
+        "off": 32,
+        "win_tok": 11192
+      },
+      "building_owner": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 14988
+      },
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      }
+    },
+    "isvalid_rva": 36505936
+  },
+  "downgrade_designable_starbase_command": {
+    "class": "CDowngradeDesignableStarbaseCommand",
+    "factory_rva": 70455888,
+    "fields": {
+      "actor": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11608
+      },
+      "design": {
+        "kind": "persistent",
+        "off": 48,
+        "win_tok": 11371
+      },
+      "level": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 40,
+        "win_tok": 16133
+      },
+      "starbase": {
+        "kind": "ref<CStarbase>",
+        "off": 28,
+        "win_tok": 14911
+      }
+    },
+    "isvalid_rva": 70448720
+  },
+  "downgrade_starbase_command": {
+    "class": "CDowngradeStarbaseCommand",
+    "factory_rva": 70455824,
+    "fields": {
+      "actor": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11608
+      },
+      "starbase": {
+        "kind": "ref<CStarbase>",
+        "off": 28,
+        "win_tok": 14911
+      }
+    },
+    "isvalid_rva": 70447776
+  },
+  "early_finish_agenda_command": {
+    "class": "CEarlyFinishAgendaCommand",
+    "factory_rva": 36426816,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36335040
+  },
+  "emergency_election_command": {
+    "class": "CEmergencyElectionCommand",
+    "factory_rva": 28017072,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36363504
+  },
+  "enable_coop_for_country": {
+    "class": "CEnableCoopForCountryCommand",
+    "factory_rva": 40726448,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 40722048
+  },
+  "enact_decision_planet_command": {
+    "class": "CEnactDecisionCommand",
+    "factory_rva": 36515840,
+    "fields": {
+      "carrier": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 17903
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 48,
+        "win_tok": 11400
+      },
+      "decision": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 11134
+      }
+    },
+    "isvalid_rva": 36491472
+  },
+  "end_senate_session_command": {
+    "class": "CEndSenateSessionCommand",
+    "factory_rva": 40763040,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40749472
+  },
+  "establish_branch_office_command": {
+    "class": "CEstablishBranchOfficeCommand",
+    "factory_rva": 36515936,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36496672
+  },
+  "excavate_archaeological_site_fleet_order_command": {
+    "class": "CExcavateArchaeologicalSiteFleetOrderCommand",
+    "factory_rva": 36640304,
+    "fields": {
+      "archaeological_site": {
+        "kind": "ref<CArchaeologicalSite>",
+        "off": 32,
+        "win_tok": 15661
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36567248
+  },
+  "execute_button_effect": {
+    "class": "CExecuteButtonEffectCommand",
+    "factory_rva": 40469696,
+    "fields": {
+      "effect": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 400,
+        "win_tok": 89
+      },
+      "scope": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11405
+      }
+    },
+    "isvalid_rva": 40461664
+  },
+  "execute_event_after_command": {
+    "class": "CExecuteEventAfterCommand",
+    "factory_rva": 39178688,
+    "fields": {
+      "event": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 440
+      },
+      "human": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 16465
+      },
+      "id": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 11
+      },
+      "scope": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 11405
+      }
+    },
+    "isvalid_rva": 39176848
+  },
+  "execute_faction_action_command": {
+    "class": "CExecuteFactionActionCommand",
+    "factory_rva": 28016880,
+    "fields": {
+      "action": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 16423
+      },
+      "faction": {
+        "kind": "ref<CPopFaction>",
+        "off": 28,
+        "win_tok": 11977
+      }
+    },
+    "isvalid_rva": 36360896
+  },
+  "execute_storm_area_placer_callback_command": {
+    "class": "CExecuteStormAreaPlacerCallback",
+    "factory_rva": 70374832,
+    "fields": {
+      "callback_type": {
+        "kind": "u32",
+        "off": 32,
+        "win_tok": 649
+      },
+      "id": {
+        "kind": "u32",
+        "off": 28,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 70373168
+  },
+  "expansion_command": {
+    "class": "CCountryExpansionCommand",
+    "factory_rva": 28017568,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "expansion_entry": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 14151
+      }
+    },
+    "isvalid_rva": 36367664
+  },
+  "explore_astral_rift_fleet_order_command": {
+    "class": "CExploreAstralRiftFleetOrderCommand",
+    "factory_rva": 36643344,
+    "fields": {
+      "astral_rift": {
+        "kind": "ref<CAstralRift>",
+        "off": 32,
+        "win_tok": 16935
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36604320
+  },
+  "explore_bypass_command": {
+    "class": "CExploreBypassCommand",
+    "factory_rva": 36641728,
+    "fields": {
+      "bypass": {
+        "kind": "ref<CBypass>",
+        "off": 32,
+        "win_tok": 16669
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36587520
+  },
+  "fail_resolution_command": {
+    "class": "CFailResolutionCommand",
+    "factory_rva": 40753632,
+    "fields": {
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40732160
+  },
+  "file_transfer_started": {
+    "class": "CFileTransferStarted",
+    "factory_rva": 31346816,
+    "fields": {
+      "target": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 31326160
+  },
+  "finish_agenda_command": {
+    "class": "CFinishAgendaCommand",
+    "factory_rva": 36426752,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36334016
+  },
+  "fire_leader_command": {
+    "class": "CFireLeaderCommand",
+    "factory_rva": 36427184,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 32,
+        "win_tok": 16444
+      }
+    },
+    "isvalid_rva": 36339456
+  },
+  "fleet_cancel_order": {
+    "class": "CFleetCancelOrderCommand",
+    "factory_rva": 30069904,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 11350
+      },
+      "order": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 11490
+      }
+    },
+    "isvalid_rva": 36527088
+  },
+  "fleet_cancel_orders": {
+    "class": "CFleetCancelOrdersCommand",
+    "factory_rva": 30069808,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleets": {
+        "kind": "ref_array<TPdxRef<CFleet>>",
+        "off": 40,
+        "win_tok": 12788
+      }
+    },
+    "isvalid_rva": 36526720
+  },
+  "fleet_fly_to_coordinates": {
+    "class": "CFleetFlyToCoordinatesCommand",
+    "factory_rva": 36631248,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 72,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 73,
+        "win_tok": 13795
+      },
+      "target": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 36525424
+  },
+  "fleet_land_armies_command": {
+    "class": "CFleetLandArmiesCommand",
+    "factory_rva": 36631456,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 14641
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 37,
+        "win_tok": 13795
+      }
+    },
+    "isvalid_rva": 36529168
+  },
+  "fleet_orbit_planet": {
+    "class": "CFleetOrbitPlanetCommand",
+    "factory_rva": 36631376,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "orbitable": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 15810
+      },
+      "queue": {
+        "kind": "other",
+        "off": 56,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 57,
+        "win_tok": 13795
+      }
+    },
+    "isvalid_rva": 36528528
+  },
+  "fleet_send_to_location": {
+    "class": "CSendFleetToLocationCommand",
+    "factory_rva": 36631680,
+    "fields": {
+      "coordinate": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11346
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 72,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 73,
+        "win_tok": 13795
+      }
+    },
+    "isvalid_rva": 36531840
+  },
+  "fleet_upgrade_design_command": {
+    "class": "CFleetUpgradeDesignCommand",
+    "factory_rva": 36631536,
+    "fields": {
+      "construction_queue": {
+        "kind": "ref<CConstructionQueue>",
+        "off": 36,
+        "win_tok": 15866
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 41,
+        "win_tok": 13795
+      }
+    },
+    "isvalid_rva": 36529936
+  },
+  "follow_command": {
+    "class": "CFollowFleetCommand",
+    "factory_rva": 30070672,
+    "fields": {
+      "attack": {
+        "kind": "bool_cond",
+        "off": 36,
+        "win_tok": 332
+      },
+      "cancelled": {
+        "kind": "bool_cond",
+        "off": 37,
+        "win_tok": 11966
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "bool_cond",
+        "off": 38,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "bool_cond",
+        "off": 39,
+        "win_tok": 13795
+      },
+      "target_fleet": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 11996
+      }
+    },
+    "isvalid_rva": 36583760
+  },
+  "galaxy_configuration_command": {
+    "class": "CGalaxyConfigurationCommand",
+    "factory_rva": 40469232,
+    "fields": {
+      "galaxy": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 12098
+      }
+    },
+    "isvalid_rva": 40457376
+  },
+  "hire_and_assign_leader": {
+    "class": "CHireAndAssignLeaderCommand",
+    "factory_rva": 36427088,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 32,
+        "win_tok": 16444
+      },
+      "location": {
+        "kind": "persistent",
+        "off": 36,
+        "win_tok": 16348
+      },
+      "reset_cooldown": {
+        "kind": "other",
+        "off": 52,
+        "win_tok": 15917
+      }
+    },
+    "isvalid_rva": 36338496
+  },
+  "hire_leader": {
+    "class": "CHireLeaderCommand",
+    "factory_rva": 36427024,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 32,
+        "win_tok": 16444
+      }
+    },
+    "isvalid_rva": 36337776
+  },
+  "increase_game_speed": {
+    "class": "CIncreaseGameSpeedCommand",
+    "factory_rva": 30074336,
+    "fields": {},
+    "isvalid_rva": 34377360
+  },
+  "increase_max_buildable_priority_command": {
+    "class": "CIncreaseMaxBuildablePriorityCommand",
+    "factory_rva": 40715440,
+    "fields": {},
+    "isvalid_rva": 40706816
+  },
+  "increase_max_buildable_priority_command_2": {
+    "class": "CIncreaseMaxBuildablePriorityCommand",
+    "factory_rva": 40715440,
+    "fields": {},
+    "isvalid_rva": 40706816
+  },
+  "increase_once_buildable_priority_command": {
+    "class": "CIncreaseOnceBuildablePriorityCommand",
+    "factory_rva": 40715360,
+    "fields": {},
+    "isvalid_rva": 40705520
+  },
+  "increase_once_buildable_priority_command_2": {
+    "class": "CIncreaseOnceBuildablePriorityCommand",
+    "factory_rva": 40715360,
+    "fields": {},
+    "isvalid_rva": 40705520
+  },
+  "increase_planetary_ascension_tier": {
+    "class": "CIncreasePlanetaryAscensionTierCommand",
+    "factory_rva": 36524544,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      }
+    },
+    "isvalid_rva": 36511168
+  },
+  "initialize_gui_presence_command": {
+    "class": "CInitializeGuiPresenceCommand",
+    "factory_rva": 30168656,
+    "fields": {},
+    "isvalid_rva": 30140032
+  },
+  "initiate_cosmic_storm_command": {
+    "class": "CInitiateCosmicStormCommand",
+    "factory_rva": 36643408,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 10777
+      },
+      "queue_mode": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16966
+      }
+    },
+    "isvalid_rva": 36605088
+  },
+  "issue_contract_command": {
+    "class": "CIssueContractCommand",
+    "factory_rva": 70371824,
+    "fields": {
+      "contract": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 40,
+        "win_tok": 10758
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 70367872
+  },
+  "join_community_command": {
+    "class": "CJoinCommunityCommand",
+    "factory_rva": 40755040,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "has_galactic_emperor": {
+        "kind": "bool_cond",
+        "off": 32,
+        "win_tok": 15969
+      }
+    },
+    "isvalid_rva": 40739648
+  },
+  "join_lobby_coop_group_command": {
+    "class": "CJoinLobbyCoopGroupCommand",
+    "factory_rva": 40768880,
+    "fields": {
+      "group_owner_id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 10853
+      },
+      "joining_human_id": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 10854
+      }
+    },
+    "isvalid_rva": 40764208
+  },
+  "jump_to_next_day": {
+    "class": "CJumpToNextDayCommand",
+    "factory_rva": 30074464,
+    "fields": {},
+    "isvalid_rva": 34377456
+  },
+  "leave_archaeological_site_command": {
+    "class": "CLeaveArchaeologicalSiteCommand",
+    "factory_rva": 36449440,
+    "fields": {
+      "archaeological_site": {
+        "kind": "ref<CArchaeologicalSite>",
+        "off": 28,
+        "win_tok": 15661
+      }
+    },
+    "isvalid_rva": 36381376
+  },
+  "leave_community_command": {
+    "class": "CLeaveCommunityCommand",
+    "factory_rva": 40755120,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 40741600
+  },
+  "leave_lobby_coop_group_command": {
+    "class": "CLeaveLobbyCoopGroupCommand",
+    "factory_rva": 40768944,
+    "fields": {
+      "leaving_human_id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 10855
+      }
+    },
+    "isvalid_rva": 40764592
+  },
+  "lock_bypass_command": {
+    "class": "CLockBypassCommand",
+    "factory_rva": 36641792,
+    "fields": {
+      "bypass": {
+        "kind": "ref<CBypass>",
+        "off": 32,
+        "win_tok": 16669
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36589136
+  },
+  "lock_country_command": {
+    "class": "CLockCountryCommand",
+    "factory_rva": 36431040,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "date": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11511
+      }
+    },
+    "isvalid_rva": 36350880
+  },
+  "market_buy_resource_command": {
+    "class": "CMarketBuyResourceCommand",
+    "factory_rva": 70434800,
+    "fields": {
+      "multiplier": {
+        "kind": "i32",
+        "off": 56,
+        "win_tok": 11612
+      },
+      "trade_data": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 13259
+      }
+    },
+    "isvalid_rva": 70418960
+  },
+  "market_sell_resource_command": {
+    "class": "CMarketSellResourceCommand",
+    "factory_rva": 70434912,
+    "fields": {
+      "multiplier": {
+        "kind": "i32",
+        "off": 56,
+        "win_tok": 11612
+      },
+      "trade_data": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 13259
+      }
+    },
+    "isvalid_rva": 70419648
+  },
+  "megastructure_scripted_action": {
+    "class": "CLaunchMegastructureScriptedActionCommand",
+    "factory_rva": 36489472,
+    "fields": {
+      "actor": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11608
+      },
+      "megastructure": {
+        "kind": "ref<CMegaStructure>",
+        "off": 32,
+        "win_tok": 14248
+      },
+      "scripted_action": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 48,
+        "win_tok": 14629
+      },
+      "target": {
+        "kind": "persistent",
+        "off": 36,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 36488288
+  },
+  "merge_fleets_command": {
+    "class": "CMergeFleetsCommand",
+    "factory_rva": 36633616,
+    "fields": {
+      "cancel_orders": {
+        "kind": "bool_cond",
+        "off": 57,
+        "win_tok": 15958
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleets": {
+        "kind": "ref_array<TPdxRef<CFleet>>",
+        "off": 40,
+        "win_tok": 12788
+      },
+      "mia_reinforce": {
+        "kind": "bool_cond",
+        "off": 56,
+        "win_tok": 15832
+      }
+    },
+    "isvalid_rva": 36558032
+  },
+  "mia_command": {
+    "class": "CGoMIACommand",
+    "factory_rva": 30070736,
+    "fields": {
+      "fleets": {
+        "kind": "ref_array<TPdxRef<CFleet>>",
+        "off": 40,
+        "win_tok": 12788
+      }
+    },
+    "isvalid_rva": 36584656
+  },
+  "move_army_to_orbit_command": {
+    "class": "CMoveArmyToOrbitCommand",
+    "factory_rva": 70360384,
+    "fields": {
+      "army": {
+        "kind": "ref_array<TPdxRef<CArmy>>",
+        "off": 40,
+        "win_tok": 16346
+      },
+      "retreat": {
+        "kind": "bool_cond",
+        "off": 56,
+        "win_tok": 12067
+      }
+    },
+    "isvalid_rva": 70358448
+  },
+  "move_capital_command": {
+    "class": "CMoveCapitalCommand",
+    "factory_rva": 28017488,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36367056
+  },
+  "move_sector_capital_command": {
+    "class": "CMoveSectorCapitalCommand",
+    "factory_rva": 40777248,
+    "fields": {
+      "capital": {
+        "kind": "ref<CColony>",
+        "off": 36,
+        "win_tok": 11414
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "sector": {
+        "kind": "ref<CSector>",
+        "off": 28,
+        "win_tok": 13120
+      }
+    },
+    "isvalid_rva": 40772864
+  },
+  "move_ships_to_fleet_command": {
+    "class": "CMoveShipsToFleetCommand",
+    "factory_rva": 30070320,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 56,
+        "win_tok": 11350
+      },
+      "name": {
+        "kind": "string",
+        "off": 64,
+        "win_tok": 27
+      },
+      "select": {
+        "kind": "other",
+        "off": 60,
+        "win_tok": 11943
+      },
+      "ships": {
+        "kind": "ref_array<TPdxRef<CShip>>",
+        "off": 40,
+        "win_tok": 11285
+      }
+    },
+    "isvalid_rva": 36553248
+  },
+  "move_specimen_from_storage": {
+    "class": "CMoveSpecimenFromStorageCommand",
+    "factory_rva": 36487792,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "exhibit": {
+        "kind": "ref<CExhibit>",
+        "off": 32,
+        "win_tok": 17207
+      }
+    },
+    "isvalid_rva": 36484256
+  },
+  "move_specimen_to_storage": {
+    "class": "CMoveSpecimenToStorageCommand",
+    "factory_rva": 36487728,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "exhibit": {
+        "kind": "ref<CExhibit>",
+        "off": 32,
+        "win_tok": 17207
+      }
+    },
+    "isvalid_rva": 36483136
+  },
+  "on_action_command": {
+    "class": "COnActionCommand",
+    "factory_rva": 36432736,
+    "fields": {
+      "action": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 16423
+      },
+      "execution_mode": {
+        "kind": "other",
+        "off": 448,
+        "win_tok": 15120
+      },
+      "scope": {
+        "kind": "persistent",
+        "off": 80,
+        "win_tok": 11405
+      }
+    },
+    "isvalid_rva": 36358448
+  },
+  "oppose_proposed_resolution_command": {
+    "class": "COpposeProposedResolutionCommand",
+    "factory_rva": 40754880,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "force_valid_vote_command": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16856
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40736400
+  },
+  "pass_resolution_command": {
+    "class": "CPassResolutionCommand",
+    "factory_rva": 40753488,
+    "fields": {
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40730704
+  },
+  "pass_resolution_type_command": {
+    "class": "CPassResolutionTypeCommand",
+    "factory_rva": 40753552,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "type": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 225
+      }
+    },
+    "isvalid_rva": 40731424
+  },
+  "pausegame": {
+    "class": "CPauseGame",
+    "factory_rva": 34383616,
+    "fields": {
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      },
+      "pauselocked": {
+        "kind": "other",
+        "off": 81,
+        "win_tok": 16358
+      },
+      "value": {
+        "kind": "bool_cond",
+        "off": 80,
+        "win_tok": 722
+      }
+    },
+    "isvalid_rva": 34378624
+  },
+  "pickup_contract_command": {
+    "class": "CPickupContractCommand",
+    "factory_rva": 70371456,
+    "fields": {
+      "contract": {
+        "kind": "ref<CMission>",
+        "off": 32,
+        "win_tok": 10758
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 70364768
+  },
+  "pin_mission_command": {
+    "class": "CPinMissionCommand",
+    "factory_rva": 52527632,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "id": {
+        "kind": "u32",
+        "off": 32,
+        "win_tok": 11
+      },
+      "pinned": {
+        "kind": "bool_cond",
+        "off": 36,
+        "win_tok": 11170
+      }
+    },
+    "isvalid_rva": 52521840
+  },
+  "ping_map_command": {
+    "class": "CCountryPingMapCommand",
+    "factory_rva": 36431536,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "human": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 16465
+      },
+      "ping": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 12697
+      }
+    },
+    "isvalid_rva": 36354576
+  },
+  "playerconnected": {
+    "class": "CPlayerConnected",
+    "factory_rva": 30152880,
+    "fields": {
+      "machineid": {
+        "kind": "i32",
+        "off": 80,
+        "win_tok": 22
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      },
+      "player": {
+        "kind": "persistent",
+        "off": 88,
+        "win_tok": 16355
+      },
+      "value": {
+        "kind": "other",
+        "off": 84,
+        "win_tok": 722
+      }
+    },
+    "isvalid_rva": 30129984
+  },
+  "post_load_sync_country_humans_command": {
+    "class": "CPostSaveGameLoadSyncCountryHumansCommand",
+    "factory_rva": 40469408,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "human_ids": {
+        "kind": "ref_array<int>",
+        "off": 40,
+        "win_tok": 17139
+      }
+    },
+    "isvalid_rva": 40459616
+  },
+  "prepare_war_command": {
+    "class": "CAIPrepareWarCommand",
+    "factory_rva": 36431648,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "extra_attacker": {
+        "kind": "ref_array<TPdxRef<CCountry>>",
+        "off": 60,
+        "win_tok": 16614
+      },
+      "prepare_war": {
+        "kind": "other",
+        "off": 64,
+        "win_tok": 12853
+      },
+      "target": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 36355520
+  },
+  "propose_emergency_measure_command": {
+    "class": "CProposeEmergencyMeasureCommand",
+    "factory_rva": 40755248,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40745712
+  },
+  "propose_resolution_command": {
+    "class": "CProposeResolutionCommand",
+    "factory_rva": 40752800,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 40,
+        "win_tok": 11400
+      },
+      "target": {
+        "kind": "ref<CCountry>",
+        "off": 44,
+        "win_tok": 107
+      },
+      "type": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 225
+      }
+    },
+    "isvalid_rva": 40727648
+  },
+  "put_slave_on_market_command": {
+    "class": "CPutSlaveOnMarketCommand",
+    "factory_rva": 70436400,
+    "fields": {
+      "amount": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 417
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 11400
+      },
+      "pop": {
+        "kind": "ref<CPopGroup>",
+        "off": 32,
+        "win_tok": 11082
+      }
+    },
+    "isvalid_rva": 70424016
+  },
+  "queue_fleet_order_command": {
+    "class": "CQueueFleetOrderCommand",
+    "factory_rva": 36640496,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 36,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 28,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36569904
+  },
+  "queue_fleets_order_command": {
+    "class": "CQueueFleetsOrderCommand",
+    "factory_rva": 36640576,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 56,
+        "win_tok": 11400
+      },
+      "fleets": {
+        "kind": "ref_array<TPdxRef<CFleet>>",
+        "off": 40,
+        "win_tok": 12788
+      },
+      "queue": {
+        "kind": "other",
+        "off": 28,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36572352
+  },
+  "queue_scripted_orders_command": {
+    "class": "CQueueSystemScriptedActionOrdersCommand",
+    "factory_rva": 36640704,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "galactic_object": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 11759
+      },
+      "queue": {
+        "kind": "other",
+        "off": 48,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 49,
+        "win_tok": 13795
+      },
+      "scripted_action": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 40,
+        "win_tok": 14629
+      }
+    },
+    "isvalid_rva": 36578096
+  },
+  "rally_troops_command": {
+    "class": "CRallyTroopsCommand",
+    "factory_rva": 36641520,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      }
+    },
+    "isvalid_rva": 36585456
+  },
+  "read_tutorial_command": {
+    "class": "CCountryReadTutorialCommand",
+    "factory_rva": 36431440,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "tutorial": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 12483
+      }
+    },
+    "isvalid_rva": 36353872
+  },
+  "ready_after_hotjoin": {
+    "class": "CReadyAfterHotJoinCommand",
+    "factory_rva": 30153264,
+    "fields": {
+      "machineid": {
+        "kind": "i32",
+        "off": 80,
+        "win_tok": 22
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 30135264
+  },
+  "ready_status": {
+    "class": "CSetReadyStatus",
+    "factory_rva": 40469168,
+    "fields": {
+      "machineid": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 22
+      },
+      "value": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 722
+      }
+    },
+    "isvalid_rva": 40456928
+  },
+  "reinforce_fleet_command": {
+    "class": "CReinforceFleetCommand",
+    "factory_rva": 36641856,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleet_template": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 32,
+        "win_tok": 15169
+      }
+    },
+    "isvalid_rva": 36589600
+  },
+  "reject_calling": {
+    "class": "CRejectCallingCommand",
+    "factory_rva": 70446224,
+    "fields": {
+      "patron_relation": {
+        "kind": "ref<CPatronRelation>",
+        "off": 28,
+        "win_tok": 17521
+      }
+    },
+    "isvalid_rva": 70443360
+  },
+  "remove_buildable_from_queue_command": {
+    "class": "CRemoveBuildableFromQueueCommand",
+    "factory_rva": 40715280,
+    "fields": {
+      "country": {
+        "kind": "u32",
+        "off": 28
+      },
+      "item": {
+        "kind": "ref<CConstructionQueueItem>",
+        "off": 32
+      }
+    },
+    "isvalid_rva": 40705072
+  },
+  "remove_buildable_from_queue_command_2": {
+    "class": "CRemoveBuildableFromQueueCommand",
+    "factory_rva": 40715280,
+    "fields": {},
+    "isvalid_rva": 40705072
+  },
+  "remove_control_group_command": {
+    "class": "CRemoveControlGroupCommand",
+    "factory_rva": 36431296,
+    "fields": {
+      "control_group": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 12396
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36352944
+  },
+  "remove_design_from_fleet_template_command": {
+    "class": "CRemoveDesignFromFleetTemplateCommand",
+    "factory_rva": 70408272,
+    "fields": {
+      "fleet_template": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 28,
+        "win_tok": 15169
+      },
+      "is_human_request": {
+        "kind": "other",
+        "off": 1368,
+        "win_tok": 11033
+      },
+      "ship_design": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11375
+      }
+    },
+    "isvalid_rva": 70404864
+  },
+  "remove_edict_command": {
+    "class": "CRemoveEdictCommand",
+    "factory_rva": 36428432,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 80,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 36346208
+  },
+  "remove_fleet_from_armada_command": {
+    "class": "CRemoveFleetFromArmadaCommand",
+    "factory_rva": 36643920,
+    "fields": {
+      "armada_flag_fleet": {
+        "kind": "ref<CFleet>",
+        "off": 32,
+        "win_tok": 17813
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      }
+    },
+    "isvalid_rva": 36610672
+  },
+  "remove_fleet_variable_command": {
+    "class": "CRemoveFleetVariableCommand",
+    "factory_rva": 36642144,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "variable": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 14262
+      }
+    },
+    "isvalid_rva": 36594960
+  },
+  "remove_from_sector_command": {
+    "class": "CRemoveFromSectorCommand",
+    "factory_rva": 40777120,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "sector": {
+        "kind": "ref<CSector>",
+        "off": 28,
+        "win_tok": 13120
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 36,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 40771648
+  },
+  "remove_monthly_trade_command": {
+    "class": "CRemoveMonthlyTradeCommand",
+    "factory_rva": 70436176,
+    "fields": {
+      "monthly_trade_data": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 13260
+      }
+    },
+    "isvalid_rva": 70423088
+  },
+  "remove_new_ruler_message_command": {
+    "class": "CRemoveNewRulerMessageCommand",
+    "factory_rva": 36431376,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36353344
+  },
+  "remove_player_command": {
+    "class": "CRemovePlayerCommand",
+    "factory_rva": 40468928,
+    "fields": {
+      "date": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 11511
+      },
+      "machineid": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 22
+      }
+    },
+    "isvalid_rva": 40454512
+  },
+  "remove_ship_design": {
+    "class": "CRemoveShipDesignCommand",
+    "factory_rva": 70393040,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "design": {
+        "kind": "ref<CShipDesign>",
+        "off": 32,
+        "win_tok": 11371
+      }
+    },
+    "isvalid_rva": 70388000
+  },
+  "remove_system_claim_command": {
+    "class": "CRemoveSystemClaimCommand",
+    "factory_rva": 36449024,
+    "fields": {
+      "claims": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 12248
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 36377088
+  },
+  "rename_alliance_command": {
+    "class": "CRenameAllianceCommand",
+    "factory_rva": 28017376,
+    "fields": {
+      "alliance": {
+        "kind": "ref<CFederation>",
+        "off": 32,
+        "win_tok": 11870
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 36366016
+  },
+  "rename_country_command": {
+    "class": "CRenameCountryCommand",
+    "factory_rva": 28017264,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 36366512
+  },
+  "rename_species_command": {
+    "class": "CRenameSpeciesCommand",
+    "factory_rva": 36448640,
+    "fields": {
+      "adjective": {
+        "kind": "persistent",
+        "off": 208,
+        "win_tok": 11751
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 27
+      },
+      "plural": {
+        "kind": "persistent",
+        "off": 120,
+        "win_tok": 12528
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 296,
+        "win_tok": 11090
+      }
+    },
+    "isvalid_rva": 36373760
+  },
+  "rename_system_command": {
+    "class": "CRenameSystemCommand",
+    "factory_rva": 28017152,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 36365456
+  },
+  "reopen_lobby": {
+    "class": "CReopenLobby",
+    "factory_rva": 31138880,
+    "fields": {},
+    "isvalid_rva": 30136048
+  },
+  "request_camera_coord": {
+    "class": "CRequestCameraCoord",
+    "factory_rva": 40726608,
+    "fields": {
+      "human": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 16465
+      }
+    },
+    "isvalid_rva": 40724112
+  },
+  "request_from_host_coop_member_camera_coord": {
+    "class": "CRequestFromHostCoopMemberCameraCoord",
+    "factory_rva": 40726544,
+    "fields": {
+      "actor": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 11608
+      },
+      "human": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 16465
+      }
+    },
+    "isvalid_rva": 40723360
+  },
+  "request_to_initialize_hotjoin_gui_presence_command": {
+    "class": "CRequestToInitializeHotjoinGuiPresenceCommand",
+    "factory_rva": 30155136,
+    "fields": {
+      "id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 30139616
+  },
+  "request_to_update_gui_presence_command": {
+    "class": "CRequestToUpdateGuiPresenceCommand",
+    "factory_rva": 30153840,
+    "fields": {
+      "gui": {
+        "kind": "ref_array<CGuiViewPresenceData>",
+        "off": 40,
+        "win_tok": 192
+      },
+      "id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 30138400
+  },
+  "research_anomalies": {
+    "class": "CFleetResearchAnomaliesCommand",
+    "factory_rva": 36642784,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 36601392
+  },
+  "research_anomaly_command": {
+    "class": "CFleetResearchAnomalyCommand",
+    "factory_rva": 36632672,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 10777
+      },
+      "queue": {
+        "kind": "u32",
+        "off": 36,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36543200
+  },
+  "research_special_project_command": {
+    "class": "CResearchSpecialProjectCommand",
+    "factory_rva": 36424912,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "project": {
+        "kind": "u32",
+        "off": 32,
+        "win_tok": 11659
+      }
+    },
+    "isvalid_rva": 36325200
+  },
+  "research_technology_command": {
+    "class": "CResearchTechnologyCommand",
+    "factory_rva": 36424672,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "technology": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 11533
+      }
+    },
+    "isvalid_rva": 36324000
+  },
+  "resettle_pop_command": {
+    "class": "CResettlePopCommand",
+    "factory_rva": 70442944,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 11400
+      },
+      "pop": {
+        "kind": "ref<CPopGroup>",
+        "off": 28,
+        "win_tok": 11082
+      },
+      "target": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 70440560
+  },
+  "response_camera_coord": {
+    "class": "CResponseCameraCoord",
+    "factory_rva": 40726672,
+    "fields": {
+      "camera": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 104
+      },
+      "human": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 16465
+      }
+    },
+    "isvalid_rva": 40724560
+  },
+  "response_from_host_coop_member_camera_coord": {
+    "class": "CResponseFromHostCoopMemberCameraCoord",
+    "factory_rva": 40726768,
+    "fields": {
+      "camera": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 104
+      }
+    },
+    "isvalid_rva": 40725312
+  },
+  "resume_countdown": {
+    "class": "CResumeCountdown",
+    "factory_rva": 30153392,
+    "fields": {
+      "value": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 722
+      }
+    },
+    "isvalid_rva": 30136464
+  },
+  "retract_slave_from_market_command": {
+    "class": "CRetractSlaveFromMarketCommand",
+    "factory_rva": 70436528,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "pop": {
+        "kind": "ref<CPopGroup>",
+        "off": 28,
+        "win_tok": 11082
+      }
+    },
+    "isvalid_rva": 70432096
+  },
+  "retrofit_design_from_fleet_template": {
+    "class": "CRetrofitDesignInFleetTemplateCommand",
+    "factory_rva": 70408400,
+    "fields": {
+      "fleet_template": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 28,
+        "win_tok": 15169
+      },
+      "from_design": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 15295
+      },
+      "is_human_request": {
+        "kind": "other",
+        "off": 2704,
+        "win_tok": 11033
+      },
+      "to_design": {
+        "kind": "persistent",
+        "off": 1368,
+        "win_tok": 15296
+      }
+    },
+    "isvalid_rva": 70406256
+  },
+  "return_control_of_starbase_command": {
+    "class": "CReturnControlOfStarbaseCommand",
+    "factory_rva": 70455760,
+    "fields": {
+      "actor": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11608
+      },
+      "starbase": {
+        "kind": "ref<CStarbase>",
+        "off": 28,
+        "win_tok": 14911
+      }
+    },
+    "isvalid_rva": 70447008
+  },
+  "savegamecommand": {
+    "class": "CPostHotJoinCommand",
+    "factory_rva": 30153200,
+    "fields": {
+      "count": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 16314
+      },
+      "seed": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 16313
+      },
+      "speed": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 110
+      }
+    },
+    "isvalid_rva": 30134768
+  },
+  "select_election_winner_command": {
+    "class": "CSelectElectionWinnerCommand",
+    "factory_rva": 36428176,
+    "fields": {
+      "chosen": {
+        "kind": "ref<CLeader>",
+        "off": 32,
+        "win_tok": 11975
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36341952
+  },
+  "select_event_option": {
+    "class": "CSelectEventOptionCommand",
+    "factory_rva": 39178576,
+    "fields": {
+      "event": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 440
+      },
+      "human": {
+        "kind": "i32",
+        "off": 40,
+        "win_tok": 16465
+      },
+      "id": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 11
+      },
+      "option": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 16356
+      },
+      "scope": {
+        "kind": "persistent",
+        "off": 48,
+        "win_tok": 11405
+      }
+    },
+    "isvalid_rva": 39175056
+  },
+  "sell_specimen": {
+    "class": "CSellSpecimenCommand",
+    "factory_rva": 36487664,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "exhibit": {
+        "kind": "ref<CExhibit>",
+        "off": 32,
+        "win_tok": 17207
+      }
+    },
+    "isvalid_rva": 36482016
+  },
+  "send_gravity_snare_command": {
+    "class": "CSendGravitySnareCommand",
+    "factory_rva": 36643552,
+    "fields": {
+      "design": {
+        "kind": "ref<CShipDesign>",
+        "off": 32,
+        "win_tok": 11371
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "galactic_object": {
+        "kind": "ref<CGalacticObject>",
+        "off": 36,
+        "win_tok": 11759
+      },
+      "queue": {
+        "kind": "other",
+        "off": 44,
+        "win_tok": 16538
+      },
+      "target_fleet": {
+        "kind": "ref<CFleet>",
+        "off": 40,
+        "win_tok": 11996
+      }
+    },
+    "isvalid_rva": 36607024
+  },
+  "send_site_discovery_notification_command": {
+    "class": "CSendSiteDiscoveryNotificationCommand",
+    "factory_rva": 36449584,
+    "fields": {
+      "archaeological_site": {
+        "kind": "ref<CArchaeologicalSite>",
+        "off": 128,
+        "win_tok": 15661
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "desc": {
+        "kind": "string",
+        "off": 80,
+        "win_tok": 11423
+      },
+      "type": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 225
+      }
+    },
+    "isvalid_rva": 36384080
+  },
+  "sendchunk": {
+    "class": "CSendChunk",
+    "factory_rva": 63555360,
+    "fields": {
+      "data": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 240
+      },
+      "handler": {
+        "kind": "ref<CLargeFileHandler>",
+        "off": 60,
+        "win_tok": 218
+      },
+      "id": {
+        "kind": "i32",
+        "off": 56,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 63546832
+  },
+  "set_advisor_voice_type_command": {
+    "class": "CCountrySetAdvisorVoiceTypeCommand",
+    "factory_rva": 36448816,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "key": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 220
+      }
+    },
+    "isvalid_rva": 36375104
+  },
+  "set_ai_robot_settings_command": {
+    "class": "CSetAIRobotSettingsCommand",
+    "factory_rva": 36440576,
+    "fields": {
+      "can_build_robots": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 14780
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "robot_colonies": {
+        "kind": "u64",
+        "off": 40,
+        "win_tok": 14781
+      },
+      "robot_colonies_with_free_buildings": {
+        "kind": "u64",
+        "off": 48,
+        "win_tok": 14782
+      }
+    },
+    "isvalid_rva": 36362960
+  },
+  "set_astral_rift_event_effects_command": {
+    "class": "CSetAstralRiftEventEffectsCommand",
+    "factory_rva": 70362320,
+    "fields": {
+      "astral_rift": {
+        "kind": "ref<CAstralRift>",
+        "off": 28,
+        "win_tok": 16935
+      },
+      "event": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 440
+      }
+    },
+    "isvalid_rva": 70361728
+  },
+  "set_automated_development_command": {
+    "class": "CSetAutomatedDevelopmentCommand",
+    "factory_rva": 36523648,
+    "fields": {
+      "automated_development": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 12252
+      },
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "range": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 78
+      }
+    },
+    "isvalid_rva": 36499520
+  },
+  "set_automated_development_settings_command": {
+    "class": "CSetAutomatedDevelopmentSettingsCommand",
+    "factory_rva": 36523712,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "set_country_default": {
+        "kind": "other",
+        "off": 49,
+        "win_tok": 16208
+      },
+      "set_on_all_planets": {
+        "kind": "other",
+        "off": 50,
+        "win_tok": 16209
+      },
+      "setting": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 40,
+        "win_tok": 10447
+      },
+      "toggle": {
+        "kind": "other",
+        "off": 48,
+        "win_tok": 16216
+      }
+    },
+    "isvalid_rva": 36500960
+  },
+  "set_colony_type_command": {
+    "class": "CSetColonyTypeCommand",
+    "factory_rva": 36523568,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 28,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "designation": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 40,
+        "win_tok": 10963
+      }
+    },
+    "isvalid_rva": 36498416
+  },
+  "set_control_group_command": {
+    "class": "CSetControlGroupCommand",
+    "factory_rva": 36427312,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "group": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 63
+      },
+      "units": {
+        "kind": "ref_array<CSelectableRef> (ptr; value at +0x0)",
+        "off": 48,
+        "win_tok": 16391
+      }
+    },
+    "isvalid_rva": 36341504
+  },
+  "set_council_agenda_command": {
+    "class": "CSetCouncilAgendaCommand",
+    "factory_rva": 36428560,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 80,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      }
+    },
+    "isvalid_rva": 36347392
+  },
+  "set_country_flag_command": {
+    "class": "CSetCountryFlagCommand",
+    "factory_rva": 36462000,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "date": {
+        "kind": "persistent",
+        "off": 80,
+        "win_tok": 11511
+      },
+      "days": {
+        "kind": "i32",
+        "off": 84,
+        "win_tok": 11401
+      },
+      "flag": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 900
+      }
+    },
+    "isvalid_rva": 36388640
+  },
+  "set_current_focus_priority": {
+    "class": "CSetCurrentFocusPriorityCommand",
+    "factory_rva": 70377824,
+    "fields": {
+      "category": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 794
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 70376720
+  },
+  "set_default_species_command": {
+    "class": "CSetDefaultSpeciesCommand",
+    "factory_rva": 36469392,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 32,
+        "win_tok": 11090
+      }
+    },
+    "isvalid_rva": 36393264
+  },
+  "set_default_species_right_command": {
+    "class": "CCountrySetDefaultSpeciesRightsCommand",
+    "factory_rva": 28018240,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species_rights": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 14376
+      }
+    },
+    "isvalid_rva": 36372912
+  },
+  "set_dlcs": {
+    "class": "CSetDLCsCommand",
+    "factory_rva": 40469632,
+    "fields": {
+      "flags": {
+        "kind": "ulonglong",
+        "off": 32,
+        "win_tok": 11814
+      }
+    },
+    "isvalid_rva": 40467696
+  },
+  "set_espionage_operation_auto_accept_event_command": {
+    "class": "CSetEspionageOperationAutoAcceptEventCommand",
+    "factory_rva": 70401648,
+    "fields": {
+      "auto_accept": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16227
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "espionage_operation": {
+        "kind": "ref<CEspionageOperation>",
+        "off": 32,
+        "win_tok": 15979
+      }
+    },
+    "isvalid_rva": 70400128
+  },
+  "set_favorite_job_command": {
+    "class": "CSetFavoriteJobCommand",
+    "factory_rva": 36524464,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "job": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 40,
+        "win_tok": 11484
+      }
+    },
+    "isvalid_rva": 36509952
+  },
+  "set_first_contact_event_expired_command": {
+    "class": "CSetFirstContactEventExpiredCommand",
+    "factory_rva": 36449328,
+    "fields": {
+      "event": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 440
+      },
+      "event_effects": {
+        "kind": "string",
+        "off": 40,
+        "win_tok": 15689
+      },
+      "first_contact": {
+        "kind": "ref<CFirstContact>",
+        "off": 28,
+        "win_tok": 15953
+      }
+    },
+    "isvalid_rva": 36380864
+  },
+  "set_fleet_automation_default_command": {
+    "class": "CSetFleetAutomationDefaultCommand",
+    "factory_rva": 36644048,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleet_automation_group": {
+        "kind": "i32",
+        "off": 56,
+        "win_tok": 16211
+      }
+    },
+    "isvalid_rva": 36612464
+  },
+  "set_fleet_ground_support_stance_command": {
+    "class": "CSetFleetGroundSupportStanceCommand",
+    "factory_rva": 36632736,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "ground_support_stance": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 11736
+      }
+    },
+    "isvalid_rva": 36543744
+  },
+  "set_force_evasive_pathfinding_command": {
+    "class": "CSetForceEvasivePathfindingCommand",
+    "factory_rva": 36643712,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "value": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 722
+      }
+    },
+    "isvalid_rva": 36608896
+  },
+  "set_home_base_command": {
+    "class": "CSetHomeBaseCommand",
+    "factory_rva": 36642432,
+    "fields": {
+      "is_human_request": {
+        "kind": "other",
+        "off": 64,
+        "win_tok": 11033
+      },
+      "orbitable": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 15810
+      },
+      "owner": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11417
+      },
+      "template_": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 32,
+        "win_tok": 717
+      }
+    },
+    "isvalid_rva": 36596912
+  },
+  "set_host_language": {
+    "class": "CSetHostLanguageCommand",
+    "factory_rva": 30125728,
+    "fields": {
+      "language": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 187
+      }
+    },
+    "isvalid_rva": 40462672
+  },
+  "set_leader_to_be_killed": {
+    "class": "CSetLeaderToBeKilled",
+    "factory_rva": 70418336,
+    "fields": {
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 28,
+        "win_tok": 16444
+      },
+      "notification": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 11986
+      }
+    },
+    "isvalid_rva": 70416176
+  },
+  "set_observed_country": {
+    "class": "CSetObservedCountryCommand",
+    "factory_rva": 40469824,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "machineid": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 22
+      }
+    },
+    "isvalid_rva": 40463008
+  },
+  "set_operation_event_expired_command": {
+    "class": "CSetOperationEventExpiredCommand",
+    "factory_rva": 70401536,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 88,
+        "win_tok": 11400
+      },
+      "espionage_operation": {
+        "kind": "ref<CEspionageOperation>",
+        "off": 92,
+        "win_tok": 15979
+      },
+      "event": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 440
+      },
+      "event_effects": {
+        "kind": "string",
+        "off": 40,
+        "win_tok": 15689
+      }
+    },
+    "isvalid_rva": 70399488
+  },
+  "set_password_lobby_coop_group_command": {
+    "class": "CSetPasswordLobbyCoopGroupCommand",
+    "factory_rva": 40769008,
+    "fields": {
+      "group_owner_id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 10853
+      }
+    },
+    "isvalid_rva": 40765008
+  },
+  "set_pending_colony_designation_command": {
+    "class": "CSetPendingColonyDesignationCommand",
+    "factory_rva": 36632048,
+    "fields": {
+      "automation": {
+        "kind": "bool_cond",
+        "off": 40,
+        "win_tok": 16164
+      },
+      "designation": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 10963
+      },
+      "ship": {
+        "kind": "ref<CShip>",
+        "off": 28,
+        "win_tok": 11472
+      }
+    },
+    "isvalid_rva": 36538208
+  },
+  "set_planets_display_order_command": {
+    "class": "CSetColoniesDisplayOrderCommand",
+    "factory_rva": 36461200,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "planets_display_order": {
+        "kind": "ref_array<TPdxRef<CColony>>",
+        "off": 40,
+        "win_tok": 16247
+      }
+    },
+    "isvalid_rva": 36388240
+  },
+  "set_sector_name_command": {
+    "class": "CSetSectorNameCommand",
+    "factory_rva": 40776944,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      },
+      "sector": {
+        "kind": "ref<CSector>",
+        "off": 28,
+        "win_tok": 13120
+      }
+    },
+    "isvalid_rva": 40769280
+  },
+  "set_ship_design_command": {
+    "class": "CSetShipDesignCommand",
+    "factory_rva": 36642336,
+    "fields": {
+      "design": {
+        "kind": "ref<CShipDesign>",
+        "off": 56,
+        "win_tok": 11371
+      },
+      "ships": {
+        "kind": "ref_array<TPdxRef<CShip>>",
+        "off": 40,
+        "win_tok": 11285
+      }
+    },
+    "isvalid_rva": 36595920
+  },
+  "set_ship_design_upgrade_command": {
+    "class": "CSetShipDesignUpgradeCommand",
+    "factory_rva": 36642240,
+    "fields": {
+      "design": {
+        "kind": "ref<CShipDesign>",
+        "off": 56,
+        "win_tok": 11371
+      },
+      "ships": {
+        "kind": "ref_array<TPdxRef<CShip>>",
+        "off": 40,
+        "win_tok": 11285
+      }
+    },
+    "isvalid_rva": 36595392
+  },
+  "set_site_event_expired_command": {
+    "class": "CSetSiteEventExpiredCommand",
+    "factory_rva": 36449216,
+    "fields": {
+      "archaeological_site": {
+        "kind": "ref<CArchaeologicalSite>",
+        "off": 28,
+        "win_tok": 15661
+      },
+      "event": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 440
+      },
+      "event_effects": {
+        "kind": "string",
+        "off": 40,
+        "win_tok": 15689
+      }
+    },
+    "isvalid_rva": 36380128
+  },
+  "set_situation_approach_command": {
+    "class": "CSetSituationApproachCommand",
+    "factory_rva": 36462176,
+    "fields": {
+      "key": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 220
+      },
+      "situation": {
+        "kind": "ref<CSituation>",
+        "off": 28,
+        "win_tok": 11764
+      }
+    },
+    "isvalid_rva": 36389456
+  },
+  "set_species_right_command": {
+    "class": "CCountrySetSpeciesRightsCommand",
+    "factory_rva": 36448432,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 32,
+        "win_tok": 11090
+      },
+      "species_rights": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 14376
+      },
+      "update_date": {
+        "kind": "bool_cond",
+        "off": 240,
+        "win_tok": 14664
+      }
+    },
+    "isvalid_rva": 36371696
+  },
+  "set_stale_war_command": {
+    "class": "CAISetInStaleWarCommand",
+    "factory_rva": 36432672,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "is_in_stale_war": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 12703
+      }
+    },
+    "isvalid_rva": 36356320
+  },
+  "set_startup_design_for_human": {
+    "class": "CSetStartupDesignForHumanCommand",
+    "factory_rva": 40468992,
+    "fields": {
+      "machineid": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 22
+      },
+      "observer": {
+        "kind": "bool_cond",
+        "off": 91,
+        "win_tok": 12593
+      }
+    },
+    "isvalid_rva": 40455104
+  },
+  "set_waystation_network_name_command": {
+    "class": "CSetWasystationNetworkNameCommand",
+    "factory_rva": 70457952,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "name": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 27
+      },
+      "waystation_network": {
+        "kind": "ref<CWaystationNetwork>",
+        "off": 28,
+        "win_tok": 17855
+      }
+    },
+    "isvalid_rva": 70456480
+  },
+  "setrandom": {
+    "class": "CSetRandomSeed",
+    "factory_rva": 40468528,
+    "fields": {
+      "count": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 16314
+      },
+      "seed": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 16313
+      }
+    },
+    "isvalid_rva": 40446688
+  },
+  "shroud_delve": {
+    "class": "CShroudDelveCommand",
+    "factory_rva": 70446288,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 70443664
+  },
+  "spawn_cosmic_storm_command": {
+    "class": "CSpawnCosmicStormCommand",
+    "factory_rva": 70374704,
+    "fields": {
+      "immediate": {
+        "kind": "other",
+        "off": 100,
+        "win_tok": 11432
+      },
+      "path": {
+        "kind": "ref_array<TPdxRef<CGalacticObject>>",
+        "off": 32,
+        "win_tok": 372
+      },
+      "type": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 88,
+        "win_tok": 225
+      }
+    },
+    "isvalid_rva": 70372240
+  },
+  "split_fleet_template_command": {
+    "class": "CSplitFleetTemplateCommand",
+    "factory_rva": 36641920,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "fleet_template": {
+        "kind": "ref<CFleetTemplate>",
+        "off": 32,
+        "win_tok": 15169
+      }
+    },
+    "isvalid_rva": 36592416
+  },
+  "start_terraformation": {
+    "class": "CStartTerraformationCommand",
+    "factory_rva": 36523808,
+    "fields": {
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 28,
+        "win_tok": 10777
+      },
+      "terraform_link": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 12369
+      },
+      "who": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 11947
+      }
+    },
+    "isvalid_rva": 36502304
+  },
+  "start_terraformation_2": {
+    "class": "CStartTerraformationCommand",
+    "factory_rva": 36523808,
+    "fields": {
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 28,
+        "win_tok": 10777
+      },
+      "terraform_link": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 12369
+      },
+      "who": {
+        "kind": "ref<CCountry>",
+        "off": 36,
+        "win_tok": 11947
+      }
+    },
+    "isvalid_rva": 36502304
+  },
+  "starttransfer": {
+    "class": "CStartFileTransfer",
+    "factory_rva": 63555232,
+    "fields": {
+      "data": {
+        "kind": "i32",
+        "off": 96,
+        "win_tok": 240
+      },
+      "handler": {
+        "kind": "ref<CLargeFileHandler>",
+        "off": 80,
+        "win_tok": 218
+      },
+      "name": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 27
+      },
+      "size": {
+        "kind": "i32",
+        "off": 88,
+        "win_tok": 47
+      },
+      "target": {
+        "kind": "i32",
+        "off": 92,
+        "win_tok": 107
+      }
+    },
+    "isvalid_rva": 63544720
+  },
+  "station_upgrade_design_command": {
+    "class": "CStationUpgradeDesignCommand",
+    "factory_rva": 36631616,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      }
+    },
+    "isvalid_rva": 36531104
+  },
+  "support_election_candidate_command": {
+    "class": "CSupportElectionCandidateCommand",
+    "factory_rva": 36428240,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "leader": {
+        "kind": "ref<CLeader>",
+        "off": 32,
+        "win_tok": 16444
+      }
+    },
+    "isvalid_rva": 36342752
+  },
+  "support_proposed_resolution_command": {
+    "class": "CSupportProposedResolutionCommand",
+    "factory_rva": 40754800,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "force_valid_vote_command": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16856
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40734672
+  },
+  "survey_planet_order": {
+    "class": "CFleetSurveyDepositHolderCommand",
+    "factory_rva": 36632128,
+    "fields": {
+      "deposit_holder": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 12968
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "galactic_object": {
+        "kind": "ref<CGalacticObject>",
+        "off": 48,
+        "win_tok": 11759
+      },
+      "queue": {
+        "kind": "other",
+        "off": 52,
+        "win_tok": 16538
+      },
+      "queue_to_front": {
+        "kind": "other",
+        "off": 53,
+        "win_tok": 13795
+      }
+    },
+    "isvalid_rva": 36541248
+  },
+  "sustain_cosmic_storm_command": {
+    "class": "CSustainCosmicStormCommand",
+    "factory_rva": 36643472,
+    "fields": {
+      "cosmic_storm": {
+        "kind": "ref<CCosmicStorm>",
+        "off": 36,
+        "win_tok": 17186
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 10777
+      },
+      "queue_mode": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 16966
+      }
+    },
+    "isvalid_rva": 36606048
+  },
+  "switch_fleet_stance_command": {
+    "class": "CSwitchFleetStanceCommand",
+    "factory_rva": 36640368,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "stance": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 253
+      }
+    },
+    "isvalid_rva": 36567840
+  },
+  "switch_mission_command": {
+    "class": "CSwitchMissionCommand",
+    "factory_rva": 36641296,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "mission": {
+        "kind": "string",
+        "off": 32,
+        "win_tok": 13030
+      }
+    },
+    "isvalid_rva": 36579280
+  },
+  "switch_space_fauna_growth_stance_command": {
+    "class": "CSwitchSpaceFaunaGrowthStanceCommand",
+    "factory_rva": 36640432,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "stance": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 253
+      }
+    },
+    "isvalid_rva": 36568304
+  },
+  "sync_lobby_coop_groups_command": {
+    "class": "CSyncLobbyCoopGroupsCommand",
+    "factory_rva": 40768576,
+    "fields": {
+      "coop_lobby_groups_manager": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 10856
+      }
+    },
+    "isvalid_rva": 40763584
+  },
+  "sync_player_respond_command": {
+    "class": "CSyncPlayerRespondCommand",
+    "factory_rva": 40468704,
+    "fields": {},
+    "isvalid_rva": 40452432
+  },
+  "sync_players_request_command": {
+    "class": "CSyncPlayersRequestCommand",
+    "factory_rva": 40480288,
+    "fields": {},
+    "isvalid_rva": 40452848
+  },
+  "terraform_fleet_command": {
+    "class": "CTerraformFleetCommand",
+    "factory_rva": 36643792,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 10777
+      },
+      "queue": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36609632
+  },
+  "tick": {
+    "class": "CTurnTickCommand",
+    "factory_rva": 30078064,
+    "fields": {
+      "player_ticks": {
+        "kind": "ref_array<CTurnTickCommand::CPlayerCurrentTick> (ptr; value at +0x0)",
+        "off": 64,
+        "win_tok": 12451
+      },
+      "value": {
+        "kind": "ref_array<unsigned_long_long>",
+        "off": 40,
+        "win_tok": 722
+      }
+    },
+    "isvalid_rva": 34376848
+  },
+  "toggle_auto_expand_sector_command": {
+    "class": "CToggleAutoExpandSectorCommand",
+    "factory_rva": 40777184,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "sector": {
+        "kind": "ref<CSector>",
+        "off": 28,
+        "win_tok": 13120
+      }
+    },
+    "isvalid_rva": 40772320
+  },
+  "toggle_building_enabled_command": {
+    "class": "CToggleBuildingEnabledCommand",
+    "factory_rva": 36523920,
+    "fields": {
+      "building": {
+        "kind": "ref<CBuilding>",
+        "off": 36,
+        "win_tok": 11192
+      },
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36503840
+  },
+  "toggle_deploy_in_orbit_command": {
+    "class": "CToggleDeployArmiesInOrbitCommand",
+    "factory_rva": 36524176,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "planet": {
+        "kind": "ref<CPlanet>",
+        "off": 32,
+        "win_tok": 10777
+      }
+    },
+    "isvalid_rva": 36507504
+  },
+  "toggle_include_in_army_builder_command": {
+    "class": "CToggleIncludeInArmyBuilderCommand",
+    "factory_rva": 36524240,
+    "fields": {
+      "colony": {
+        "kind": "ref<CColony>",
+        "off": 32,
+        "win_tok": 14641
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36507920
+  },
+  "toggle_restricted_system_command": {
+    "class": "CToggleRestrictedSystemCommand",
+    "factory_rva": 28016640,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "setting": {
+        "kind": "other",
+        "off": 36,
+        "win_tok": 10447
+      },
+      "system": {
+        "kind": "ref<CGalacticObject>",
+        "off": 32,
+        "win_tok": 12433
+      }
+    },
+    "isvalid_rva": 36361760
+  },
+  "track_all_situations_command": {
+    "class": "CTrackAllSituationsCommand",
+    "factory_rva": 36425072,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "track": {
+        "kind": "bool_cond",
+        "off": 32,
+        "win_tok": 139
+      }
+    },
+    "isvalid_rva": 36326320
+  },
+  "track_mission_command": {
+    "class": "CTrackMissionCommand",
+    "factory_rva": 52527712,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "id": {
+        "kind": "u32",
+        "off": 32,
+        "win_tok": 11
+      },
+      "track": {
+        "kind": "bool_cond",
+        "off": 36,
+        "win_tok": 139
+      }
+    },
+    "isvalid_rva": 52527808
+  },
+  "unlock_council_position_command": {
+    "class": "CUnlockCouncilPositionCommand",
+    "factory_rva": 36426880,
+    "fields": {
+      "council_position": {
+        "kind": "ptr (object pointer; serialized as its key string)",
+        "off": 32,
+        "win_tok": 10872
+      },
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36336016
+  },
+  "unlock_exhibit": {
+    "class": "CUnlockExhibitCommand",
+    "factory_rva": 29812688,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "exhibit_index": {
+        "kind": "i32",
+        "off": 36,
+        "win_tok": 17211
+      },
+      "exhibition_index": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 17210
+      }
+    },
+    "isvalid_rva": 36480176
+  },
+  "update_auto_buy_settings": {
+    "class": "CUpdateAutoBuySettingsCommand",
+    "factory_rva": 36488000,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "enabled": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 773
+      }
+    },
+    "isvalid_rva": 36485664
+  },
+  "update_auto_culling_settings": {
+    "class": "CUpdateAutoCullSettingsCommand",
+    "factory_rva": 36487920,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "enabled": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 773
+      },
+      "ship_category": {
+        "kind": "ptr (object pointer; serialized as its key string) (ptr; value at +0x20)",
+        "off": 32,
+        "win_tok": 17223
+      }
+    },
+    "isvalid_rva": 36485216
+  },
+  "update_gui_presence_command": {
+    "class": "CUpdateGuiPresenceCommand",
+    "factory_rva": 30155040,
+    "fields": {
+      "gui": {
+        "kind": "ref_array<CGuiViewPresenceData>",
+        "off": 40,
+        "win_tok": 192
+      },
+      "id": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 11
+      }
+    },
+    "isvalid_rva": 30138784
+  },
+  "update_monthly_trade_command": {
+    "class": "CUpdateMonthlyTradeCommand",
+    "factory_rva": 70436288,
+    "fields": {
+      "monthly_trade_data": {
+        "kind": "persistent",
+        "off": 32,
+        "win_tok": 13260
+      }
+    },
+    "isvalid_rva": 70423376
+  },
+  "update_species_mod_template_command": {
+    "class": "CCountryUpdateSpeciesModTemplate",
+    "factory_rva": 41467104,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 11400
+      },
+      "species": {
+        "kind": "ref<CSpecies>",
+        "off": 32,
+        "win_tok": 11090
+      },
+      "template_": {
+        "kind": "persistent",
+        "off": 40,
+        "win_tok": 717
+      }
+    },
+    "isvalid_rva": 70379712
+  },
+  "update_tutorial_level_command": {
+    "class": "CUpdateTutorialLevelCommand",
+    "factory_rva": 40469504,
+    "fields": {
+      "level": {
+        "kind": "i32",
+        "off": 32,
+        "win_tok": 16133
+      },
+      "machineid": {
+        "kind": "i32",
+        "off": 28,
+        "win_tok": 22
+      }
+    },
+    "isvalid_rva": 40460144
+  },
+  "upgrade_megastructure_command": {
+    "factory_rva": 28017920,
+    "fields": {
+      "object": {
+        "kind": "ref<CMegaStructure>",
+        "off": 32
+      },
+      "paying_country": {
+        "kind": "ref<CCountry>",
+        "off": 28
+      },
+      "type": {
+        "kind": "ptr",
+        "off": 40
+      }
+    },
+    "isvalid_rva": 36368944
+  },
+  "use_bypass_command": {
+    "class": "CUseBypassCommand",
+    "factory_rva": 30070832,
+    "fields": {
+      "bypass": {
+        "kind": "ref<CBypass>",
+        "off": 32,
+        "win_tok": 16669
+      },
+      "destination": {
+        "kind": "ref<CBypass>",
+        "off": 36,
+        "win_tok": 15051
+      },
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28,
+        "win_tok": 11350
+      },
+      "queue": {
+        "kind": "other",
+        "off": 40,
+        "win_tok": 16538
+      }
+    },
+    "isvalid_rva": 36588144
+  },
+  "validate_government": {
+    "class": "CValidateGovernmentCommand",
+    "factory_rva": 36426688,
+    "fields": {
+      "ai_reform": {
+        "kind": "other",
+        "off": 32,
+        "win_tok": 10833
+      },
+      "country": {
+        "kind": "u32",
+        "off": 28,
+        "win_tok": 11400
+      }
+    },
+    "isvalid_rva": 36333312
+  },
+  "veto_resolution_command": {
+    "class": "CVetoResolutionCommand",
+    "factory_rva": 40755184,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40744208
+  },
+  "victory_condition_fulfilled": {
+    "class": "CEndGameCommand",
+    "factory_rva": 40469568,
+    "fields": {
+      "winner": {
+        "kind": "ref<CCountry>",
+        "off": 28,
+        "win_tok": 16478
+      }
+    },
+    "isvalid_rva": 40460640
+  },
+  "withdraw_proposed_resolution_command": {
+    "class": "CWithdrawProposedResolutionCommand",
+    "factory_rva": 40755312,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 32,
+        "win_tok": 11400
+      },
+      "resolution": {
+        "kind": "ref<CResolution>",
+        "off": 28,
+        "win_tok": 15731
+      }
+    },
+    "isvalid_rva": 40747056
+  },
+  "writetochatbuffer": {
+    "class": "CChatBuffer::CWriteToChatBuffer",
+    "factory_rva": 63437888,
+    "fields": {
+      "chatbuffer": {
+        "kind": "ref<CChatBuffer>",
+        "off": 28,
+        "win_tok": 291
+      },
+      "chattext": {
+        "kind": "string",
+        "off": 40,
+        "win_tok": 215
+      },
+      "user": {
+        "kind": "string",
+        "off": 88,
+        "win_tok": 226
+      }
+    },
+    "isvalid_rva": 63436368
+  }
+}
