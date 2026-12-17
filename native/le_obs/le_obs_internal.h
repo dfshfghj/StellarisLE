@@ -123,6 +123,7 @@ LE_OBS_INTERNAL extern volatile int g_pace_auto;
 LE_OBS_INTERNAL void lg(const char* fmt, ...);
 LE_OBS_INTERNAL void fault_handler(int sig, siginfo_t* si, void* uctx);
 LE_OBS_INTERNAL void install_fault_handlers(void);
+LE_OBS_INTERNAL void le_fault_boot(void);
 LE_OBS_INTERNAL int mem_read(void* dst, uintptr_t src, size_t n);
 LE_OBS_INTERNAL int mem_write(uintptr_t dst, const void* src, size_t n);
 LE_OBS_INTERNAL int patch_mem(uintptr_t addr, const unsigned char* data, size_t n);

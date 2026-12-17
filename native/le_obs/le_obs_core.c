@@ -61,12 +61,38 @@ void fault_handler(int sig, siginfo_t* si, void* uctx) {
     _exit(128 + sig);
 }
 
-/* The engine installs its own crash handlers during startup; keep ours in place so a bad
- * engine call becomes a task error instead of taking the process down. */
+/* The engine installs its own crash handlers once during startup; keep ours in place so a
+ * bad engine call becomes a task error instead of taking the process down. */
 void install_fault_handlers(void) {
     sigaction(SIGSEGV, &g_fault_sa, NULL);
     sigaction(SIGBUS, &g_fault_sa, NULL);
     sigaction(SIGILL, &g_fault_sa, NULL);
+}
+
+/* CPdxCrashReporter::InstallProcessAndThreadHandlers (0x44325B0) is the single call that
+ * overwrites our SIGSEGV/SIGBUS/SIGILL handlers at startup. Hook it and re-arm right after
+ * it returns, rather than calling sigaction from the hot heartbeat path every 64 ticks. */
+#define CRASH_INSTALL_HANDLERS_RVA 0x44325B0UL
+typedef void (*engine_install_crash_handlers_fn)(void*);
+static engine_install_crash_handlers_fn g_engine_install_crash_handlers;
+
+static void engine_install_crash_handlers_hook(void* self) {
+    if (g_engine_install_crash_handlers) g_engine_install_crash_handlers(self);
+    install_fault_handlers();
+    lg("[le_obs] fault handlers re-armed after engine crash reporter\n");
+}
+
+void le_fault_boot(void) {
+    /* push rbx; mov rdi,rbx; mov rdi,[rdi+0x448] (11 bytes, ends on an instruction boundary) */
+    static const unsigned char expect[11] = {
+        0x53, 0x48, 0x89, 0xFB, 0x48, 0x8B, 0xBF, 0x48, 0x04, 0x00, 0x00
+    };
+    if (!install_entry_hook(g_base + CRASH_INSTALL_HANDLERS_RVA, expect, sizeof expect,
+                            (void*)&engine_install_crash_handlers_hook,
+                            (void**)&g_engine_install_crash_handlers,
+                            "fault handler re-arm")) {
+        lg("[le_obs] fault handler re-arm hook install failed\n");
+    }
 }
 
 void lg(const char* fmt, ...) {
@@ -436,7 +462,6 @@ static void heartbeat(void) {
             pthread_mutex_unlock(&g_frame_mu);
         }
     }
-    if ((g_heartbeats & 63u) == 0) install_fault_handlers();
     if (g_pace_auto && g_pace_stub && (g_heartbeats & 63u) == 0) {
         /* Adaptive pacing: sleep only while paused. Unpaused simulation advances with
          * in-frame time, so pacing would directly cut training throughput. */

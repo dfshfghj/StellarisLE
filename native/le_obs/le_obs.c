@@ -101,6 +101,7 @@ __attribute__((constructor)) static void boot(void) {
     g_fault_sa.sa_flags = SA_RESTART | SA_SIGINFO;
     le_prof_boot();
     install_fault_handlers();
+    le_fault_boot();
     apply_env_patches();
     le_perf_boot();
     le_headless_boot();
