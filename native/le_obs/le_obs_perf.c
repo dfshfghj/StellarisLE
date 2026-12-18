@@ -2,17 +2,24 @@
 #include "le_obs_internal.h"
 #include <ctype.h>
 
-/* ---- startup stat cache (perf startup_file_cache analogue) -------------
- * The engine's VFS asks "does this file exist" for thousands of script paths by walking each
- * path component with stat/lstat. Cache answers for files under the game directory (the game
- * dir is read-only while the engine runs). Disable with LE_STATCACHE=0 or `statcache 0`. */
+/* ---- startup file metadata cache (perf startup_file_cache analogue) ----
+ * The engine's VFS asks "does this file exist / can I write it" for thousands of script and
+ * texture paths by walking each path component with stat/lstat and access. Cache answers for
+ * files under the game directory roots (read-only while the engine runs). Disable with
+ * LE_STATCACHE=0 or `statcache 0`. Extra roots (colon separated) can be added with
+ * LE_STATCACHE_ROOTS, mainly for sandboxed test mounts. */
 #define STATC_BUCKETS 131072
+#define STATC_KIND_STAT 0
+#define STATC_KIND_LSTAT 1
+#define STATC_KIND_ACCESS 2
+#define STATC_KIND_FACCESSAT 3
 typedef struct StatEntry {
     struct StatEntry* next;
     uint64_t hash;
     int ret;
     int err;
-    int kind; /* 0 = stat, 1 = lstat */
+    int kind;
+    int aux; /* access mode/flags */
     struct stat64 st;
     char path[];
 } StatEntry;
@@ -22,14 +29,36 @@ static pthread_mutex_t g_statc_mu = PTHREAD_MUTEX_INITIALIZER;
 volatile int g_statc_on;
 volatile unsigned long g_statc_hits, g_statc_miss, g_statc_store;
 static char g_cwd[512];
+static char g_stat_roots[1024];
 typedef int (*stat64_fn_t)(const char*, struct stat64*);
+typedef int (*access_fn_t)(const char*, int);
+typedef int (*faccessat_fn_t)(int, const char*, int, int);
 static stat64_fn_t g_real_stat, g_real_stat64, g_real_lstat;
+static access_fn_t g_real_access;
+static faccessat_fn_t g_real_faccessat;
+
+static int statc_under(const char* p, const char* root, size_t n) {
+    if (!n) return 0;
+    if (n == 1 && root[0] == '/') return p[0] == '/';
+    if (strncmp(p, root, n) != 0) return 0;
+    return p[n] == '\0' || p[n] == '/';
+}
 
 static int statc_eligible(const char* p) {
     if (!p || !*p) return 0;
     if (p[0] == '/') {
         size_t n = strlen(g_cwd);
-        if (!n || strncmp(p, g_cwd, n) != 0 || p[n] != '/') return 0;
+        if (n && statc_under(p, g_cwd, n)) return 1;
+        const char* r = g_stat_roots;
+        while (*r) {
+            const char* e = strchr(r, ':');
+            size_t len = e ? (size_t)(e - r) : strlen(r);
+            while (len > 1 && r[len - 1] == '/') len--;
+            if (len && statc_under(p, r, len)) return 1;
+            if (!e) break;
+            r = e + 1;
+        }
+        return 0;
     } else if (p[0] == '.' && p[1] == '.') {
         return 0;
     }
@@ -37,20 +66,21 @@ static int statc_eligible(const char* p) {
     return 1;
 }
 
-static uint64_t statc_hash(const char* p, int kind) {
+static uint64_t statc_hash(const char* p, int kind, int aux) {
     uint64_t h = 1469598103934665603ULL ^ (uint64_t)kind;
+    h ^= (unsigned char)aux; h *= 1099511628211ULL;
     for (; *p; p++) { h ^= (unsigned char)*p; h *= 1099511628211ULL; }
     return h;
 }
 
-static int statc_get(const char* path, int kind, void* out, size_t out_sz) {
+static int statc_get(const char* path, int kind, int aux, void* out, size_t out_sz) {
     if (!g_statc_on || !statc_eligible(path)) return -2;
-    uint64_t h = statc_hash(path, kind);
+    uint64_t h = statc_hash(path, kind, aux);
     int res = -2;
     pthread_mutex_lock(&g_statc_mu);
     if (g_statc) {
         for (StatEntry* e = g_statc[h & (STATC_BUCKETS - 1)]; e; e = e->next) {
-            if (e->hash == h && e->kind == kind && strcmp(e->path, path) == 0) {
+            if (e->hash == h && e->kind == kind && e->aux == aux && strcmp(e->path, path) == 0) {
                 res = e->ret;
                 if (res == 0 && out) memcpy(out, &e->st, out_sz < sizeof(e->st) ? out_sz : sizeof(e->st));
                 if (res != 0) errno = e->err;
@@ -63,14 +93,15 @@ static int statc_get(const char* path, int kind, void* out, size_t out_sz) {
     return res;
 }
 
-static void statc_put(const char* path, int kind, int ret, int err, const void* stp, size_t st_sz) {
+static void statc_put(const char* path, int kind, int aux, int ret, int err,
+                      const void* stp, size_t st_sz) {
     if (!g_statc_on || !statc_eligible(path)) return;
-    uint64_t h = statc_hash(path, kind);
+    uint64_t h = statc_hash(path, kind, aux);
     size_t plen = strlen(path) + 1;
     StatEntry* e = (StatEntry*)malloc(sizeof(StatEntry) + plen);
     if (!e) return;
     memset(e, 0, sizeof *e);
-    e->hash = h; e->ret = ret; e->err = err; e->kind = kind;
+    e->hash = h; e->ret = ret; e->err = err; e->kind = kind; e->aux = aux;
     if (ret == 0 && stp) memcpy(&e->st, stp, st_sz < sizeof(e->st) ? st_sz : sizeof(e->st));
     memcpy(e->path, path, plen);
     pthread_mutex_lock(&g_statc_mu);
@@ -88,33 +119,61 @@ static void statc_put(const char* path, int kind, int ret, int err, const void* 
 
 __attribute__((visibility("default")))
 int stat(const char* path, struct stat* st) {
-    if (g_statc_on) { int r = statc_get(path, 0, st, sizeof *st); if (r != -2) return r; }
+    if (g_statc_on) { int r = statc_get(path, STATC_KIND_STAT, 0, st, sizeof *st); if (r != -2) return r; }
     int r = g_real_stat ? g_real_stat(path, (struct stat64*)st)
                         : (int)syscall(SYS_newfstatat, AT_FDCWD, path, st, 0);
     int e = errno;
-    if (g_statc_on) statc_put(path, 0, r, r ? e : 0, st, sizeof *st);
+    if (g_statc_on) statc_put(path, STATC_KIND_STAT, 0, r, r ? e : 0, st, sizeof *st);
     if (r) errno = e;
     return r;
 }
 
 __attribute__((visibility("default")))
 int stat64(const char* path, struct stat64* st) {
-    if (g_statc_on) { int r = statc_get(path, 0, st, sizeof *st); if (r != -2) return r; }
+    if (g_statc_on) { int r = statc_get(path, STATC_KIND_STAT, 0, st, sizeof *st); if (r != -2) return r; }
     int r = g_real_stat64 ? g_real_stat64(path, st)
                           : (int)syscall(SYS_newfstatat, AT_FDCWD, path, st, 0);
     int e = errno;
-    if (g_statc_on) statc_put(path, 0, r, r ? e : 0, st, sizeof *st);
+    if (g_statc_on) statc_put(path, STATC_KIND_STAT, 0, r, r ? e : 0, st, sizeof *st);
     if (r) errno = e;
     return r;
 }
 
 __attribute__((visibility("default")))
 int lstat(const char* path, struct stat* st) {
-    if (g_statc_on) { int r = statc_get(path, 1, st, sizeof *st); if (r != -2) return r; }
+    if (g_statc_on) { int r = statc_get(path, STATC_KIND_LSTAT, 0, st, sizeof *st); if (r != -2) return r; }
     int r = g_real_lstat ? g_real_lstat(path, (struct stat64*)st)
                          : (int)syscall(SYS_newfstatat, AT_FDCWD, path, st, AT_SYMLINK_NOFOLLOW);
     int e = errno;
-    if (g_statc_on) statc_put(path, 1, r, r ? e : 0, st, sizeof *st);
+    if (g_statc_on) statc_put(path, STATC_KIND_LSTAT, 0, r, r ? e : 0, st, sizeof *st);
+    if (r) errno = e;
+    return r;
+}
+
+__attribute__((visibility("default")))
+int access(const char* path, int mode) {
+    int aux = mode & 7;
+    if (g_statc_on) { int r = statc_get(path, STATC_KIND_ACCESS, aux, NULL, 0); if (r != -2) return r; }
+    int r = g_real_access ? g_real_access(path, mode)
+                          : (int)syscall(SYS_faccessat, AT_FDCWD, path, mode, 0);
+    int e = errno;
+    if (g_statc_on) statc_put(path, STATC_KIND_ACCESS, aux, r, r ? e : 0, NULL, 0);
+    if (r) errno = e;
+    return r;
+}
+
+__attribute__((visibility("default")))
+int faccessat(int dirfd, const char* path, int mode, int flags) {
+    int cacheable = dirfd == AT_FDCWD;
+    int aux = (mode & 7) | (flags & ~7);
+    if (cacheable && g_statc_on) {
+        int r = statc_get(path, STATC_KIND_FACCESSAT, aux, NULL, 0);
+        if (r != -2) return r;
+    }
+    int r = g_real_faccessat ? g_real_faccessat(dirfd, path, mode, flags)
+                             : (int)syscall(SYS_faccessat, dirfd, path, mode, flags);
+    int e = errno;
+    if (cacheable && g_statc_on) statc_put(path, STATC_KIND_FACCESSAT, aux, r, r ? e : 0, NULL, 0);
     if (r) errno = e;
     return r;
 }
@@ -2023,9 +2082,15 @@ static int install_effect_backscan_hook(void) {
 
 void le_perf_boot(void) {
     if (!getcwd(g_cwd, sizeof g_cwd)) g_cwd[0] = 0;
+    {
+        const char* sr = getenv("LE_STATCACHE_ROOTS");
+        if (sr) snprintf(g_stat_roots, sizeof g_stat_roots, "%s", sr);
+    }
     g_real_stat = (stat64_fn_t)dlsym(RTLD_NEXT, "stat");
     g_real_stat64 = (stat64_fn_t)dlsym(RTLD_NEXT, "stat64");
     g_real_lstat = (stat64_fn_t)dlsym(RTLD_NEXT, "lstat");
+    g_real_access = (access_fn_t)dlsym(RTLD_NEXT, "access");
+    g_real_faccessat = (faccessat_fn_t)dlsym(RTLD_NEXT, "faccessat");
     {
         const char* sc = getenv("LE_STATCACHE");
         g_statc_on = (!sc || (*sc && *sc != '0')) ? 1 : 0;
