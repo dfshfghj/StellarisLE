@@ -9,7 +9,7 @@
 3. 用 `ordered_system = { limit = { has_owner = no num_planets_in_system > 0 } ... }` 选择无主星系并保存为 `event_target:arena_i`。
 4. 无主星系筛选条件：`has_owner = no`、`NOT = { has_presence = yes }`（排除有舰队/空间站/殖民/野怪的星系）、`num_planets_in_system > 0`；数量不足会报错。
 5. `communications` + `war 0 <cid> wg_humiliation`（自动重试直到 `at_war` 全为 true）。
-6. 在玩家控制台用 `create_balanced_fleet`（或 `create_fleet_from_naval_cap`）直接 `set_location` 到 arena_i；攻击方为玩家，守方通过 `every_country = { limit = { has_country_flag = ... } ... }` 生成，**开战后不再切 `play`**。
+6. 在玩家控制台用 `create_balanced_fleet`（或 `create_fleet_from_naval_cap`）直接 `set_location` 到 arena_i；攻击方为玩家，守方通过 `every_country = { limit = { has_country_flag = ... } ... }` 生成，**开战后不再切 `play`**。同类舰队以确定性小幅偏移分布在原 `(distance=100, angle=0)` 附近：每对攻守间隔 2°、舰队对间隔 8°、每对距离递增 4（`distance=100+4k`, `angle=(2k-(n-1))*4 ± 2`），避免所有舰队完全重叠；布局参数写入 `run.json` 的 `spawn_layout`。
 7. 逐日 `EngineClient.observe` 采样（含每船运动学）：
    - `in_combat` 由原生 `CFleet::HasCombat()` 读取；
    - 战斗中同时采样 `combat_stats`（`SFleetCombatStatsData` 解析结果，战后引擎会清空）；

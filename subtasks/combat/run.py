@@ -294,9 +294,19 @@ class CombatSubtaskRunner:
             before[cid] = {int(f.get("fleet_id")) for f in (by0.get(cid, {}).get("fleets") or [])
                            if f.get("fleet_id") is not None}
 
-        def spawn_expr(arena_i: int, name: str | None) -> str:
-            loc = ("set_location = { target = event_target:arena_%d distance = 100 angle = 0 "
-                   "direction = in_system }" % arena_i)
+        nfleets = max(1, int(getattr(cfg, "fleets_per_arena", 1)))
+
+        def spawn_expr(arena_i: int, name: str | None, fleet_idx: int = 0,
+                       side: int = 0) -> str:
+            # Keep fleets near the original (distance=100, angle=0) point but give each
+            # a deterministic small offset so attackers/defenders do not all overlap at
+            # exactly the same coordinate.  Fleet pairs spread by 8 degrees and are
+            # separated by 2 degrees attacker/defender; distance grows 4 per pair.
+            pair_center = (2 * fleet_idx - (nfleets - 1)) * 4
+            angle = pair_center + (-2 if side == 0 else 2)
+            distance = 100 + fleet_idx * 4
+            loc = ("set_location = { target = event_target:arena_%d distance = %d angle = %d "
+                   "direction = in_system }" % (arena_i, distance, angle))
             if cfg.fleet_method == "balanced":
                 return ("create_balanced_fleet = { name = \"%s\" size = %d effect = { %s "
                         "set_fleet_stance = aggressive } }" % (name, cfg.fleet_size, loc))
@@ -304,15 +314,14 @@ class CombatSubtaskRunner:
                     "last_created_fleet = { %s set_fleet_stance = aggressive }"
                     % (cfg.naval_fraction, loc))
 
-        nfleets = max(1, int(getattr(cfg, "fleets_per_arena", 1)))
         spawn_stmts = []
         for i in range(n):
             cid = arena_cids[i]
             for k in range(nfleets):
                 aname = f"ATK_{self.run_tag}_{i}" if nfleets == 1 else f"ATK_{self.run_tag}_{i}_{k}"
                 dname = f"DEF_{self.run_tag}_{i}" if nfleets == 1 else f"DEF_{self.run_tag}_{i}_{k}"
-                spawn_stmts.append(spawn_expr(i, aname))
-                inner = spawn_expr(i, dname)
+                spawn_stmts.append(spawn_expr(i, aname, k, 0))
+                inner = spawn_expr(i, dname, k, 1)
                 spawn_stmts.append(
                     f"every_country = {{ limit = {{ has_country_flag = {self.flag_prefix}_{cid} }} "
                     f"{inner} }}")
@@ -375,6 +384,13 @@ class CombatSubtaskRunner:
             "first_sample_day": s.cur_day,
             "countries": countries,
             "num_arenas": n,
+            "spawn_layout": {
+                "base_distance": 100,
+                "distance_step": 4,
+                "pair_angle_step_deg": 8,
+                "side_angle_offset_deg": 2,
+                "direction": "in_system",
+            },
             "arenas": arena_rows,
             "files": {
                 "designs": "designs.json",
