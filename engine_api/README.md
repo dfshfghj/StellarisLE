@@ -1,0 +1,31 @@
+# Engine API
+
+| op | 名称 | 说明 |
+|---|---|---|
+| 1 | `OP_PING` | 任意字节，原样回显 |
+| 2 | `OP_HELLO` | 版本、玩家国家、日期等元信息 |
+| 3 | `OP_CATALOG` | 引擎数据库静态 catalog |
+| 4 | `OP_SNAPSHOT` | 紧凑状态快照 |
+| 5 | `OP_EXECUTE` | 单动作执行，返回 ActionResult v1 |
+| 6 | `OP_LIST_ACTIONS` | 动作签名与参数表 |
+| 7 | `OP_EXECUTE_BATCH` | 批量动作 |
+| 8 | `OP_OBSERVE` | JSON `{"country_ids":[...]}` -> Observation |
+| 9 | `OP_QUERY_MASK` | JSON `{"country_id":0,"domain":"research"}` -> 动态掩码 |
+| 10 | `OP_ADVANCE` | JSON `{"days"/"until_day","timeout_ms","speed","stop_on_popup","pause_after"}` |
+| 11 | `OP_CHECKPOINT` | JSON `{"id"?}` -> 逻辑检查点 |
+| 12 | `OP_RESTORE` | JSON `{"id"}` -> 恢复逻辑检查点 |
+| 13 | `OP_POLL_EVENTS` | JSON `{"country_ids"?}` -> 事件/popup/gate 信号 |
+| 14 | `OP_CONTROLLER_CONFIG` | JSON -> 设置控制模式、领域、gate、episode、trajectory |
+| 15 | `OP_CONTROLLER_STATUS` | JSON `{}` -> controller/trace/receipt/native 命令状态 |
+| 16 | `OP_CONTROLLER_POLL` | JSON `{"timeout_ms":N}` -> 待决策请求 |
+| 17 | `OP_CONTROLLER_SUBMIT` | JSON `{"request_id":N,"actions":[...]}` -> 提交策略动作 |
+| 18 | `OP_TRACE_QUERY` | JSON `{"clear","type","limit","enable"}` |
+| 19 | `OP_RECEIPTS_QUERY` | JSON `{"request_id"?}` -> 动作/命令回执 |
+| 20 | `OP_ACTION_CATALOG` | JSON `{}` -> 82 个动作及参数语义/成熟度 |
+| 21 | `OP_TRAJECTORY_QUERY` | JSON `{"clear","type","limit","enable","file"}` |
+| 22 | `OP_ENV_RESET` | JSON `{"episode_id"?,"clear_controllers","clear_trace","clear_trajectory"}` |
+| 23 | `OP_CANDIDATES` | JSON `{"country_id":0}` -> candidate providers |
+| 24 | `OP_SAVEGAME` | JSON `{"name":"demo"}` -> 进程内异步入队保存 |
+| 25 | `OP_LOADSAVE` | JSON `{"path":"save games/.../x.sav","wait_ms":0}` -> 进程内读档 |
+
+ActionResult、Observation、Candidates 字段和动作参数表见[`API.md`](API.md).
