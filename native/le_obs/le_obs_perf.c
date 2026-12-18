@@ -1,5 +1,6 @@
 /* le_obs_perf.c -- stat cache and engine lookup/script hash hooks (LE_LOOKUP_HASH / LE_STATCACHE). */
 #include "le_obs_internal.h"
+#include <ctype.h>
 
 /* ---- startup stat cache (perf startup_file_cache analogue) -------------
  * The engine's VFS asks "does this file exist" for thousands of script paths by walking each
@@ -563,14 +564,15 @@ static const void* g_tarr;
 static int g_tn;
 static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
 
-static void* mod_get_trait(void* self, void* keyp) {
+/* Flat trait pointer array index shared by GetTrait and CTrait::PostProcess.
+ * Returns 1 when answered (out = trait or NULL), 0 on fallback. */
+static int trait_flat_lookup_key(const void* self, const char* kdata, size_t klen, void** out) {
     const char* thr = (const char*)self;
     void** arr = *(void***)(thr + 0x10);
     int count = *(const int32_t*)(thr + 0x1c);
-    void* nulltrait = *(void**)(g_base + 0x572d2d8UL);
-    if (count <= 0 || !arr) return nulltrait;
-    const char* kdata = cs_data(keyp);
-    size_t klen = cs_size(keyp);
+    *out = NULL;
+    if (count <= 0 || !arr) return 1;
+    if (!kdata && klen) return 0;
     uint64_t h = mem_hash(kdata, klen);
     void* res = NULL;
     int answered = 0;
@@ -597,9 +599,7 @@ static void* mod_get_trait(void* self, void* keyp) {
             g_tarr = arr;
         } else {
             pthread_mutex_unlock(&g_tmu);
-            g_trait_engine++;
-            if (g_trait_orig) return g_trait_orig(self, keyp);
-            return nulltrait;
+            return 0;
         }
     }
     if (g_tmap && g_tcap) {
@@ -633,6 +633,21 @@ static void* mod_get_trait(void* self, void* keyp) {
         }
     }
     pthread_mutex_unlock(&g_tmu);
+    if (!answered) return 0;
+    *out = res;
+    return 1;
+}
+
+static void* mod_get_trait(void* self, void* keyp) {
+    const char* thr = (const char*)self;
+    void** arr = *(void***)(thr + 0x10);
+    int count = *(const int32_t*)(thr + 0x1c);
+    void* nulltrait = *(void**)(g_base + 0x572d2d8UL);
+    if (count <= 0 || !arr) return nulltrait;
+    const char* kdata = cs_data(keyp);
+    size_t klen = cs_size(keyp);
+    void* res = NULL;
+    int answered = trait_flat_lookup_key(self, kdata, klen, &res);
     if (!answered) {
         g_trait_engine++;
         if (g_trait_orig) return g_trait_orig(self, keyp);
@@ -679,14 +694,15 @@ static const void* g_smarr;
 static int g_smn;
 static pthread_mutex_t g_smmu = PTHREAD_MUTEX_INITIALIZER;
 
-static void* mod_get_static_modifier(void* self, void* keyp) {
+/* Static modifier array index shared by GetStaticModifier and CModifier::TryReadMember.
+ * Returns 1 when answered (out = static modifier or NULL), 0 on fallback. */
+static int sm_lookup_key(const void* self, const char* kdata, size_t klen, void** out) {
     const char* db = (const char*)self;
     void** arr = *(void***)(db + 0x3d0);
     int count = *(const int32_t*)(db + 0x3dc);
-    void* nullsm = *(void**)(g_base + 0x572cf60UL);
-    if (count <= 0 || !arr) return nullsm;
-    const char* kdata = cs_data(keyp);
-    size_t klen = cs_size(keyp);
+    *out = NULL;
+    if (count <= 0 || !arr) return 1;
+    if (!kdata && klen) return 0;
     uint64_t h = mem_hash(kdata, klen);
     void* res = NULL;
     int answered = 0;
@@ -713,9 +729,7 @@ static void* mod_get_static_modifier(void* self, void* keyp) {
             g_smarr = arr;
         } else {
             pthread_mutex_unlock(&g_smmu);
-            g_sm_engine++;
-            if (g_sm_orig) return g_sm_orig(self, keyp);
-            return nullsm;
+            return 0;
         }
     }
     if (g_smap && g_smcap) {
@@ -749,6 +763,21 @@ static void* mod_get_static_modifier(void* self, void* keyp) {
         }
     }
     pthread_mutex_unlock(&g_smmu);
+    if (!answered) return 0;
+    *out = res;
+    return 1;
+}
+
+static void* mod_get_static_modifier(void* self, void* keyp) {
+    const char* db = (const char*)self;
+    void** arr = *(void***)(db + 0x3d0);
+    int count = *(const int32_t*)(db + 0x3dc);
+    void* nullsm = *(void**)(g_base + 0x572cf60UL);
+    if (count <= 0 || !arr) return nullsm;
+    const char* kdata = cs_data(keyp);
+    size_t klen = cs_size(keyp);
+    void* res = NULL;
+    int answered = sm_lookup_key(self, kdata, klen, &res);
     if (!answered) {
         g_sm_engine++;
         if (g_sm_orig) return g_sm_orig(self, keyp);
@@ -781,6 +810,648 @@ static int install_static_mod_hash_hook(void) {
     if (!patch_jmp_rel32(site, pg)) return 0;
     lg("[le_obs] static modifier hash hook installed tramp=%p\n", (void*)g_sm_orig);
     g_sm_installed = 1;
+    return 1;
+}
+
+/* ---- in-process derived lookup caches -----------------------------------
+ * Read-only database arrays are repeatedly re-scanned by startup code:
+ *   - CModifier::GetTypeFromToken (0x1D9D6B0) token -> modifier type
+ *   - CModifier::TryReadMember (0x1D9CBAF) inline static modifier lookup
+ *   - CTrait::PostProcess (0x20F9580) four trait-name scans
+ *   - CTernary<int*>::Get (0x42E2260) static lexer token tree lookups
+ * Each cache is validated against the live container state; LE_SCRIPT_VERIFY=1
+ * runs a linear-scan reference implementation and compares results. */
+
+typedef struct StubBuf { unsigned char b[160]; size_t n; } StubBuf;
+static void sb_bytes(StubBuf* s, const unsigned char* b, size_t n) { memcpy(s->b + s->n, b, n); s->n += n; }
+static void sb_imm64(StubBuf* s, uint64_t v) { memcpy(s->b + s->n, &v, 8); s->n += 8; }
+static void sb_call(StubBuf* s, void* fn) {
+    static const unsigned char m[] = { 0x48, 0xB8 };
+    sb_bytes(s, m, sizeof m); sb_imm64(s, (uint64_t)(uintptr_t)fn);
+    static const unsigned char c[] = { 0xFF, 0xD0 };
+    sb_bytes(s, c, sizeof c);
+}
+static void sb_jmp(StubBuf* s, uintptr_t target) {
+    static const unsigned char m[] = { 0x48, 0xB8 };
+    sb_bytes(s, m, sizeof m); sb_imm64(s, (uint64_t)target);
+    static const unsigned char j[] = { 0xFF, 0xE0 };
+    sb_bytes(s, j, sizeof j);
+}
+static int install_raw_stub(uintptr_t site, const unsigned char* expect, size_t plen,
+                            const unsigned char* code, size_t clen, const char* name) {
+    if (plen < 5 || plen > 16) return 0;
+    if (memcmp((void*)site, expect, plen) != 0) {
+        lg("[le_obs] %s: site bytes differ\n", name);
+        return 0;
+    }
+    unsigned char* pg = (unsigned char*)near_alloc(4096);
+    if (!pg) return 0;
+    memcpy(pg, code, clen);
+    int64_t rel = (int64_t)((uintptr_t)pg - (site + 5));
+    if (rel < INT32_MIN || rel > INT32_MAX) return 0;
+    unsigned char patch[16];
+    memset(patch, 0x90, sizeof patch);
+    patch[0] = 0xE9;
+    patch[1] = (unsigned char)rel; patch[2] = (unsigned char)(rel >> 8);
+    patch[3] = (unsigned char)(rel >> 16); patch[4] = (unsigned char)(rel >> 24);
+    if (!patch_mem(site, patch, plen)) return 0;
+    lg("[le_obs] %s cache hook installed stub=%p\n", name, (void*)pg);
+    return 1;
+}
+
+/* -- CModifier::GetTypeFromToken (reuse existing modhash index) -- */
+static int32_t slow_mod_type_from_token(int32_t token) {
+    const unsigned char* data = *(const unsigned char* const*)(g_base + DEF_DATA_RVA);
+    int count = *(const int32_t*)(g_base + DEF_COUNT_RVA);
+    if (count <= 0 || !data) return 0x7fffffff;
+    for (int i = 0; i < count; i++)
+        if (*(const int32_t*)(data + (size_t)i * DEF_STRIDE + DEF_TOKEN_OFF) == token)
+            return *(const int32_t*)(data + (size_t)i * DEF_STRIDE + 0x94);
+    return 0x7fffffff;
+}
+static int32_t mod_type_from_token(int32_t token) {
+    int idx = modhash_find(token);
+    int32_t res = 0x7fffffff;
+    if (idx >= 0) {
+        const unsigned char* data = *(const unsigned char* const*)(g_base + DEF_DATA_RVA);
+        int count = *(const int32_t*)(g_base + DEF_COUNT_RVA);
+        if (data && idx < count &&
+            *(const int32_t*)(data + (size_t)idx * DEF_STRIDE + DEF_TOKEN_OFF) == token)
+            res = *(const int32_t*)(data + (size_t)idx * DEF_STRIDE + 0x94);
+        else
+            res = slow_mod_type_from_token(token);
+    }
+    if (g_script_verify) {
+        int32_t eng = slow_mod_type_from_token(token);
+        if (eng != res) {
+            g_script_mismatch++;
+            if (g_script_mismatch <= 20)
+                lg("[le_obs] mod type verify mismatch token=%d mine=%d engine=%d\n", token, res, eng);
+        }
+        res = eng;
+    }
+    return res;
+}
+static int install_mod_type_hook(void) {
+    static const unsigned char expect[7] = { 0x48, 0x63, 0x15, 0x8d, 0xae, 0x6a, 0x03 };
+    StubBuf s = { {0}, 0 };
+    sb_jmp(&s, (uintptr_t)&mod_type_from_token);
+    return install_raw_stub(g_base + 0x1D9D6B0UL, expect, 7, s.b, s.n, "mod type");
+}
+
+/* -- CModifier::TryReadMember inline static modifier scan -- */
+static void* slow_static_modifier_lookup(const void* dbv, const char* kdata, size_t klen) {
+    const char* db = (const char*)dbv;
+    if (!db) return NULL;
+    void** arr = *(void***)(db + 0x3d0);
+    int count = *(const int32_t*)(db + 0x3dc);
+    if (count <= 0 || !arr) return NULL;
+    for (int i = 0; i < count; i++) {
+        const char* o = (const char*)arr[i];
+        if (!o) continue;
+        const char* d = *(const char* const*)(o + 0x178);
+        size_t l = *(const size_t*)(o + 0x180);
+        if (l == klen && (klen == 0 || (d && kdata && memcmp(d, kdata, klen) == 0)))
+            return (void*)o;
+    }
+    return NULL;
+}
+static void* static_modifier_lookup_key(const char* kdata, size_t klen) {
+    void* db = *(void**)(g_base + 0x573dd60UL);
+    void* nullsm = *(void**)(g_base + 0x572cf60UL);
+    if (!db) return nullsm;
+    void* res = NULL;
+    int answered = sm_lookup_key(db, kdata, klen, &res);
+    if (!answered) res = slow_static_modifier_lookup(db, kdata, klen);
+    if (g_script_verify) {
+        void* eng = slow_static_modifier_lookup(db, kdata, klen);
+        if (eng != res) {
+            g_script_mismatch++;
+            if (g_script_mismatch <= 20)
+                lg("[le_obs] tryread static modifier verify mismatch mine=%p engine=%p\n", res, eng);
+        }
+        res = eng;
+    }
+    return res ? res : nullsm;
+}
+static int install_tryread_static_mod_hook(void) {
+    static const unsigned char expect[7] = { 0x48, 0x8b, 0x05, 0xaa, 0x11, 0x9a, 0x03 };
+    StubBuf s = { {0}, 0 };
+    static const unsigned char a[] = { 0x48, 0x8b, 0x7c, 0x24, 0x68 }; /* mov rdi,[rsp+0x68] */
+    sb_bytes(&s, a, sizeof a);
+    static const unsigned char b[] = { 0x48, 0x8b, 0x74, 0x24, 0x70 }; /* mov rsi,[rsp+0x70] */
+    sb_bytes(&s, b, sizeof b);
+    sb_call(&s, (void*)&static_modifier_lookup_key);
+    static const unsigned char m[] = { 0x48, 0x89, 0xC5 };            /* mov rbp,rax */
+    sb_bytes(&s, m, sizeof m);
+    sb_jmp(&s, g_base + 0x1D9CC56UL);
+    return install_raw_stub(g_base + 0x1D9CBAFUL, expect, 7, s.b, s.n, "tryread static modifier");
+}
+
+/* -- CTrait::PostProcess trait-name scans (flat array + class map + per-slot) -- */
+typedef struct PtrEnt { uint64_t h; void* ptr; } PtrEnt;
+static inline const char* trait_kd(const void* t) { return *(const char* const*)((const char*)t + 0x148); }
+static inline size_t trait_kl(const void* t) { return *(const size_t*)((const char*)t + 0x150); }
+static inline uint64_t safe_hash(const char* d, size_t l) { return mem_hash((d && l) ? d : "", (d && l) ? l : 0); }
+static int trait_key_eq(const void* t, const char* d, size_t l) {
+    const char* td = trait_kd(t);
+    size_t tl = trait_kl(t);
+    return tl == l && (l == 0 || (td && d && memcmp(td, d, l) == 0));
+}
+static void ptrmap_put_first(PtrEnt* map, size_t cap, uint64_t h, const void* t) {
+    size_t mask = cap - 1, p = (size_t)h & mask;
+    const char* kd = trait_kd(t);
+    size_t kl = trait_kl(t);
+    while (map[p].ptr) {
+        if (map[p].h == h && trait_key_eq(map[p].ptr, kd, kl)) return;
+        p = (p + 1) & mask;
+    }
+    map[p].h = h;
+    map[p].ptr = (void*)t;
+}
+static void* ptrmap_lookup(PtrEnt* map, size_t cap, uint64_t h, const char* d, size_t l) {
+    if (!map || !cap) return NULL;
+    size_t mask = cap - 1, p = (size_t)h & mask;
+    while (map[p].ptr) {
+        if (map[p].h == h && trait_key_eq(map[p].ptr, d, l)) return map[p].ptr;
+        p = (p + 1) & mask;
+    }
+    return NULL;
+}
+
+typedef struct TSlotIdx { const void* arr; int count; size_t cap; PtrEnt* map; } TSlotIdx;
+static PtrEnt* g_lmap;
+static size_t g_lcap;
+static const void* g_lbase;
+static int g_lbc = -1, g_lmp = -1, g_lnslots, g_lvalid;
+static TSlotIdx* g_slot_idx;
+static int g_slot_idx_n;
+static pthread_mutex_t g_ppmu = PTHREAD_MUTEX_INITIALIZER;
+
+static void tmap_clear_locked(void) {
+    free(g_lmap);
+    g_lmap = NULL; g_lcap = 0; g_lbase = NULL; g_lbc = g_lmp = -1; g_lnslots = 0; g_lvalid = 0;
+    if (g_slot_idx) {
+        for (int i = 0; i < g_slot_idx_n; i++) free(g_slot_idx[i].map);
+        free(g_slot_idx);
+    }
+    g_slot_idx = NULL; g_slot_idx_n = 0;
+}
+static int tmap_ensure_locked(const void* dbv) {
+    const char* db = (const char*)dbv;
+    const void* base = db ? *(void**)(db + 0x20) : NULL;
+    int bc = db ? *(const int32_t*)(db + 0x2c) : 0;
+    int mp = db ? (int)*(const unsigned char*)(db + 0x30) : 0;
+    int nslots = (base && bc >= 0 && mp >= 0) ? bc + mp + 1 : 0;
+    if (g_lvalid && g_lbase == base && g_lbc == bc && g_lmp == mp)
+        return 1;
+    tmap_clear_locked();
+    if (!base || nslots <= 0) return 0;
+    size_t total = 0;
+    for (int s = 0; s < nslots; s++) {
+        const char* slot = (const char*)base + (size_t)s * 0x50;
+        if (!*(const unsigned char*)(slot + 4)) continue;
+        int cnt = *(const int32_t*)(slot + 0x4c);
+        const void* arr = *(void**)(slot + 0x40);
+        if (arr && cnt > 0) total += (size_t)cnt;
+    }
+    size_t cap = 16;
+    while (cap < total * 2) {
+        if (cap > ((size_t)-1) / 2) return 0;
+        cap <<= 1;
+    }
+    PtrEnt* map = (PtrEnt*)calloc(cap, sizeof(PtrEnt));
+    if (!map) return 0;
+    for (int s = 0; s < nslots; s++) {
+        const char* slot = (const char*)base + (size_t)s * 0x50;
+        if (!*(const unsigned char*)(slot + 4)) continue;
+        int cnt = *(const int32_t*)(slot + 0x4c);
+        void** arr = *(void***)(slot + 0x40);
+        if (!arr || cnt <= 0) continue;
+        for (int i = 0; i < cnt; i++) {
+            const void* t = arr[i];
+            if (!t) continue;
+            const char* d = trait_kd(t);
+            size_t l = trait_kl(t);
+            ptrmap_put_first(map, cap, safe_hash(d, l), t);
+        }
+    }
+    TSlotIdx* slots = (TSlotIdx*)calloc((size_t)nslots, sizeof(TSlotIdx));
+    if (!slots) { free(map); return 0; }
+    g_lmap = map; g_lcap = cap; g_lbase = base; g_lbc = bc; g_lmp = mp;
+    g_lnslots = nslots; g_lvalid = 1;
+    g_slot_idx = slots; g_slot_idx_n = nslots;
+    return 1;
+}
+static void* slow_flat_lookup(const void* dbv, const char* d, size_t l) {
+    const char* db = (const char*)dbv;
+    if (!db) return NULL;
+    void** arr = *(void***)(db + 0x10);
+    int count = *(const int32_t*)(db + 0x1c);
+    if (!arr || count <= 0) return NULL;
+    for (int i = 0; i < count; i++) {
+        const void* t = arr[i];
+        if (t && trait_key_eq(t, d, l)) return (void*)t;
+    }
+    return NULL;
+}
+static void* slow_map_lookup(const void* dbv, const char* d, size_t l) {
+    const char* db = (const char*)dbv;
+    if (!db) return NULL;
+    const char* base = *(const char* const*)(db + 0x20);
+    int bc = *(const int32_t*)(db + 0x2c);
+    int mp = *(const unsigned char*)(db + 0x30);
+    if (!base || bc < 0) return NULL;
+    int nslots = bc + mp + 1;
+    for (int s = 0; s < nslots; s++) {
+        const char* slot = base + (size_t)s * 0x50;
+        if (!*(const unsigned char*)(slot + 4)) continue;
+        void** arr = *(void***)(slot + 0x40);
+        int cnt = *(const int32_t*)(slot + 0x4c);
+        if (!arr || cnt <= 0) continue;
+        for (int i = 0; i < cnt; i++) {
+            const void* t = arr[i];
+            if (t && trait_key_eq(t, d, l)) return (void*)t;
+        }
+    }
+    return NULL;
+}
+static void* slow_slot_lookup(const void* slot, const char* d, size_t l) {
+    if (!slot) return NULL;
+    void** arr = *(void***)((const char*)slot + 0x40);
+    int cnt = *(const int32_t*)((const char*)slot + 0x4c);
+    if (!arr || cnt <= 0) return NULL;
+    for (int i = 0; i < cnt; i++) {
+        const void* t = arr[i];
+        if (t && trait_key_eq(t, d, l)) return (void*)t;
+    }
+    return NULL;
+}
+static void* pp_map_lookup_key(const void* dbv, const char* d, size_t l) {
+    void* res = NULL;
+    int answered = 0;
+    uint64_t h = safe_hash(d, l);
+    pthread_mutex_lock(&g_ppmu);
+    if (tmap_ensure_locked(dbv)) {
+        res = ptrmap_lookup(g_lmap, g_lcap, h, d, l);
+        answered = 1;
+    }
+    pthread_mutex_unlock(&g_ppmu);
+    if (!answered) res = slow_map_lookup(dbv, d, l);
+    if (g_script_verify) {
+        void* eng = slow_map_lookup(dbv, d, l);
+        if (eng != res) {
+            g_script_mismatch++;
+            if (g_script_mismatch <= 20)
+                lg("[le_obs] trait map verify mismatch mine=%p engine=%p\n", res, eng);
+        }
+        res = eng;
+    }
+    return res;
+}
+static void* pp_slot_lookup(const void* slot, const char* d, size_t l) {
+    void* db = *(void**)(g_base + 0x5759110UL);
+    if (!db) return slow_slot_lookup(slot, d, l);
+    void* res = NULL;
+    int answered = 0;
+    uint64_t h = safe_hash(d, l);
+    pthread_mutex_lock(&g_ppmu);
+    if (tmap_ensure_locked(db) && slot >= g_lbase &&
+        (size_t)((const char*)slot - (const char*)g_lbase) < (size_t)g_lnslots * 0x50 &&
+        ((size_t)((const char*)slot - (const char*)g_lbase) % 0x50) == 0) {
+        int idx = (int)(((const char*)slot - (const char*)g_lbase) / 0x50);
+        const void* arr = *(void**)((const char*)slot + 0x40);
+        int cnt = *(const int32_t*)((const char*)slot + 0x4c);
+        if (cnt <= 0 || !arr) {
+            res = NULL; answered = 1;
+        } else {
+            TSlotIdx* si = &g_slot_idx[idx];
+            if (si->arr != arr || si->count != cnt || !si->map) {
+                size_t cap = 16;
+                while (cap < (size_t)cnt * 2 + 2) cap <<= 1;
+                PtrEnt* nm = (PtrEnt*)calloc(cap, sizeof(PtrEnt));
+                if (nm) {
+                    void** ta = (void**)arr;
+                    for (int i = 0; i < cnt; i++) {
+                        const void* t = ta[i];
+                        if (!t) continue;
+                        const char* td = trait_kd(t);
+                        size_t tl = trait_kl(t);
+                        ptrmap_put_first(nm, cap, safe_hash(td, tl), t);
+                    }
+                    free(si->map);
+                    si->arr = arr; si->count = cnt; si->cap = cap; si->map = nm;
+                }
+            }
+            if (si->map) {
+                res = ptrmap_lookup(si->map, si->cap, h, d, l);
+                answered = 1;
+            }
+        }
+    }
+    pthread_mutex_unlock(&g_ppmu);
+    if (!answered) res = slow_slot_lookup(slot, d, l);
+    if (g_script_verify) {
+        void* eng = slow_slot_lookup(slot, d, l);
+        if (eng != res) {
+            g_script_mismatch++;
+            if (g_script_mismatch <= 20)
+                lg("[le_obs] trait slot verify mismatch mine=%p engine=%p\n", res, eng);
+        }
+        res = eng;
+    }
+    return res;
+}
+static int pp_entry_key(const void* trait, long idx, const char** kd, size_t* kl) {
+    if (!trait || idx < 0) return 0;
+    const char* tr = (const char*)trait;
+    const char* arr = *(const char* const*)(tr + 0x248);
+    int cnt = *(const int32_t*)(tr + 0x254);
+    if (!arr || idx >= cnt) return 0;
+    const char* e = arr + (size_t)idx * 0x30;
+    *kd = *(const char* const*)(e + 0x10);
+    *kl = *(const size_t*)(e + 0x18);
+    return 1;
+}
+static void* pp_lookup_flat_entry(void* trait, long idx) {
+    void* db = *(void**)(g_base + 0x5759110UL);
+    void* nt = *(void**)(g_base + 0x572d2d8UL);
+    const char* d = NULL; size_t l = 0;
+    if (!db || !pp_entry_key(trait, idx, &d, &l)) return nt;
+    void* res = NULL;
+    int answered = trait_flat_lookup_key(db, d, l, &res);
+    if (!answered) res = slow_flat_lookup(db, d, l);
+    if (g_script_verify) {
+        void* eng = slow_flat_lookup(db, d, l);
+        if (eng != res) {
+            g_script_mismatch++;
+            if (g_script_mismatch <= 20)
+                lg("[le_obs] trait flat pp verify mismatch mine=%p engine=%p\n", res, eng);
+        }
+        res = eng;
+    }
+    return res ? res : nt;
+}
+static void* pp_lookup_map_entry(void* trait, long idx) {
+    void* db = *(void**)(g_base + 0x5759110UL);
+    void* nt = *(void**)(g_base + 0x572d2d8UL);
+    const char* d = NULL; size_t l = 0;
+    if (!db || !pp_entry_key(trait, idx, &d, &l)) return nt;
+    void* res = pp_map_lookup_key(db, d, l);
+    return res ? res : nt;
+}
+static void* pp_lookup_map_cstr(void* cstr) {
+    void* db = *(void**)(g_base + 0x5759110UL);
+    void* nt = *(void**)(g_base + 0x572d2d8UL);
+    if (!db || !cstr) return nt;
+    void* res = pp_map_lookup_key(db, cs_data(cstr), cs_size(cstr));
+    return res ? res : nt;
+}
+static size_t build_pp_entry_stub(StubBuf* s, void* helper, uintptr_t resume) {
+    static const unsigned char a[] = { 0x48, 0x8b, 0x7c, 0x24, 0x58 }; /* mov rdi,[rsp+0x58] */
+    sb_bytes(s, a, sizeof a);
+    static const unsigned char b[] = { 0x48, 0x8b, 0x74, 0x24, 0x40 }; /* mov rsi,[rsp+0x40] */
+    sb_bytes(s, b, sizeof b);
+    sb_call(s, helper);
+    static const unsigned char m[] = { 0x48, 0x89, 0xc3 };            /* mov rbx,rax */
+    sb_bytes(s, m, sizeof m);
+    sb_jmp(s, resume);
+    return s->n;
+}
+static int install_trait_pp_hooks(void) {
+    static const unsigned char e5[5] = { 0x48, 0x8b, 0x4c, 0x24, 0x38 };
+    int ok = 0;
+    {
+        StubBuf s = { {0}, 0 };
+        build_pp_entry_stub(&s, (void*)&pp_lookup_flat_entry, g_base + 0x20F97FCUL);
+        ok += install_raw_stub(g_base + 0x20F961BUL, e5, 5, s.b, s.n, "trait pp flat");
+    }
+    {
+        StubBuf s = { {0}, 0 };
+        build_pp_entry_stub(&s, (void*)&pp_lookup_map_entry, g_base + 0x20F97FCUL);
+        ok += install_raw_stub(g_base + 0x20F96D0UL, e5, 5, s.b, s.n, "trait pp map");
+    }
+    {
+        StubBuf s = { {0}, 0 };
+        static const unsigned char a[] = { 0x4c, 0x89, 0xe7 };            /* mov rdi,r12 */
+        sb_bytes(&s, a, sizeof a);
+        static const unsigned char b[] = { 0x48, 0x8b, 0x74, 0x24, 0x50 }; /* mov rsi,[rsp+0x50] */
+        sb_bytes(&s, b, sizeof b);
+        static const unsigned char c[] = { 0x48, 0x89, 0xea };            /* mov rdx,rbp */
+        sb_bytes(&s, c, sizeof c);
+        sb_call(&s, (void*)&pp_slot_lookup);
+        static const unsigned char m[] = { 0x49, 0x89, 0xc6 };            /* mov r14,rax */
+        sb_bytes(&s, m, sizeof m);
+        static const unsigned char t[] = { 0x48, 0x85, 0xc0, 0x74, 0x0c };/* test rax,rax; je +12 */
+        sb_bytes(&s, t, sizeof t);
+        sb_jmp(&s, g_base + 0x20FAA02UL);
+        sb_jmp(&s, g_base + 0x20FA940UL);
+        static const unsigned char e3[5] = { 0x45, 0x8b, 0x6c, 0x24, 0x4c };
+        ok += install_raw_stub(g_base + 0x20FA8B0UL, e3, 5, s.b, s.n, "trait pp slot");
+    }
+    {
+        StubBuf s = { {0}, 0 };
+        static const unsigned char a[] = { 0x48, 0x89, 0xc7 }; /* mov rdi,rax */
+        sb_bytes(&s, a, sizeof a);
+        sb_call(&s, (void*)&pp_lookup_map_cstr);
+        static const unsigned char m[] = { 0x48, 0x89, 0xc7 }; /* mov rdi,rax */
+        sb_bytes(&s, m, sizeof m);
+        sb_jmp(&s, g_base + 0x20FACFCUL);
+        ok += install_raw_stub(g_base + 0x20FABD1UL, e5, 5, s.b, s.n, "trait pp map cstr");
+    }
+    return ok;
+}
+
+/* -- CTernary<int*>::Get read-through cache for CStaticLexer instance -- */
+#define TERNARY_SELF_RVA 0x617D6B8UL
+typedef struct TciEnt { uint64_t h; uint32_t len; uint32_t off; void* val; } TciEnt;
+typedef struct TciSnap { uint64_t root, arr, pend_a, pend_b; uint32_t count, pend_n; uint8_t locked; } TciSnap;
+static FnFindCString g_ternary_orig;
+static TciEnt* g_tci_tab;
+static size_t g_tci_cap, g_tci_n;
+static char* g_tci_str;
+static size_t g_tci_str_cap, g_tci_str_used;
+static TciSnap g_tci_snap;
+static int g_tci_snap_valid;
+static pthread_mutex_t g_tci_mu = PTHREAD_MUTEX_INITIALIZER;
+
+static void tci_fill_snap(const char* s, TciSnap* x) {
+    memset(x, 0, sizeof *x);
+    x->root = *(const uint64_t*)(s + 0x8);
+    x->locked = *(const unsigned char*)(s + 0x10);
+    x->count = *(const uint32_t*)(s + 0x14);
+    x->arr = *(const uint64_t*)(s + 0x18);
+    x->pend_a = *(const uint64_t*)(s + 0x28);
+    x->pend_b = *(const uint64_t*)(s + 0x30);
+    x->pend_n = *(const uint32_t*)(s + 0x38);
+}
+static unsigned char tci_lower(unsigned char c) {
+    if (c >= 'A' && c <= 'Z') return (unsigned char)(c + 32);
+    if (c >= 0x80) return (unsigned char)tolower(c);
+    return c;
+}
+static uint64_t tci_hash_key(const char* s, size_t* out_len) {
+    uint64_t h = 1469598103934665603ULL;
+    size_t n = 0;
+    for (const unsigned char* p = (const unsigned char*)s; *p; p++, n++) {
+        unsigned char c = tci_lower(*p);
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+    h ^= n * 1099511628211ULL;
+    if (!h) h = 1;
+    if (out_len) *out_len = n;
+    return h;
+}
+static void tci_clear_locked(void) {
+    if (g_tci_tab) memset(g_tci_tab, 0xFF, g_tci_cap * sizeof(TciEnt));
+    g_tci_n = 0;
+    g_tci_str_used = 0;
+}
+static int tci_grow_locked(void) {
+    size_t ncap = g_tci_cap ? g_tci_cap << 1 : 1024;
+    TciEnt* nt = (TciEnt*)malloc(ncap * sizeof(TciEnt));
+    if (!nt) return 0;
+    memset(nt, 0xFF, ncap * sizeof(TciEnt));
+    size_t mask = ncap - 1;
+    for (size_t i = 0; i < g_tci_cap; i++) {
+        if (g_tci_tab[i].off == UINT32_MAX) continue;
+        size_t p = (size_t)g_tci_tab[i].h & mask;
+        while (nt[p].off != UINT32_MAX) p = (p + 1) & mask;
+        nt[p] = g_tci_tab[i];
+    }
+    free(g_tci_tab);
+    g_tci_tab = nt;
+    g_tci_cap = ncap;
+    return 1;
+}
+static void* tci_lookup_locked(uint64_t h, const char* key, size_t klen) {
+    if (!g_tci_tab || !g_tci_cap) return NULL;
+    size_t mask = g_tci_cap - 1, p = (size_t)h & mask;
+    while (g_tci_tab[p].off != UINT32_MAX) {
+        TciEnt* e = &g_tci_tab[p];
+        if (e->h == h && e->len == klen) {
+            const char* sd = g_tci_str + e->off;
+            size_t i = 0;
+            while (i < klen && tci_lower((unsigned char)key[i]) == (unsigned char)sd[i]) i++;
+            if (i == klen) return e->val;
+        }
+        p = (p + 1) & mask;
+    }
+    return NULL;
+}
+static void tci_insert_locked(uint64_t h, const char* key, size_t klen, void* val) {
+    if (!g_tci_tab) return;
+    if ((g_tci_n + 1) * 10 > g_tci_cap * 7) {
+        if (!tci_grow_locked()) return;
+    }
+    if (g_tci_str_used + klen > g_tci_str_cap) {
+        size_t nc = g_tci_str_cap ? g_tci_str_cap : 4096;
+        while (nc < g_tci_str_used + klen) nc <<= 1;
+        char* ns = (char*)realloc(g_tci_str, nc);
+        if (!ns) return;
+        g_tci_str = ns; g_tci_str_cap = nc;
+    }
+    size_t mask = g_tci_cap - 1, p = (size_t)h & mask;
+    while (g_tci_tab[p].off != UINT32_MAX) {
+        TciEnt* e = &g_tci_tab[p];
+        if (e->h == h && e->len == klen) {
+            const char* sd = g_tci_str + e->off;
+            size_t i = 0;
+            while (i < klen && tci_lower((unsigned char)key[i]) == (unsigned char)sd[i]) i++;
+            if (i == klen) { e->val = val; return; }
+        }
+        p = (p + 1) & mask;
+    }
+    uint32_t off = (uint32_t)g_tci_str_used;
+    for (size_t i = 0; i < klen; i++)
+        g_tci_str[off + i] = (char)tci_lower((unsigned char)key[i]);
+    g_tci_str_used += klen;
+    g_tci_tab[p].h = h; g_tci_tab[p].len = (uint32_t)klen;
+    g_tci_tab[p].off = off; g_tci_tab[p].val = val;
+    g_tci_n++;
+}
+static void* mod_ternary_get(void* self, const char* key) {
+    if ((uintptr_t)self != g_base + TERNARY_SELF_RVA || !key || !g_ternary_orig)
+        return g_ternary_orig ? g_ternary_orig(self, key) : NULL;
+    size_t klen = 0;
+    uint64_t h = tci_hash_key(key, &klen);
+    TciSnap snap;
+    tci_fill_snap((const char*)self, &snap);
+    void* res = NULL;
+    int hit = 0;
+    pthread_mutex_lock(&g_tci_mu);
+    if (!g_tci_snap_valid || memcmp(&snap, &g_tci_snap, sizeof snap) != 0) {
+        tci_clear_locked();
+        g_tci_snap = snap;
+        g_tci_snap_valid = 1;
+    }
+    if (g_tci_tab && g_tci_cap) {
+        size_t mask = g_tci_cap - 1, p = (size_t)h & mask;
+        while (g_tci_tab[p].off != UINT32_MAX) {
+            TciEnt* e = &g_tci_tab[p];
+            if (e->h == h && e->len == klen) {
+                const char* sd = g_tci_str + e->off;
+                size_t i = 0;
+                while (i < klen && tci_lower((unsigned char)key[i]) == (unsigned char)sd[i]) i++;
+                if (i == klen) { res = e->val; hit = 1; break; }
+            }
+            p = (p + 1) & mask;
+        }
+    }
+    pthread_mutex_unlock(&g_tci_mu);
+    if (hit) {
+        if (g_script_verify) {
+            void* eng = g_ternary_orig(self, key);
+            if (eng != res) {
+                g_script_mismatch++;
+                if (g_script_mismatch <= 20)
+                    lg("[le_obs] ternary verify mismatch key='%s' mine=%p engine=%p\n", key, res, eng);
+                pthread_mutex_lock(&g_tci_mu);
+                g_tci_snap_valid = 0;
+                pthread_mutex_unlock(&g_tci_mu);
+                return eng;
+            }
+        }
+        return res;
+    }
+    res = g_ternary_orig(self, key);
+    pthread_mutex_lock(&g_tci_mu);
+    TciSnap snap2;
+    tci_fill_snap((const char*)self, &snap2);
+    if (g_tci_snap_valid && memcmp(&snap2, &g_tci_snap, sizeof snap2) == 0) {
+        int exists = 0;
+        if (g_tci_tab && g_tci_cap) {
+            size_t mask = g_tci_cap - 1, p = (size_t)h & mask;
+            while (g_tci_tab[p].off != UINT32_MAX) {
+                TciEnt* e = &g_tci_tab[p];
+                if (e->h == h && e->len == klen) {
+                    const char* sd = g_tci_str + e->off;
+                    size_t i = 0;
+                    while (i < klen && tci_lower((unsigned char)key[i]) == (unsigned char)sd[i]) i++;
+                    if (i == klen) { exists = 1; break; }
+                }
+                p = (p + 1) & mask;
+            }
+        }
+        if (!exists) tci_insert_locked(h, key, klen, res);
+    }
+    pthread_mutex_unlock(&g_tci_mu);
+    return res;
+}
+static int install_ternary_get_hook(void) {
+    uintptr_t site = g_base + 0x42E2260UL;
+    static const unsigned char expect[5] = { 0x41, 0x57, 0x41, 0x56, 0x53 };
+    if (memcmp((void*)site, expect, 5) != 0) {
+        lg("[le_obs] ternary get: site bytes differ\n");
+        return 0;
+    }
+    unsigned char* pg = (unsigned char*)near_alloc(4096);
+    if (!pg) return 0;
+    emit_tail_stub(pg, (void*)&mod_ternary_get);
+    g_ternary_orig = (FnFindCString)make_entry_tramp(pg + 32, site, expect);
+    if (!patch_jmp_rel32(site, pg)) return 0;
+    lg("[le_obs] ternary get cache hook installed tramp=%p\n", (void*)g_ternary_orig);
     return 1;
 }
 
@@ -1375,6 +2046,14 @@ void le_perf_boot(void) {
             install_trait_hash_hook();
             install_effect_backscan_hook();
             install_static_mod_hash_hook();
+            {
+                const char* co = getenv("LE_CACHE_OFF");
+                int co_mask = co ? atoi(co) : 0;
+                if (!(co_mask & 1)) install_mod_type_hook();
+                if (!(co_mask & 2)) install_tryread_static_mod_hook();
+                if (!(co_mask & 4)) install_trait_pp_hooks();
+                if (!(co_mask & 8)) install_ternary_get_hook();
+            }
             install_meta_args_hook();
             install_replaceall_hook();
             install_lexer_rebuild_hook();
