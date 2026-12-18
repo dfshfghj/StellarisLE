@@ -5,11 +5,18 @@
 ## 流程
 
 1. 可选 `--reload`：调用 `--loader-script` 指定的脚本重载干净 fixture。
+   - 可选 `--setup-save PATH`：setup 完成后把游戏存档保存为 `PATH` 的文件名（如 `out/subtasks/combat/fixture_5x` 会保存 `fixture_5x.sav`），并把 arena/舰队映射、designs、布局等写入 `PATH.json`。
+   - 可选 `--setup-load PATH`：通过现存 `EngineClient.loadsave` 直接加载 `PATH.json` 指向的存档并跳过整个 setup（避免反复支付研究/生成舰队/console 校验开销）；只需保留 `PATH.json` 与存档文件。
 2. 玩家与每个目标 AI 国家执行 `research_all_technologies <tech_args>`，推进 `--design-days` 天让 AI 自动生成设计；给每个 AI 国家打本轮唯一 country flag。
+   - 实测 4.5.2 中 AI 自动设计可能选带 X 槽的舰首布局却把 `EXTRA_LARGE_01` 留空（例如 Artillery 电脑 + `BATTLESHIP_BOW_M2S4`，X 槽 `component_key` 为空），而选择 Broadside 舰首时本来就没有 X 槽；这是 AI 自动设计本身的行为，保持 AI 设计原样不改。
+   - 玩家国家：`--battleship-template x_artillery|x_line`（默认 `x_artillery`）复制一个带 XL 舰首的战列舰布局到玩家，装上 X 槽武器并设置对应战斗电脑（`COMBAT_COMPUTER_ARTILLERY_SAPIENT` / `COMBAT_COMPUTER_LINE_SAPIENT`），随后删除玩家旧的战列舰设计，保证后续 `random_existing_design = battleship` 唯一命中该模板；`none` 关闭。
 3. 用 `ordered_system = { limit = { has_owner = no num_planets_in_system > 0 } ... }` 选择无主星系并保存为 `event_target:arena_i`。
 4. 无主星系筛选条件：`has_owner = no`、`NOT = { has_presence = yes }`（排除有舰队/空间站/殖民/野怪的星系）、`num_planets_in_system > 0`；数量不足会报错。
 5. `communications` + `war 0 <cid> wg_humiliation`（自动重试直到 `at_war` 全为 true）。
-6. 在玩家控制台用 `create_balanced_fleet`（或 `create_fleet_from_naval_cap`）直接 `set_location` 到 arena_i；攻击方为玩家，守方通过 `every_country = { limit = { has_country_flag = ... } ... }` 生成，**开战后不再切 `play`**。同类舰队以确定性小幅偏移分布在原 `(distance=100, angle=0)` 附近：每对攻守间隔 2°、舰队对间隔 8°、每对距离递增 4（`distance=100+4k`, `angle=(2k-(n-1))*4 ± 2`），避免所有舰队完全重叠；布局参数写入 `run.json` 的 `spawn_layout`。
+6. 在玩家控制台生成舰队并 `set_location` 到 arena_i；攻击方为玩家，守方通过 `every_country = { limit = { has_country_flag = ... } ... }` 生成，**开战后不再切 `play`**。
+   - 默认（`--fleet-composition` 为空）沿用 `create_balanced_fleet` / `create_fleet_from_naval_cap`。
+   - 指定 `--fleet-composition` 时用 `create_fleet` + 每舰一条 `create_ship = { random_existing_design = <ship_size> }`：可选舰种 `corvette/frigate/destroyer/cruiser/battleship`，`torpedo` 是 `frigate` 的别名（玩家默认鱼雷护卫 `Rana`）。`--fleet-capacity` 是该舰队的总舰容（默认 80 点；每艘占用舰容：corvette 5、frigate 8、destroyer 10、cruiser 20、battleship 40）；冒号后的数字是**舰容占比权重**。例如 `battleship` -> 2 战列（80 点），`corvette` -> 16 护卫，`torpedo` -> 10 鱼雷护卫，`battleship:1,corvette:1` -> 1 战列 + 8 护卫（40+40）。
+   - 初始位置：**攻击方在左（`set_location angle=90`）、防守方在右（`angle=270`）**（引擎角度 0=+y、90=-x、270=+x）。同侧舰队沿垂直方向按 `--spawn-side-spread-step`（默认 30°）展开，距离从 `--spawn-base-distance`（默认 200）按 `--spawn-distance-step`（默认 8）递增；同 index 的攻守舰队 y 对齐，双方沿 x 轴左右分开约 400+。生成后通过 `auto_follow_fleet = { target = <敌方舰队> attack_fleet = yes }` 给双方下发互相攻击指令，舰队会从左右两侧自动接战，不依赖贴近出生点。布局参数写入 `run.json` 的 `spawn_layout`。
 7. 逐日 `EngineClient.observe` 采样（含每船运动学）：
    - `in_combat` 由原生 `CFleet::HasCombat()` 读取；
    - 战斗中同时采样 `combat_stats`（`SFleetCombatStatsData` 解析结果，战后引擎会清空）；
@@ -27,11 +34,15 @@ cd <repo-root>
 ```
 
 参数说明：
-- `--fleet-method balanced --fleet-size N`：`create_balanced_fleet` 混编（默认 size=10，实测 5 舰）
+- `--fleet-method balanced --fleet-size N`：`create_balanced_fleet` 混编（默认 size=10，实测每个舰队 5 舰；5× 即每边 5 支舰队 = 25 舰，双方共 50 舰）
+- `--fleet-composition SPEC --fleet-capacity N`：按舰容自定义编成（覆盖 `fleet_method`）；SPEC 如 `battleship`、`corvette`、`torpedo`、`battleship:1,corvette:1`
+- `--battleship-template x_artillery|x_line|none`、`--battleship-x-weapon KEY`：玩家战列舰 X 槽模板（默认 `x_artillery` + `ENERGY_LANCE_2`）
+- `--spawn-base-distance` / `--spawn-distance-step` / `--spawn-side-spread-step`：左右阵营初始位置与散开幅度
 - `--fleet-method naval_cap --naval-fraction 0.5`：`create_fleet_from_naval_cap` 整编舰队
 - `--max-days`（默认 300）、`--video-max`（默认 8，0=全部渲染）
 - `--benchmark-days N` / `--benchmark-only`：刷完舰队后直接连续推进 N 天，测 speed=5 纯模拟 days/s，输出 `benchmark.json`（不逐日采样/渲染）
 - `--reload` / `--loader-script` / `--loader-timeout`：每次从干净存档起跑
+- `--setup-save PATH`：setup 后保存游戏存档与 `PATH.json` 元数据；`--setup-load PATH`：加载已保存 fixture 跳过 setup
 - `--video both|gif|mp4|none`，`--fps`，`--keep-raw`
 - `--no-ship-kinematics`：关闭每船位置/速度/朝向采样（默认开启）
 - `--arena-position-base`、`--spawn-days`、`--sample-interval`、`--speed`、`--tech-args`

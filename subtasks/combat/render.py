@@ -33,6 +33,14 @@ OUTCOME_LABEL = {
     "timeout": "TIMEOUT",
 }
 
+SHIP_SIZE_PX = {
+    "corvette": 5.0,
+    "frigate": 6.0,
+    "destroyer": 7.5,
+    "cruiser": 10.5,
+    "battleship": 15.0,
+}
+
 
 def _read_jsonl(path: Path) -> list[dict]:
     out = []
@@ -62,6 +70,9 @@ def _load_run(run_dir: Path):
                 arenas.append({"arena": aid, "system_id": e.get("system_id"),
                                "country_id": e.get("defender_country_id")})
     arenas.sort(key=lambda a: a["arena"])
+    for a in arenas:
+        b = battle_by_arena.get(a["arena"]) or {}
+        a["owner_id"] = b.get("system_owner_id")
     return run_meta, samples, battles, battle_by_arena, arenas
 
 
@@ -282,7 +293,8 @@ def _render_summary_png(run_dir: Path, run_meta, samples, battle_by_arena, arena
         ax.add_patch(Rectangle((x0, y0), panel_w, panel_h, facecolor=PANEL,
                                edgecolor=PANEL_BORDER, linewidth=1.2))
         ax.text(x0 + 12, y0 + 18,
-                f"ARENA #{aid}  SYS {a['system_id']} (UNOWNED)  VS COUNTRY {a['country_id']}",
+                f"ARENA #{aid}  SYS {a['system_id']} (OWNER C{a.get('owner_id')})  "
+                f"VS COUNTRY {a['country_id']}",
                 color=TEXT, fontsize=10.5, fontweight="bold", va="center")
         phase_color = RED if phase == "fighting" else (GREEN if phase == "ended" else MUTED)
         ax.text(x0 + panel_w - 12, y0 + 18, phase.upper(), color=phase_color,
@@ -353,7 +365,8 @@ def _ships_in_eng(eng: dict) -> dict[int, dict]:
 
 
 def _render_arena_video(run_dir: Path, arena: dict, samples: list[dict],
-                        battle: dict | None, fps: int, video: str, keep_raw: bool) -> dict:
+                        battle: dict | None, fps: int, video: str, keep_raw: bool,
+                        trail_days: int = 10) -> dict:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -423,7 +436,8 @@ def _render_arena_video(run_dir: Path, arena: dict, samples: list[dict],
         phase = eng.get("phase", "preparing")
         result = eng.get("result") or {}
         cold = RED if phase == "fighting" else (GREEN if phase == "ended" else MUTED)
-        ax.text(24, 26, f"ARENA #{aid}  SYS {arena['system_id']} (UNOWNED)  VS COUNTRY {arena['country_id']}",
+        ax.text(24, 26, f"ARENA #{aid}  SYS {arena['system_id']} (OWNER C{arena.get('owner_id')})  "
+                        f"VS COUNTRY {arena['country_id']}",
                 color=TEXT, fontsize=15, fontweight="bold", va="center")
         ax.text(WIDTH - 24, 26, f"DAY {day}  FRAME {k}/{total_k}  {phase.upper()}",
                 color=cold, fontsize=12, fontweight="bold", ha="right", va="center")
@@ -432,9 +446,10 @@ def _render_arena_video(run_dir: Path, arena: dict, samples: list[dict],
         mx0, my0, mw, mh = 24, 60, 690, 626
         ax.add_patch(Rectangle((mx0, my0), mw, mh, facecolor="#0e141e",
                                edgecolor=PANEL_BORDER, linewidth=1.2))
-        ax.text(mx0 + 12, my0 + 16, "IN-SYSTEM SHIP TRAJECTORIES (X/Y UNITS)", color=TEXT,
+        ax.text(mx0 + 12, my0 + 16, "TRAJECTORIES (X/Y)", color=TEXT,
                 fontsize=9.5, fontweight="bold", va="center")
-        ax.text(mx0 + mw - 12, my0 + 16, "TRIANGLE=SHIP+HEADING  LINE=VELOCITY  FADED=TRAIL",
+        ax.text(mx0 + mw - 12, my0 + 16,
+                f"SIZE CORV<FRIG<DEST<CRUIS<BB  LINE=VELOCITY  FADED=TRAIL({int(trail_days)}d)",
                 color=MUTED, fontsize=6.8, ha="right", va="center")
         ix0, iy0, iw, ih = mx0 + 16, my0 + 30, mw - 32, mh - 46
         sx_span = max(1e-6, xmax - xmin)
@@ -465,10 +480,14 @@ def _render_arena_video(run_dir: Path, arena: dict, samples: list[dict],
                                edgecolor=PANEL_BORDER, linewidth=0.8))
 
         current = _ships_in_eng(eng)
+        trail_len = max(2, int(trail_days))
         for sid, rec in current.items():
             side_k = rec["_side"]
             x, y = float(rec.get("x") or 0.0), float(rec.get("y") or 0.0)
-            trails.setdefault(sid, []).append((x, y))
+            pts = trails.setdefault(sid, [])
+            pts.append((x, y))
+            if len(pts) > trail_len:
+                del pts[:len(pts) - trail_len]
             trail_side[sid] = side_k
             seen.add(sid)
             missing.pop(sid, None)
@@ -508,12 +527,15 @@ def _render_arena_video(run_dir: Path, arena: dict, samples: list[dict],
             # screen direction: world y up -> pixel y down
             ux, uy = fx, -fy
             nx, ny = -uy, ux
-            size = 8.0
+            size = SHIP_SIZE_PX.get(str(rec.get("ship_size") or "").lower(), 8.0)
             tip = (px + ux * size, py + uy * size)
             b1 = (px - ux * size * 0.65 + nx * size * 0.55, py - uy * size * 0.65 + ny * size * 0.55)
             b2 = (px - ux * size * 0.65 - nx * size * 0.55, py - uy * size * 0.65 - ny * size * 0.55)
             ax.add_patch(Polygon([tip, b1, b2], closed=True, facecolor=col,
-                                 edgecolor="#ffffff", linewidth=0.6, zorder=5))
+                                 edgecolor="#ffffff", linewidth=1.0 if size >= 10 else 0.6, zorder=5))
+            if size >= 10:
+                ax.text(px + 7, py - 7, "BB" if size >= 14 else "CA", color=col,
+                        fontsize=6.2, fontweight="bold", zorder=6)
             speed = float(rec.get("speed") or 0.0)
             vlen = 9.0 + min(20.0, speed * 1.1)
             ax.plot([px, px + ux * vlen], [py, py + uy * vlen], color=col,
@@ -633,7 +655,8 @@ def _render_arena_video(run_dir: Path, arena: dict, samples: list[dict],
 
 
 def render_run(run_dir: Path | str, fps: int = 4, video: str = "both",
-               keep_raw: bool = False, max_battles: int = 0) -> dict:
+               keep_raw: bool = False, max_battles: int = 0,
+               trail_days: int = 10) -> dict:
     run_dir = Path(run_dir)
     run_meta, samples, battles, battle_by_arena, arenas = _load_run(run_dir)
     if not samples:
@@ -660,7 +683,8 @@ def render_run(run_dir: Path | str, fps: int = 4, video: str = "both",
             aid = a["arena"]
             try:
                 info = _render_arena_video(run_dir, a, samples, battle_by_arena.get(aid),
-                                           fps=fps, video=video, keep_raw=keep_raw)
+                                           fps=fps, video=video, keep_raw=keep_raw,
+                                           trail_days=trail_days)
                 result["battles"].append(info)
             except Exception as exc:
                 result["battles"].append({"arena": aid, "error": repr(exc)})
@@ -673,9 +697,12 @@ def main(argv=None) -> int:
     ap.add_argument("--fps", type=int, default=4)
     ap.add_argument("--video", choices=["both", "gif", "mp4", "none"], default="both")
     ap.add_argument("--keep-raw", action="store_true")
+    ap.add_argument("--trail-days", type=int, default=10,
+                    help="how many sampled days of ship trail to keep drawn per frame")
     args = ap.parse_args(argv)
     try:
-        out = render_run(args.run_dir, fps=args.fps, video=args.video, keep_raw=args.keep_raw)
+        out = render_run(args.run_dir, fps=args.fps, video=args.video, keep_raw=args.keep_raw,
+                         trail_days=args.trail_days)
         print(json.dumps(out, ensure_ascii=False))
         return 0
     except Exception as exc:
