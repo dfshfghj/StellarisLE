@@ -157,62 +157,79 @@ static void modmap_put(ModEnt* map, size_t cap, int32_t tok, int32_t idx) {
     map[p].idx = idx;
 }
 
-static int modhash_find(int32_t token) {
-    const unsigned char* data = *(const unsigned char* const*)(g_base + DEF_DATA_RVA);
-    int count = *(const int32_t*)(g_base + DEF_COUNT_RVA);
-    if (count <= 0 || !data) return -1;
-    pthread_mutex_lock(&g_mod_mu);
-    if (g_modhash_on) {
-        if (g_modmap_data != data || g_modmap_n > count) {
-            free(g_modmap);
-            g_modmap = NULL;
-            g_modmap_cap = 0;
-            g_modmap_data = data;
-            g_modmap_n = 0;
-            g_modhash_rebuild++;
-        }
-        if ((size_t)count * 2 > g_modmap_cap) {
-            size_t cap = g_modmap_cap ? g_modmap_cap : 1024;
-            while (cap < (size_t)count * 2) cap <<= 1;
-            ModEnt* nm = (ModEnt*)malloc(cap * sizeof(ModEnt));
-            int ok = nm != NULL;
-            if (ok) {
-                for (size_t i = 0; i < cap; i++) nm[i].idx = -1;
-                for (size_t i = 0; i < g_modmap_cap; i++)
-                    if (g_modmap[i].idx >= 0) modmap_put(nm, cap, g_modmap[i].token, g_modmap[i].idx);
-            }
-            /* only swap if the allocation succeeded; if not, fall back below */
-            if (ok) { free(g_modmap); g_modmap = nm; g_modmap_cap = cap; g_modmap_data = data; }
-        }
-        if (g_modmap && g_modmap_cap) {
-            int from = g_modmap_n;
-            for (int i = from; i < count; i++)
-                modmap_put(g_modmap, g_modmap_cap, *(const int32_t*)(data + (size_t)i * DEF_STRIDE + DEF_TOKEN_OFF), i);
-            g_modmap_n = count;
-            size_t mask = g_modmap_cap - 1, p = mod_tok_hash(token) & mask;
-            int res = -1;
-            while (g_modmap[p].idx >= 0) {
-                if (g_modmap[p].token == token) {
-                    int idx = g_modmap[p].idx;
-                    /* verify element still holds this token (in-place edits invalidate) */
-                    if (idx < count && *(const int32_t*)(data + (size_t)idx * DEF_STRIDE + DEF_TOKEN_OFF) == token) res = idx;
-                    else { g_modmap_data = NULL; g_modhash_rebuild++; }
-                    break;
-                }
-                p = (p + 1) & mask;
-            }
-            if (res >= 0) g_modhash_hits++; else g_modhash_miss++;
-            pthread_mutex_unlock(&g_mod_mu);
-            return res;
-        }
-    }
-    pthread_mutex_unlock(&g_mod_mu);
+static int modhash_scan(const unsigned char* data, int count, int32_t token) {
     for (int i = 0; i < count; i++)
         if (*(const int32_t*)(data + (size_t)i * DEF_STRIDE + DEF_TOKEN_OFF) == token) return i;
     return -1;
 }
 
-static void modhook_helper(int32_t token) { g_modhook_res = modhash_find(token); }
+static int modhash_find(int32_t token) {
+    const unsigned char* data = *(const unsigned char* const*)(g_base + DEF_DATA_RVA);
+    int count = *(const int32_t*)(g_base + DEF_COUNT_RVA);
+    if (count <= 0 || !data) return -1;
+    for (int round = 0; round < 3; round++) {
+        pthread_mutex_lock(&g_mod_mu);
+        if (g_modhash_on) {
+            if (g_modmap_data != data || g_modmap_n > count) {
+                free(g_modmap);
+                g_modmap = NULL;
+                g_modmap_cap = 0;
+                g_modmap_data = data;
+                g_modmap_n = 0;
+                g_modhash_rebuild++;
+            }
+            if ((size_t)count * 2 > g_modmap_cap) {
+                size_t cap = g_modmap_cap ? g_modmap_cap : 1024;
+                while (cap < (size_t)count * 2) cap <<= 1;
+                ModEnt* nm = (ModEnt*)malloc(cap * sizeof(ModEnt));
+                if (nm) {
+                    for (size_t i = 0; i < cap; i++) nm[i].idx = -1;
+                    for (size_t i = 0; i < g_modmap_cap; i++)
+                        if (g_modmap[i].idx >= 0) modmap_put(nm, cap, g_modmap[i].token, g_modmap[i].idx);
+                    free(g_modmap);
+                    g_modmap = nm;
+                    g_modmap_cap = cap;
+                    g_modmap_data = data;
+                }
+            }
+            if (g_modmap && g_modmap_cap) {
+                int from = g_modmap_n;
+                for (int i = from; i < count; i++)
+                    modmap_put(g_modmap, g_modmap_cap,
+                               *(const int32_t*)(data + (size_t)i * DEF_STRIDE + DEF_TOKEN_OFF), i);
+                g_modmap_n = count;
+                size_t mask = g_modmap_cap - 1, p = mod_tok_hash(token) & mask;
+                int res = -1, stale = 0;
+                while (g_modmap[p].idx >= 0) {
+                    if (g_modmap[p].token == token) {
+                        int idx = g_modmap[p].idx;
+                        if (idx < count &&
+                            *(const int32_t*)(data + (size_t)idx * DEF_STRIDE + DEF_TOKEN_OFF) == token)
+                            res = idx;
+                        else
+                            stale = 1;
+                        break;
+                    }
+                    p = (p + 1) & mask;
+                }
+                if (stale) {
+                    /* element changed under the index: rebuild from scratch and retry */
+                    g_modmap_data = NULL;
+                    pthread_mutex_unlock(&g_mod_mu);
+                    continue;
+                }
+                if (res >= 0) g_modhash_hits++; else g_modhash_miss++;
+                pthread_mutex_unlock(&g_mod_mu);
+                return res;
+            }
+        }
+        pthread_mutex_unlock(&g_mod_mu);
+        break;
+    }
+    return modhash_scan(data, count, token);
+}
+
+static int32_t modhook_helper(int32_t token) { return modhash_find(token); }
 
 static int install_modhash_hook(void) {
     const uintptr_t site = g_base + TRYADD_SITE_RVA;
@@ -265,7 +282,10 @@ static int install_modhash_hook(void) {
     EMIT(0x49, 0xBB); EMIT_IMM64(&g_modhook_res);
     EMIT(0x41, 0x8B, 0x03);                  /* mov eax, [r11] */
     EMIT(0x85, 0xC0);                        /* test eax,eax */
-    EMIT(0x78, 0x22);                        /* js none (offset patched below? compute) */
+    EMIT(0x49, 0xBB); EMIT_IMM64(g_base + DEF_COUNT_RVA);
+    EMIT(0x45, 0x8B, 0x33);                  /* mov r14d, [r11]  (replaces skipped prologue load) */
+    size_t js_at = n;
+    EMIT(0x78, 0x00);                        /* js none (patched below) */
     /* found: ecx = eax+1; rax = definitions data; jmp found */
     EMIT(0x89, 0xC1);
     EMIT(0x83, 0xC1, 0x01);
@@ -275,20 +295,12 @@ static int install_modhash_hook(void) {
     EMIT(0x41, 0xFF, 0xE3);                  /* jmp r11 */
     size_t none_at = n;
     /* none: rcx = count, flags ZF=1 (cmp equal); jmp none */
-    EMIT(0x49, 0xBB); EMIT_IMM64(g_base + DEF_COUNT_RVA);
-    EMIT(0x41, 0x8B, 0x0B);                  /* mov ecx, [r11] */
+    EMIT(0x44, 0x89, 0xF1);                  /* mov ecx, r14d */
     EMIT(0x48, 0x39, 0xC9);                  /* cmp rcx, rcx */
     EMIT(0x49, 0xBB); EMIT_IMM64(g_base + TRYADD_NONE_RVA);
     EMIT(0x41, 0xFF, 0xE3);
 #undef EMIT
 #undef EMIT_IMM64
-    /* patch the js rel8 displacement (at s + 0x??): locate the 0x78 byte we emitted */
-    /* find offset of the 'js' instruction: fixed from construction = count pushes etc. computed dynamically safer */
-    /* We recorded nothing; find pattern 85 c0 78 from the tail. */
-    size_t js_at = 0;
-    for (size_t i = 0; i + 2 < n; i++)
-        if (s[i] == 0x85 && s[i + 1] == 0xC0 && s[i + 2] == 0x78) { js_at = i + 2; break; }
-    if (!js_at) { munmap(pg, (size_t)page); return 0; }
     s[js_at + 1] = (unsigned char)((long)(none_at - (js_at + 2)));
     /* patch site: jmp rel32 to stub */
     int64_t rel = (int64_t)((uintptr_t)s - (site + 5));
