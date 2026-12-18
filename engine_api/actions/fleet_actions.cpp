@@ -424,6 +424,234 @@ ActionResult action_use_bypass(uintptr_t base, const std::vector<Param>& ps) {
     return ok_res("Bypass jump order posted");
 }
 
+// ---- fleet composition -----------------------------------------------------
+// There is no single "split" command in the engine.  CCreateFleetCommand pulls
+// one ship out into a brand-new fleet; CMoveShipsToFleetCommand then moves the
+// rest of the selection into it.  split_fleet orchestrates those two posts and
+// reports the new fleet id so the caller does not have to guess it.
+std::vector<uint32_t> owned_fleet_ids(uintptr_t cptr) {
+    std::vector<uint32_t> out;
+    uintptr_t data = (uintptr_t)u64(cptr + 0x2C80);
+    uint32_t n = u32(cptr + 0x2C8C);
+    if (!valid_ptr(data) || n == 0 || n >= 20000) return out;
+    std::vector<uint8_t> raw((size_t)n * 0x20);
+    if (!rd(data, raw.data(), raw.size())) return out;
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t fid = 0;
+        memcpy(&fid, raw.data() + (size_t)i * 0x20 + 8, 4);
+        fid &= 0xFFFFFFU;
+        if (fid != 0xFFFFFFU) out.push_back(fid);
+    }
+    return out;
+}
+
+std::vector<uint32_t> fleet_ships(uintptr_t fobj) {
+    if (!valid_ptr(fobj)) return {};
+    return read_ref_array(fobj + 0x320);
+}
+
+uint32_t fleet_of_ship(uintptr_t base, uintptr_t cptr, uint32_t ship_id) {
+    for (uint32_t fid : owned_fleet_ids(cptr)) {
+        uintptr_t fobj = 0;
+        if (!ref_lookup(base, "fleet", fid, &fobj, nullptr) || !fobj) continue;
+        for (uint32_t s : fleet_ships(fobj)) {
+            if (s == (ship_id & 0xFFFFFFU)) return fid;
+        }
+    }
+    return 0xFFFFFFU;
+}
+
+bool post_move_ships(uintptr_t base, uint32_t raw, uint32_t target_fid,
+                     const std::vector<uint32_t>& ship_ids, const std::string& name,
+                     bool select, std::string& reason) {
+    std::vector<uint32_t> refs;
+    for (uint32_t s : ship_ids) {
+        uint32_t rv = ref_value(base, "ship", s);
+        if (rv != 0xFFFFFFU) refs.push_back(rv);
+    }
+    if (refs.empty()) {
+        reason = "no valid ships";
+        return false;
+    }
+    Cmd cmd("move_ships_to_fleet_command");
+    if (!cmd.ok()) {
+        reason = "command unavailable";
+        return false;
+    }
+    bool setok = cmd.set_num("country", (int64_t)(raw & 0xFFFFFFU)) &&
+                 cmd.set_num("select", select ? 1 : 0) &&
+                 set_ref_array(cmd, 40, refs);
+    if (setok) {
+        // A null fleet ref (0xFFFFFFFF) makes CMoveShipsToFleetCommand::Execute
+        // create a new fleet from the first selected ship and split the selection
+        // into it; that is how the vanilla UI splits a fleet.
+        if (target_fid == 0xFFFFFFFFU) {
+            setok = cmd.set_num("fleet", (int64_t)0xFFFFFFFFULL);
+        } else {
+            setok = cmd.set_num("fleet", (int64_t)ref_value(base, "fleet", target_fid));
+        }
+    }
+    if (setok && !name.empty()) setok = cmd.set_str("name", name);
+    if (!setok || !cmd.valid(reason) || !cmd.post()) {
+        if (reason.empty()) reason = "engine refused the ship transfer";
+        return false;
+    }
+    return true;
+}
+
+ActionResult action_create_fleet(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t sid = 0;
+    if (ps.size() != 2 || !get_country(base, ps, &cp, &raw, &e) || !param_u32(ps, 1, sid))
+        return err_res(1, "expected (country_id, ship_id)");
+    uintptr_t sobj = 0; uint32_t sraw = 0;
+    if (!ref_lookup(base, "ship", sid, &sobj, &sraw) || !sobj)
+        return err_res(2, "ship not found");
+    Cmd cmd("create_fleet_command");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("ship", (int64_t)sraw) || !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "engine refused the new fleet" : r);
+    g_state_rev.fetch_add(1);
+    uint32_t nf = fleet_of_ship(base, cp, sid);
+    ActionResult res = ok_res(nf == 0xFFFFFFU ? "new fleet created (id not visible yet)"
+                                              : "new fleet created");
+    res.add_entity(ENTITY_FLEET, nf == 0xFFFFFFU ? INVALID_ID : nf, ENTITY_CREATED);
+    return res;
+}
+
+ActionResult action_move_ships_to_fleet(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0;
+    std::vector<uint32_t> ship_ids;
+    std::string name;
+    if (ps.size() < 3 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, fid) || !param_u32_array(ps, 2, ship_ids))
+        return err_res(1, "expected (country_id, fleet_id, ship_ids, name)");
+    if (ps.size() > 3) param_str(ps, 3, name);
+    if (ship_ids.empty()) return err_res(1, "ship_ids is required");
+    uintptr_t fobj = 0;
+    if (!ref_lookup(base, "fleet", fid, &fobj, nullptr) || !fobj)
+        return err_res(2, "fleet not found");
+    std::string r;
+    if (!post_move_ships(base, raw, fid, ship_ids, name, false, r))
+        return err_res(3, r);
+    g_state_rev.fetch_add(1);
+    ActionResult res = ok_res("ships moved");
+    res.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
+    return res;
+}
+
+ActionResult action_split_fleet(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0;
+    std::vector<uint32_t> ship_ids;
+    std::string name;
+    if (ps.size() < 3 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, fid) || !param_u32_array(ps, 2, ship_ids))
+        return err_res(1, "expected (country_id, fleet_id, ship_ids, name)");
+    if (ps.size() > 3) param_str(ps, 3, name);
+    if (ship_ids.empty()) return err_res(1, "ship_ids is required");
+    uintptr_t fobj = 0;
+    if (!ref_lookup(base, "fleet", fid, &fobj, nullptr) || !fobj)
+        return err_res(2, "fleet not found");
+    std::vector<uint32_t> have = fleet_ships(fobj);
+    if (have.empty()) return err_res(2, "source fleet has no ships");
+    for (uint32_t s : ship_ids) {
+        if (std::find(have.begin(), have.end(), s & 0xFFFFFFU) == have.end())
+            return err_res(2, "ship " + std::to_string(s) + " is not in that fleet");
+    }
+    if (ship_ids.size() >= have.size())
+        return err_res(1, "cannot split off every ship; the source fleet would be empty");
+    // One queued CMoveShipsToFleetCommand with a null target fleet ref: Execute()
+    // calls CGameState::CreateNewFleet, copies the source fleet data and moves the
+    // listed ships into the new fleet.
+    std::string r;
+    if (!post_move_ships(base, raw, 0xFFFFFFFFU, ship_ids, name, true, r))
+        return err_res(3, "engine refused the split: " + r);
+    g_state_rev.fetch_add(1);
+    ActionResult res = ok_res("split ordered for " + std::to_string(ship_ids.size()) + " ships");
+    res.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
+    return res;
+}
+
+// ---- P1: jump drive / emergency FTL / cloaking -----------------------------
+// RVAs from the 4.5.2 symbol table.  A jump drive move is not a command but a fleet
+// order: build the CJumpDriveFleetOrder, let the engine validate it (IsPossible covers
+// drive presence, cooldown, access and jump range), then hand it to the queue command.
+static const uintptr_t RVA_JUMP_ORDER_CTOR = 0x29D0160UL;
+static const uintptr_t RVA_JUMP_ORDER_IS_POSSIBLE = 0x29A1FA0UL;
+
+ActionResult action_fleet_jump_drive(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0, sid = 0, queue = 0;
+    if (ps.size() < 3 || !get_country(base, ps, &cp, &raw, &e) || !param_u32(ps, 1, fid) ||
+        !param_u32(ps, 2, sid))
+        return err_res(1, "expected (country_id, fleet_id, system_id[, queue])");
+    if (ps.size() > 3 && !param_u32(ps, 3, queue))
+        return err_res(1, "queue must be 0/1");
+    uintptr_t fobj = 0, sobj = 0;
+    uint32_t fraw = 0, sraw = 0;
+    if (!ref_lookup(base, "fleet", fid, &fobj, &fraw)) return err_res(2, "unknown fleet");
+    if (!ref_lookup(base, "system", sid, &sobj, &sraw)) return err_res(2, "unknown system");
+    uintptr_t order = le_bridge_alloc(0x28);
+    if (!order) return err_res(5, "out of memory");
+    if (!eng_invoke(RVA_JUMP_ORDER_CTOR, order, (uintptr_t)sraw, 0, 0, nullptr))
+        return err_res(5, "jump order constructor failed");
+    uintptr_t possible = 0;
+    if (!eng_invoke(RVA_JUMP_ORDER_IS_POSSIBLE, order, fobj, 0, 0, &possible))
+        return err_res(5, "jump order validation crashed");
+    if ((possible & 0xFFU) == 0)
+        return err_res(4, "jump drive not possible (no drive, cooldown, access or out of range)");
+    std::vector<uint32_t> refs;
+    refs.push_back(fraw);
+    Cmd cmd("queue_fleets_order_command");
+    if (!cmd.ok()) return err_res(5, "command unavailable");
+    uint64_t op = (uint64_t)order;
+    uint8_t qmode = queue ? 1 : 2;
+    std::string r;
+    bool setok = cmd.set_num("country", (int64_t)(raw & 0xFFFFFFU)) &&
+                 set_ref_array(cmd, 40, refs) && cmd.raw_write(28, &qmode, 1) &&
+                 cmd.raw_write(64, &op, 8);
+    if (!setok || !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "engine refused the jump" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res("jump drive order queued for fleet " + std::to_string(fid));
+}
+
+ActionResult action_fleet_emergency_ftl(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0;
+    if (ps.size() != 2 || !get_country(base, ps, &cp, &raw, &e) || !param_u32(ps, 1, fid))
+        return err_res(1, "expected (country_id, fleet_id)");
+    uintptr_t fobj = 0;
+    uint32_t fraw = 0;
+    if (!ref_lookup(base, "fleet", fid, &fobj, &fraw)) return err_res(2, "unknown fleet");
+    Cmd cmd("fleet_combat_emergency_ftl_command");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("fleet", (int64_t)fraw) || !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "engine refused the emergency FTL" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res("emergency FTL ordered for fleet " + std::to_string(fid));
+}
+
+ActionResult action_fleet_set_cloaking(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0, enabled = 1;
+    if (ps.size() < 2 || !get_country(base, ps, &cp, &raw, &e) || !param_u32(ps, 1, fid))
+        return err_res(1, "expected (country_id, fleet_id[, enabled])");
+    if (ps.size() > 2 && !param_u32(ps, 2, enabled))
+        return err_res(1, "enabled must be 0/1");
+    uintptr_t fobj = 0;
+    uint32_t fraw = 0;
+    if (!ref_lookup(base, "fleet", fid, &fobj, &fraw)) return err_res(2, "unknown fleet");
+    Cmd cmd(enabled ? "activate_fleet_cloaking_command" : "deactivate_cloaking");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("fleet", (int64_t)fraw) || !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "engine refused the cloaking change" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res(enabled ? "cloaking activated" : "cloaking deactivated");
+}
+
 }  // namespace
 
 void register_fleet_actions(ActionRegistry& reg) {
@@ -476,6 +704,22 @@ void register_fleet_actions(ActionRegistry& reg) {
     reg.add({56, "use_bypass", "Use bypass to system",
              {{"country_id", 0}, {"fleet_id", 0}, {"bypass_id", 0}, {"to_system_id", 0},
               {"queue", 0}}, action_use_bypass});
+    reg.add({83, "create_fleet", "Create a new fleet from one ship",
+             {{"country_id", 0}, {"ship_id", 0}}, action_create_fleet});
+    reg.add({84, "move_ships_to_fleet", "Move ships into an existing fleet",
+             {{"country_id", 0}, {"fleet_id", 0}, {"ship_ids", 3}, {"name", 2}},
+             action_move_ships_to_fleet});
+    reg.add({85, "split_fleet", "Split ships off into a new fleet",
+             {{"country_id", 0}, {"fleet_id", 0}, {"ship_ids", 3}, {"name", 2}},
+             action_split_fleet});
+    reg.add({86, "fleet_jump_drive", "Jump a fleet to a system with its jump drive",
+             {{"country_id", 0}, {"fleet_id", 0}, {"system_id", 0}, {"queue", 0}},
+             action_fleet_jump_drive});
+    reg.add({87, "fleet_emergency_ftl", "Order an in-combat fleet to emergency FTL out",
+             {{"country_id", 0}, {"fleet_id", 0}}, action_fleet_emergency_ftl});
+    reg.add({88, "fleet_set_cloaking", "Activate or deactivate fleet cloaking",
+             {{"country_id", 0}, {"fleet_id", 0}, {"enabled", 0}},
+             action_fleet_set_cloaking});
 }
 
 }  // namespace le

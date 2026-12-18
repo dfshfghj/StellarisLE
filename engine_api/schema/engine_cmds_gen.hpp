@@ -1,4 +1,4 @@
-// Generated from linux_mcp/engine_cmds.json by scripts/gen_engine_cmds_hpp.py
+// Generated from linux_mcp/engine_cmds.json by tools/gen_engine_cmds_hpp.py
 #pragma once
 #include <stdint.h>
 #include <string.h>
@@ -23,6 +23,9 @@ static const Field F_activate_astral_action_command[] = {
 };
 static const Field F_activate_cosmic_storm_command[] = {
   {"cosmic_storm", 28u, 4u, 0u},
+};
+static const Field F_activate_fleet_cloaking_command[] = {
+  {"fleet", 28u, 4u, 0u},
 };
 static const Field F_activate_relic_command[] = {
   {"country", 80u, 4u, 0u},
@@ -580,6 +583,9 @@ static const Field F_fleet_cancel_order[] = {
 static const Field F_fleet_cancel_orders[] = {
   {"country", 28u, 4u, 0u},
   {"fleets", 40u, 4u, 0u},
+};
+static const Field F_fleet_combat_emergency_ftl_command[] = {
+  {"fleet", 28u, 4u, 0u},
 };
 static const Field F_fleet_fly_to_coordinates[] = {
   {"fleet", 28u, 4u, 0u},
@@ -1346,6 +1352,7 @@ static const Spec SPECS[] = {
   {"activate_ascension_perk_command", 0x1ab85f0u, 0x22afa50u, F_activate_ascension_perk_command, 2u},
   {"activate_astral_action_command", 0x22c7a40u, 0x22b4c10u, F_activate_astral_action_command, 2u},
   {"activate_cosmic_storm_command", 0x431d630u, 0x431d160u, F_activate_cosmic_storm_command, 1u},
+  {"activate_fleet_cloaking_command", 0x22f1f50u, 0x22e7520u, F_activate_fleet_cloaking_command, 1u},
   {"activate_relic_command", 0x22c2b40u, 0x22b1a10u, F_activate_relic_command, 3u},
   {"activate_tradition_command", 0x1ab85a0u, 0x22af820u, F_activate_tradition_command, 2u},
   {"active_reconnaissance_command", 0x22f21d0u, 0x22e8530u, F_active_reconnaissance_command, 3u},
@@ -1477,6 +1484,7 @@ static const Spec SPECS[] = {
   {"fire_leader_command", 0x22bd5b0u, 0x22a7f00u, F_fire_leader_command, 2u},
   {"fleet_cancel_order", 0x1cad490u, 0x22d5bf0u, F_fleet_cancel_order, 3u},
   {"fleet_cancel_orders", 0x1cad430u, 0x22d5a80u, F_fleet_cancel_orders, 2u},
+  {"fleet_combat_emergency_ftl_command", 0x1cad5e0u, 0x22daf50u, F_fleet_combat_emergency_ftl_command, 1u},
   {"fleet_fly_to_coordinates", 0x22ef2d0u, 0x22d5570u, F_fleet_fly_to_coordinates, 4u},
   {"fleet_land_armies_command", 0x22ef3a0u, 0x22d6410u, F_fleet_land_armies_command, 4u},
   {"fleet_orbit_planet", 0x22ef350u, 0x22d6190u, F_fleet_orbit_planet, 4u},
@@ -1656,7 +1664,7 @@ static const Spec SPECS[] = {
   {"withdraw_proposed_resolution_command", 0x26de070u, 0x26dc030u, F_withdraw_proposed_resolution_command, 2u},
   {"writetochatbuffer", 0x3c7fc40u, 0x3c7f650u, F_writetochatbuffer, 3u},
 };
-static const uint32_t NSPECS = 314;
+static const uint32_t NSPECS = 316;
 
 inline const Spec* find(const char* name) {
     for (uint32_t i = 0; i < NSPECS; i++) {

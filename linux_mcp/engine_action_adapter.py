@@ -37,7 +37,8 @@ set_fleet_template_quota resolve_event open_notification open_alert
 set_colony_designation set_policy resettle_population research_anomaly
 research_special_project fly_fleet_to_coordinates merge_fleets
 set_fleet_ground_support_stance hire_and_assign_leader activate_ascension_perk
-return_fleet
+return_fleet create_fleet move_ships_to_fleet split_fleet
+fleet_jump_drive fleet_emergency_ftl fleet_set_cloaking
 """.split())
 
 _CLIENT = None

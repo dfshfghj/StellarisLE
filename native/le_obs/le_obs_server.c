@@ -171,6 +171,57 @@ static void cmd_read(int fd, uintptr_t addr) {
     reply(fd, out);
 }
 
+static void cmd_readmany(int fd, char* args) {
+    /* Batch read: "readmany <addr_hex>:<size> <addr_hex>:<size> ..." (up to 512 specs).
+     * One reply line per spec: "<addr_hex> <hexbytes>\n", or "!\n" if unreadable. */
+    enum { READMANY_MAX = 512 };
+    uintptr_t addrs[READMANY_MAX];
+    unsigned sizes[READMANY_MAX];
+    int count = 0;
+    char* save = NULL;
+    char* tok = strtok_r(args, " \t\r\n", &save);
+    while (tok && count < READMANY_MAX) {
+        char* sep = strpbrk(tok, ":/");
+        if (sep) {
+            *sep = 0;
+            unsigned long a = strtoul(tok, NULL, 16);
+            unsigned long sz = strtoul(sep + 1, NULL, 10);
+            if (sz == 0) sz = 1;
+            if (sz > 256) sz = 256;
+            addrs[count] = (uintptr_t)a;
+            sizes[count] = (unsigned)sz;
+            count++;
+        }
+        tok = strtok_r(NULL, " \t\r\n", &save);
+    }
+    if (!count) { reply(fd, "err usage: readmany <addr>:<size> ..."); return; }
+    size_t cap = 64;
+    for (int i = 0; i < count; i++) cap += 16 + (size_t)sizes[i] * 2 + 2;
+    char* out = (char*)malloc(cap);
+    if (!out) { reply(fd, "err alloc"); return; }
+    size_t k = 0;
+    for (int i = 0; i < count; i++) {
+        unsigned char buf[256];
+        if (!mem_read(buf, addrs[i], sizes[i])) {
+            out[k++] = '!';
+            out[k++] = '\n';
+            continue;
+        }
+        int w = snprintf(out + k, cap - k, "%lx ", (unsigned long)addrs[i]);
+        if (w < 0) break;
+        k += (size_t)w;
+        for (unsigned j = 0; j < sizes[i] && k + 3 < cap; j++) {
+            static const char hx[] = "0123456789abcdef";
+            out[k++] = hx[(buf[j] >> 4) & 15];
+            out[k++] = hx[buf[j] & 15];
+        }
+        out[k++] = '\n';
+    }
+    out[k] = 0;
+    reply(fd, out);
+    free(out);
+}
+
 static void cmd_write(int fd, uintptr_t addr, const char* hex) {
     unsigned char buf[64];
     size_t n = 0;
@@ -589,9 +640,15 @@ static void cmd_profstat(int fd) {
 }
 
 static void serve(int cfd) {
-    char line[512];
-    ssize_t n = recv(cfd, line, sizeof line - 1, 0);
-    if (n <= 0) return;
+    char line[32768];
+    size_t n = 0;
+    while (n < sizeof line - 1) {
+        ssize_t r = recv(cfd, line + n, sizeof line - 1 - n, 0);
+        if (r <= 0) break;
+        n += (size_t)r;
+        if (memchr(line, '\n', n)) break;
+    }
+    if (n == 0) return;
     line[n] = 0;
     char* nl = strchr(line, '\n');
     if (nl) *nl = 0;
@@ -618,6 +675,7 @@ static void serve(int cfd) {
     else if (!strncmp(line, "db ", 3)) cmd_db(cfd, line + 3);
     else if (!strncmp(line, "read ", 5)) cmd_read(cfd, (uintptr_t)strtoull(line + 5, NULL, 0));
     else if (!strncmp(line, "rva ", 4)) cmd_read(cfd, g_base + (uintptr_t)strtoull(line + 4, NULL, 0));
+    else if (!strncmp(line, "readmany ", 9)) cmd_readmany(cfd, line + 9);
     else if (!strncmp(line, "write ", 6)) {
         char* sp = strchr(line + 6, ' ');
         if (!sp) { reply(cfd, "err usage"); return; }

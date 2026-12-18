@@ -52,6 +52,7 @@ OP_CANDIDATES = 23
 # In-process save/load: keep one engine resident and switch game states without restarting.
 OP_SAVEGAME = 24
 OP_LOADSAVE = 25
+OP_OBSERVE_FLEETS = 26
 
 ST_OK = 0
 ST_BAD_FRAME = 1
@@ -531,9 +532,17 @@ class EngineClient:
             return {}
         return json.loads(raw.decode('utf-8'))
 
-    def observe(self, country_ids=None):
+    def observe(self, country_ids=None, war_ids=None):
         body = {} if country_ids is None else {'country_ids': list(country_ids)}
+        if war_ids:
+            body['war_ids'] = [int(w) for w in war_ids]
         return self._json_call(OP_OBSERVE, body)
+
+    def observe_fleets(self, country_ids=None, war_ids=None):
+        body = {} if country_ids is None else {'country_ids': list(country_ids)}
+        if war_ids:
+            body['war_ids'] = [int(w) for w in war_ids]
+        return self._json_call(OP_OBSERVE_FLEETS, body)
 
     def query_mask(self, country_id, domain='research'):
         return self._json_call(OP_QUERY_MASK, {'country_id': int(country_id),

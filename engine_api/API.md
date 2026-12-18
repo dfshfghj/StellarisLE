@@ -4,7 +4,7 @@
 动作请求格式为 `{"action":"<name>","params":{...}}` 或 `{"action_id":N,"params":[...]}`，
 Controller 侧动作使用同一格式。
 
-## 同步动作（82 个）
+## 同步动作（88 个）
 
 参数类型：`u32`、`i64`、`str`、`u32[]`、`str[]`。
 默认状态：`QUEUED` 表示提交到引擎队列异步执行，`APPLIED` 表示命令调用后立即视为应用。
@@ -93,6 +93,12 @@ Controller 侧动作使用同一格式。
 | 80 | `set_job_automated_workforce_limit` | country_id:u32, planet_id:u32, job_key:str, limit:i64 | APPLIED | Set job automated workforce limit |
 | 81 | `set_job_favorite` | country_id:u32, planet_id:u32, job_key:str, enabled:u32 | APPLIED | Explicitly prioritize or clear a colony job |
 | 82 | `assign_governor` | country_id:u32, planet_id:u32, leader_id:u32 | APPLIED | Assign a governor to a colony |
+| 83 | `create_fleet` | country_id:u32, ship_id:u32 | APPLIED | Create a new fleet from one ship (`CCreateFleetCommand`) |
+| 84 | `move_ships_to_fleet` | country_id:u32, fleet_id:u32, ship_ids:u32[], name:str | APPLIED | Move ships into an existing fleet (`CMoveShipsToFleetCommand`) |
+| 85 | `split_fleet` | country_id:u32, fleet_id:u32, ship_ids:u32[], name:str | APPLIED | Split ships off into a new fleet (create + move) |
+| 86 | `fleet_jump_drive` | country_id:u32, fleet_id:u32, system_id:u32, queue:u32 | QUEUED | Jump a fleet to a system (`CJumpDriveFleetOrder`; engine checks drive, cooldown, range) |
+| 87 | `fleet_emergency_ftl` | country_id:u32, fleet_id:u32 | APPLIED | Force a fighting fleet out with emergency FTL (`CFleetCombatEmergencyFTLCommand`) |
+| 88 | `fleet_set_cloaking` | country_id:u32, fleet_id:u32, enabled:u32 | APPLIED | Toggle fleet cloaking (`CActivateFleetCloakingCommand` / `CDeactivateFleetCloakingCommand`) |
 
 ## 内部 C ABI
 

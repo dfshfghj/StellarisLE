@@ -791,7 +791,7 @@ def register(server, link: GameLink | None = None):
                           contacts, discoveries, events, fleets, galaxy, government, jobs,
                           leaders, market, megastructure, outliner, planetary, planets,
                           sectors, setup, shipdesign, shipdesigns, situation, society, species,
-                          species_mod, tech)
+                          species_mod, tech, war)
     setup.register(server, link)
     events.register(server, link)
     tech.register(server, link)
@@ -805,6 +805,7 @@ def register(server, link: GameLink | None = None):
     situation.register(server, link)
     armies.register(server, link)
     fleets.register(server, link)
+    war.register(server, link)
     leaders.register(server, link)
     species.register(server, link)
     galaxy.register(server, link)

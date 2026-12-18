@@ -181,9 +181,9 @@ def main():
         for a in cat:
             mat_counts[a.get('maturity_label')] = mat_counts.get(a.get('maturity_label'), 0) + 1
         chk.check('action_catalog_semantics_and_maturity',
-                  len(cat) == 82 and mat_counts.get('L1_Executable') == 4 and
+                  len(cat) == 88 and mat_counts.get('L1_Executable') == 4 and
                   mat_counts.get('L3_Optimized') == 2 and
-                  mat_counts.get('L2_Learnable') == 76 and
+                  mat_counts.get('L2_Learnable') == 82 and
                   by_name['select_research']['maturity'] == 3 and
                   by_name['resolve_event']['maturity'] == 1 and
                   by_name['set_fleet_template_quota']['maturity'] == 1,
@@ -368,7 +368,7 @@ def main():
         countries = req0.get('countries', [])
         chk.check('request_contains_observation_catalog_planning_gate',
                   req0.get('episode_id') == env.episode_id and
-                  len(req0.get('action_catalog') or []) == 82 and
+                  len(req0.get('action_catalog') or []) == 88 and
                   len(countries) == 4 and
                   {co['country_id'] for co in countries} == {0, 1, 2, 3} and
                   all((co.get('planets') is not None and co.get('candidates') and

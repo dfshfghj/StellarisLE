@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXPECT_TOOLS = 127
+EXPECT_TOOLS = 146
 
 
 def main():

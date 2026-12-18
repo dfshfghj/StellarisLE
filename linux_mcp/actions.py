@@ -1602,6 +1602,123 @@ def register(server, link):
                         "attack": {"type": "boolean"},
                         "queue": {"type": "boolean"}},
          "required": ["fleet_id", "target_fleet_id"], "additionalProperties": False}, follow)
+
+    def _engine_only(label):
+        def handler(_args):
+            raise ToolError("%s runs through the Engine API bridge; the legacy memory path "
+                            "has no implementation for it" % label)
+        return handler
+
+    server.add_tool(
+        "stellaris_fleet_jump_drive",
+        "Jumps a fleet straight to a system via CJumpDriveFleetOrder queued on "
+        "CQueueFleetsOrderCommand; the engine refuses the order when the fleet has no jump "
+        "drive, is on cooldown (fleet+0x1260 bit 0x20) or the target is out of range.",
+        {"type": "object",
+         "properties": {"fleet_id": {"type": "integer"},
+                        "system_id": {"type": "integer"},
+                        "queue": {"type": "boolean"}},
+         "required": ["fleet_id", "system_id"], "additionalProperties": False},
+        _engine_only("stellaris_fleet_jump_drive"))
+    server.add_tool(
+        "stellaris_fleet_emergency_ftl",
+        "Forces a fleet into emergency FTL via CFleetCombatEmergencyFTLCommand: it leaves "
+        "combat to a random safe system and arrives with damage. Only valid while the fleet is "
+        "actually fighting.",
+        {"type": "object",
+         "properties": {"fleet_id": {"type": "integer"}},
+         "required": ["fleet_id"], "additionalProperties": False},
+        _engine_only("stellaris_fleet_emergency_ftl"))
+    server.add_tool(
+        "stellaris_fleet_set_cloaking",
+        "Activates or deactivates fleet cloaking via CActivateFleetCloakingCommand / "
+        "CDeactivateFleetCloakingCommand; the engine refuses activation without a cloaking "
+        "module or while the fleet is in combat.",
+        {"type": "object",
+         "properties": {"fleet_id": {"type": "integer"},
+                        "enabled": {"type": "boolean"}},
+         "required": ["fleet_id", "enabled"], "additionalProperties": False},
+        _engine_only("stellaris_fleet_set_cloaking"))
+    server.add_tool(
+        "stellaris_split_fleet",
+        "Splits ships off a fleet into a new fleet. The engine has no single split command, so "
+        "this posts CCreateFleetCommand for the first ship and CMoveShipsToFleetCommand for the "
+        "rest; the reply carries the new fleet id when it is immediately visible.",
+        {"type": "object",
+         "properties": {"fleet_id": {"type": "integer"},
+                        "ship_ids": {"type": "array", "items": {"type": "integer"}},
+                        "name": {"type": "string"}},
+         "required": ["fleet_id", "ship_ids"], "additionalProperties": False},
+        _engine_only("stellaris_split_fleet"))
+    server.add_tool(
+        "stellaris_move_ships_to_fleet",
+        "Moves ships into an existing fleet via CMoveShipsToFleetCommand.",
+        {"type": "object",
+         "properties": {"fleet_id": {"type": "integer"},
+                        "ship_ids": {"type": "array", "items": {"type": "integer"}},
+                        "name": {"type": "string"}},
+         "required": ["fleet_id", "ship_ids"], "additionalProperties": False},
+        _engine_only("stellaris_move_ships_to_fleet"))
+    server.add_tool(
+        "stellaris_create_fleet",
+        "Creates a one-ship fleet from an existing ship via CCreateFleetCommand. Useful after a "
+        "split when the new fleet id was not returned yet.",
+        {"type": "object",
+         "properties": {"ship_id": {"type": "integer"}},
+         "required": ["ship_id"], "additionalProperties": False},
+        _engine_only("stellaris_create_fleet"))
+    server.add_tool(
+        "stellaris_merge_fleets",
+        "Merges fleets in the same system into one via CMergeFleetsCommand.",
+        {"type": "object",
+         "properties": {"fleet_ids": {"type": "array", "items": {"type": "integer"}},
+                        "mia_reinforce": {"type": "boolean"},
+                        "cancel_orders": {"type": "boolean"}},
+         "required": ["fleet_ids"], "additionalProperties": False},
+        _engine_only("stellaris_merge_fleets"))
+    server.add_tool(
+        "stellaris_fly_fleet_to_coordinates",
+        "Moves a fleet to raw in-system coordinates (CFixedPoint, x100000) via "
+        "CFleetFlyToCoordinatesCommand; use 0,0 for the star.",
+        {"type": "object",
+         "properties": {"fleet_id": {"type": "integer"},
+                        "system_id": {"type": "integer"},
+                        "x": {"type": "integer"},
+                        "y": {"type": "integer"},
+                        "queue": {"type": "boolean"},
+                        "queue_to_front": {"type": "boolean"}},
+         "required": ["fleet_id", "system_id", "x", "y"], "additionalProperties": False},
+        _engine_only("stellaris_fly_fleet_to_coordinates"))
+    server.add_tool(
+        "stellaris_return_fleet",
+        "Orders fleets home to repair/refit via CReturnFleetOrder queued on "
+        "CQueueFleetsOrderCommand.",
+        {"type": "object",
+         "properties": {"fleet_ids": {"type": "array", "items": {"type": "integer"}},
+                        "queue": {"type": "boolean"}},
+         "required": ["fleet_ids"], "additionalProperties": False},
+        _engine_only("stellaris_return_fleet"))
+    server.add_tool(
+        "stellaris_set_fleet_ground_support_stance",
+        "Sets a fleet's orbital bombardment stance (bombardment_stance key) via "
+        "CSetFleetGroundSupportStanceCommand.",
+        {"type": "object",
+         "properties": {"fleet_id": {"type": "integer"},
+                        "stance_key": {"type": "string"}},
+         "required": ["fleet_id", "stance_key"], "additionalProperties": False},
+        _engine_only("stellaris_set_fleet_ground_support_stance"))
+    server.add_tool(
+        "stellaris_hire_and_assign_leader",
+        "Hires a leader candidate and assigns it in one command via CHireAndAssignLeaderCommand "
+        "(assignment_type: 1 governor, 2 fleet/science, 3 army, 6 council, 8 envoy).",
+        {"type": "object",
+         "properties": {"leader_id": {"type": "integer"},
+                        "assignment_type": {"type": "integer"},
+                        "target_id": {"type": "integer"},
+                        "reset_cooldown": {"type": "boolean"}},
+         "required": ["leader_id", "assignment_type", "target_id"],
+         "additionalProperties": False},
+        _engine_only("stellaris_hire_and_assign_leader"))
     server.add_tool(
         "stellaris_survey",
         "Orders a science ship to survey a system (or one planet) via CFleetSurveyDepositHolderCommand.",

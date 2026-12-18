@@ -1424,13 +1424,17 @@ std::string gate_fields(const AiState& s, bool in_list) {
     return "{" + gate_fields_inner(s, in_list) + "}";
 }
 
-bool parse_country_list(const J* j, std::vector<uint32_t>& out) {
-    const J* arr = j ? j->get("country_ids") : nullptr;
+bool parse_id_list(const char* key, const J* j, std::vector<uint32_t>& out) {
+    const J* arr = j ? j->get(key) : nullptr;
     if (!arr || arr->t != J::ARR) return false;
     for (const J& v : arr->arr) {
-        if (v.t == J::NUM) out.push_back((uint32_t)v.iv);
+        if (v.t == J::NUM && v.iv >= 0 && v.iv < 0x1000000) out.push_back((uint32_t)v.iv);
     }
     return true;
+}
+
+bool parse_country_list(const J* j, std::vector<uint32_t>& out) {
+    return parse_id_list("country_ids", j, out);
 }
 
 
@@ -1525,6 +1529,10 @@ struct ObsCombatStats {
     std::vector<ObsCombatHitRow> hits_out, hits_in;
     std::vector<ObsCombatTargetRow> tgt_out, tgt_in;
 };
+struct ObsShip {
+    uint32_t ship_id = 0;
+    uint32_t design_id = INVALID_ID;
+};
 struct ObsFleet {
     uint32_t fleet_id = 0, ship_count = 0, template_id = INVALID_ID;
     uint32_t owner_id = INVALID_ID, system_id = INVALID_ID;
@@ -1535,6 +1543,19 @@ struct ObsFleet {
     bool is_own = true;
     bool hostile = false, at_war = false, has_communications = false;
     bool in_combat = false;
+    // In-system kinematics and P1 fleet flags.  The coordinate block is the same
+    // CCelestialCoordinate layout the per-ship reader uses (x@+8, y@+0x10, z@+0x18,
+    // origin ref@+0x20, fixed point 1/100000); fleet+0x580 holds it directly.
+    bool has_coord = false;
+    double x = 0, y = 0, z = 0;
+    uint32_t coord_origin = INVALID_ID;
+    bool in_ftl = false;
+    bool cloaked = false;
+    bool has_jump_drive = false;
+    double jump_range = 0;
+    // Ship-level roster, own fleets only.  Foreign fleets stay aggregate so the
+    // observation cannot leak more than the native AI's fleet intel does.
+    std::vector<ObsShip> ships;
     ObsCombatStats combat;
 };
 
@@ -1718,6 +1739,42 @@ bool native_call(uintptr_t rva, uintptr_t a, uintptr_t b = 0, uintptr_t c = 0,
     if (le_bridge_invoke(rva, a, b, c, d, &ret) != 1) return false;
     if (out) *out = ret;
     return true;
+}
+
+// Fleet kinematics + P1 flags.  Kept beside the observation helpers rather than at the
+// action layer: the same numbers feed the fleet row JSON and the jump-drive policy.
+static const uintptr_t RVA_FLEET_IS_IN_FTL = 0x291E220UL;
+static const uintptr_t RVA_FLEET_HAS_JUMP_DRIVE = 0x29202E0UL;
+static const uintptr_t RVA_FLEET_JUMP_RANGE = 0x292FAC0UL;
+
+void fill_fleet_kinematics(uintptr_t fp, ObsFleet& of) {
+    if (!valid_ptr(fp)) return;
+    // CCelestialCoordinate at fleet+0x580: three CFixedPoint values then the origin ref.
+    int64_t cx = 0, cy = 0, cz = 0;
+    if (rd(fp + 0x580 + 0x08, &cx, 8) && rd(fp + 0x580 + 0x10, &cy, 8) &&
+        rd(fp + 0x580 + 0x18, &cz, 8)) {
+        of.has_coord = true;
+        of.x = (double)cx / 100000.0;
+        of.y = (double)cy / 100000.0;
+        of.z = (double)cz / 100000.0;
+        of.coord_origin = u32(fp + 0x580 + 0x20) & 0xFFFFFFU;
+    }
+    uintptr_t in_ftl = 0;
+    if (native_call(RVA_FLEET_IS_IN_FTL, fp, 0, 0, 0, &in_ftl)) {
+        of.in_ftl = (in_ftl & 0xFFU) != 0;
+    }
+    // NAIUtil::GetCurrentCloakingStrength only reports a strength while this bit is set.
+    of.cloaked = (u8(fp + 0x1261) & 0x20U) != 0;
+    uintptr_t has_jump = 0;
+    if (native_call(RVA_FLEET_HAS_JUMP_DRIVE, fp, 0, 0, 0, &has_jump)) {
+        of.has_jump_drive = (has_jump & 0xFFU) != 0;
+        if (of.has_jump_drive) {
+            uintptr_t range = 0;
+            if (native_call(RVA_FLEET_JUMP_RANGE, fp, 0, 0, 0, &range)) {
+                of.jump_range = (double)(int64_t)range / 100000.0;
+            }
+        }
+    }
 }
 
 int native_intel_level(uintptr_t base, uintptr_t cptr, uintptr_t sys_obj) {
@@ -2680,6 +2737,21 @@ ObsBundle collect_obs_bundle(uintptr_t base, uint32_t cid, uintptr_t cptr) {
                     of.stance = st < 3 ? (int)st : -1;
                     of.in_combat = fleet_in_combat(fp);
                     of.combat = collect_combat_stats(fp);
+                    {
+                        auto ship_ids = read_ref_array(fp + 0x320);
+                        if (ship_ids.size() > 512) ship_ids.resize(512);
+                        for (uint32_t ship_id : ship_ids) {
+                            uintptr_t sp = slot_obj(base, RVA_SHIP_DB, ship_id & 0xFFFFFFU);
+                            ObsShip os;
+                            os.ship_id = ship_id & 0xFFFFFFU;
+                            if (sp) {
+                                uint32_t dref = u32(sp + 0x9B0);
+                                if (dref != 0xFFFFFFFFU) os.design_id = dref & 0xFFFFFFU;
+                            }
+                            of.ships.push_back(os);
+                        }
+                    }
+                    fill_fleet_kinematics(fp, of);
                     ob.fleets.push_back(std::move(of));
                 }
             }
@@ -3172,6 +3244,30 @@ std::string obs_fleet_row_json(const ObsFleet& f) {
         o += ",\"at_war\":" + jbool(f.at_war) +
              ",\"communications\":" + jbool(f.has_communications);
     }
+    if (!f.ships.empty()) {
+        o += ",\"ships\":[";
+        for (size_t i = 0; i < f.ships.size(); i++) {
+            if (i) o += ",";
+            o += "{\"ship_id\":" + jnum(f.ships[i].ship_id) +
+                 ",\"design_id\":" + jnum(f.ships[i].design_id) + "}";
+        }
+        o += "]";
+    }
+    if (f.has_coord) {
+        char xb[64];
+        snprintf(xb, sizeof xb, "{\"x\":%.1f,\"y\":%.1f,\"z\":%.1f,\"origin\":%u}", f.x, f.y,
+                 f.z, (unsigned)f.coord_origin);
+        o += ",\"pos\":";
+        o += xb;
+    }
+    o += ",\"in_ftl\":" + jbool(f.in_ftl) + ",\"cloaked\":" + jbool(f.cloaked) +
+         ",\"has_jump_drive\":" + jbool(f.has_jump_drive);
+    if (f.has_jump_drive) {
+        char jb[32];
+        snprintf(jb, sizeof jb, "%.1f", f.jump_range);
+        o += ",\"jump_range\":";
+        o += jb;
+    }
     if (f.combat.present) o += ",\"combat_stats\":" + obs_combat_stats_json(f.combat);
     o += "}";
     return o;
@@ -3192,6 +3288,255 @@ std::string obs_foreign_fleets_json(const ObsBundle& ob) {
     for (size_t i = 0; i < ob.foreign_fleets.size(); i++) {
         if (i) o += ",";
         o += obs_fleet_row_json(ob.foreign_fleets[i]);
+    }
+    o += "]";
+    return o;
+}
+
+// ---- war status -----------------------------------------------------------
+// War objects are reached through the country's own relations instead of a war
+// database RVA: CRelation::GetWar() is a native call, and exhaustion/side come
+// from CWar member functions rather than guessed field offsets.
+static const uintptr_t RVA_RELATION_GET_WAR = 0x1EEFC70UL;
+static const uintptr_t RVA_WAR_CALC_EXHAUSTION = 0x213A9D0UL;
+static const uintptr_t RVA_WAR_IS_ATTACKER = 0x213A6A0UL;
+// TPdxRef<CWar>::_pDatabase — lets a war be resolved by id after it dropped out of
+// every relation ({qword,ptr} 16B slots at db+24, count at db+32, id at obj+8).
+static const uintptr_t RVA_WAR_DB = 0x5733A88UL;
+// CWar field map, from CWar::ReadMember / CWar::WriteMembers / CWar::OnEnd:
+//   +0x88/+0x94 attacker array/data count, +0xA0/+0xAC defender array/data count
+//   (24B SWarParticipant entries, country ref at +8)
+//   +0xC8 start year, +0xD0/+0xF0 the two CWarGoal objects
+//   +0x136 defender_victory, +0x137 attacker_victory, +0x138 war_ended
+// CPeaceOffer::AcceptOffer writes +0x136/+0x137 from its IsAttacker flag and then
+// calls CWar::OnEnd, which sets +0x138 — so the pair survives as the war's result.
+struct WarRec {
+    uint32_t id = 0xFFFFFFFFU;
+    bool ended = false;
+    bool attacker_won = false;
+    bool defender_won = false;
+    uint32_t start_year = 0;
+    std::vector<uint32_t> attackers;
+    std::vector<uint32_t> defenders;
+};
+
+// One scan of the CWar database turned into raw id -> object. Observations run on every RL
+// step and the war list is small, so scan once per observation instead of once per war.
+static std::map<uint32_t, uintptr_t> war_index(uintptr_t base) {
+    std::map<uint32_t, uintptr_t> by_id;
+    for (const Slot& s : scan_db(base, RVA_WAR_DB, 65536)) {
+        uint32_t id = u32(s.ptr + 0x20);
+        by_id[id] = s.ptr;
+        by_id[id & 0xFFFFFFU] = s.ptr;
+    }
+    return by_id;
+}
+
+static void war_read_participants(uintptr_t w, uint32_t off_data, uint32_t off_count,
+                                  std::vector<uint32_t>& out) {
+    uintptr_t data = (uintptr_t)u64(w + off_data);
+    uint32_t n = u32(w + off_count);
+    if (!valid_ptr(data) || n == 0 || n > 64) return;
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t raw = u32(data + (uintptr_t)i * 24 + 8);
+        if (raw == 0xFFFFFFFFU) continue;
+        out.push_back(raw & 0xFFFFFFU);
+    }
+}
+
+static bool war_read(uintptr_t w, WarRec& r) {
+    if (!valid_ptr(w)) return false;
+    r.id = u32(w + 0x20);
+    r.ended = u8(w + 0x138) != 0;
+    r.attacker_won = u8(w + 0x137) != 0;
+    r.defender_won = u8(w + 0x136) != 0;
+    r.start_year = u32(w + 0xC8);
+    war_read_participants(w, 0x88, 0x94, r.attackers);
+    war_read_participants(w, 0xA0, 0xAC, r.defenders);
+    return true;
+}
+
+static bool war_has_country(const WarRec& r, uint32_t raw) {
+    uint32_t want = raw & 0xFFFFFFU;
+    for (uint32_t a : r.attackers) {
+        if (a == raw || (a & 0xFFFFFFU) == want) return true;
+    }
+    for (uint32_t d : r.defenders) {
+        if (d == raw || (d & 0xFFFFFFU) == want) return true;
+    }
+    return false;
+}
+
+std::string obs_war_json(uintptr_t base, uintptr_t cptr) {
+    std::string empty = "{\"at_war\":false,\"count\":0,\"wars\":[]}";
+    if (!valid_ptr(cptr)) return empty;
+    uint32_t raw_full = u32(cptr + 0x20);
+    uint32_t raw_id = raw_full & 0xFFFFFFU;
+    uintptr_t rel_base = cptr + (0x2C08 - 0xC0);
+    uintptr_t rdata = (uintptr_t)u64(rel_base + 0x18);
+    uint32_t rcnt = u32(rel_base + 0x20);
+    if (!valid_ptr(rdata) || rcnt == 0 || rcnt >= 1000) return empty;
+    // CRelation keeps a CPdxArray<TPdxRef<CWar>> at +0xE0: data at +0xE8, count at +0xF4.
+    // Reading ids directly avoids CRelation::GetWar and survives wars whose participant
+    // arrays were already emptied by CWar::RemoveAllParticipants.  A pair owns two
+    // CRelation rows (one per direction) and the engine attaches the war to only one of
+    // them, so accept either direction and dedupe by war pointer + opponent.
+    struct Hit {
+        uintptr_t war;
+        uint32_t opponent;
+    };
+    std::vector<Hit> hits;
+    std::map<uint32_t, uintptr_t> wdb = war_index(base);
+    for (uint32_t i = 0; i < rcnt; i++) {
+        uintptr_t rel = (uintptr_t)u64(rdata + (uintptr_t)i * 8);
+        if (!valid_ptr(rel)) continue;
+        uint32_t a = u32(rel + 0x08), b = u32(rel + 0x0C);
+        bool fwd = a == raw_full || (a & 0xFFFFFFU) == raw_id;
+        bool rev = b == raw_full || (b & 0xFFFFFFU) == raw_id;
+        if (!fwd && !rev) continue;
+        uint32_t other_raw = fwd ? b : a;
+        uint32_t other = other_raw & 0xFFFFFFU;
+        if (other == 0xFFFFFFU || other == raw_id) continue;
+        uintptr_t ids = (uintptr_t)u64(rel + 0xE8);
+        uint32_t nids = u32(rel + 0xF4);
+        if (!valid_ptr(ids) || nids == 0 || nids > 32) continue;
+        for (uint32_t k = 0; k < nids; k++) {
+            uint32_t wid = u32(ids + (uintptr_t)k * 4);
+            auto it = wdb.find(wid);
+            if (it == wdb.end()) {
+                it = wdb.find(wid & 0xFFFFFFU);
+                if (it == wdb.end()) continue;
+            }
+            WarRec rec;
+            if (!war_read(it->second, rec) || !war_has_country(rec, raw_full)) continue;
+            bool dup = false;
+            for (const Hit& h : hits) {
+                if (h.war == it->second && h.opponent == other) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (!dup) hits.push_back({it->second, other});
+        }
+    }
+    if (hits.empty()) return empty;
+    std::vector<uintptr_t> order;
+    std::map<uintptr_t, std::vector<uint32_t>> grouped;
+    for (const Hit& h : hits) {
+        if (grouped.find(h.war) == grouped.end()) order.push_back(h.war);
+        grouped[h.war].push_back(h.opponent);
+    }
+    size_t live = 0;
+    std::string o = "{\"at_war\":";
+    std::string body;
+    for (size_t wi = 0; wi < order.size(); wi++) {
+        uintptr_t w = order[wi];
+        WarRec rec;
+        if (!war_read(w, rec)) continue;
+        bool ours = war_has_country(rec, raw_id);
+        if (ours && !rec.ended) live++;
+        const char* outcome = "null";
+        if (rec.ended) {
+            if (rec.attacker_won) outcome = "\"attacker_win\"";
+            else if (rec.defender_won) outcome = "\"defender_win\"";
+            else outcome = "\"status_quo\"";
+        }
+        uintptr_t is_att = 0, ex_own = 0;
+        bool side_ok = native_call(RVA_WAR_IS_ATTACKER, w, (uintptr_t)&raw_id, 0, 0, &is_att);
+        bool own_ok = native_call(RVA_WAR_CALC_EXHAUSTION, w, cptr, 0, 0, &ex_own);
+        char eb[32];
+        if (own_ok) {
+            snprintf(eb, sizeof eb, "%.2f",
+                     (double)(int64_t)(int32_t)(uint32_t)ex_own / 100000.0);
+        }
+        if (!body.empty()) body += ",";
+        body += "{\"war\":" + jptr(w);
+        body += ",\"war_id\":" + jnum((int64_t)rec.id);
+        body += ",\"started_year\":" + jnum((int64_t)rec.start_year);
+        body += ",\"ended\":" + jbool(rec.ended);
+        body += ",\"outcome\":";
+        body += outcome;
+        body += ",\"side\":";
+        if (ours && side_ok) {
+            body += jesc((is_att & 0xFFU) ? "attacker" : "defender");
+        } else {
+            body += "\"unknown\"";
+        }
+        if (rec.ended && ours) {
+            bool we_won = (is_att & 0xFFU) ? rec.attacker_won : rec.defender_won;
+            bool we_lost = (is_att & 0xFFU) ? rec.defender_won : rec.attacker_won;
+            body += ",\"outcome_for_us\":";
+            body += !side_ok ? "\"unknown\"" : (we_won ? "\"win\"" : (we_lost ? "\"loss\"" : "\"draw\""));
+        } else {
+            body += ",\"outcome_for_us\":null";
+        }
+        body += ",\"our_exhaustion\":";
+        body += own_ok ? std::string(eb) : std::string("null");
+        body += ",\"opponents\":[";
+        for (size_t k = 0; k < grouped[w].size(); k++) {
+            uint32_t oc = grouped[w][k];
+            if (k) body += ",";
+            uint32_t oraw = 0;
+            uintptr_t ocp = find_country(base, oc, &oraw);
+            uintptr_t ex_o = 0;
+            bool ok = valid_ptr(ocp) &&
+                      native_call(RVA_WAR_CALC_EXHAUSTION, w, ocp, 0, 0, &ex_o);
+            char ob[32];
+            if (ok) {
+                snprintf(ob, sizeof ob, "%.2f",
+                         (double)(int64_t)(int32_t)(uint32_t)ex_o / 100000.0);
+            }
+            body += "{\"country_id\":" + jnum(oc) + ",\"exhaustion\":";
+            body += ok ? std::string(ob) : std::string("null");
+            body += "}";
+        }
+        body += "]}";
+    }
+    if (body.empty()) return empty;
+    o += jbool(live > 0);
+    o += ",\"count\":" + jnum((int64_t)order.size()) + ",\"wars\":[" + body;
+    o += "],\"exhaustion_scale\":100000}";
+    return o;
+}
+
+// Wars are reaped soon after CWar::OnEnd (+0x138) flips, so an ended war can be gone
+// from every relation before the next observation.  Callers therefore replay the ids
+// they saw while it was live and read the same result fields straight from the CWar
+// database.  One entry is emitted per requested id, `present` telling whether the
+// object still exists.
+std::string obs_tracked_wars_json(uintptr_t base, const std::vector<uint32_t>& ids) {
+    std::string o = "[";
+    if (ids.empty()) return "[]";
+    // One database scan for the whole batch: a per-id resolve would rescan every time.
+    std::map<uint32_t, uintptr_t> by_id = war_index(base);
+    for (size_t i = 0; i < ids.size(); i++) {
+        if (i) o += ",";
+        auto it = by_id.find(ids[i]);
+        uintptr_t w = it == by_id.end() ? 0 : it->second;
+        WarRec rec;
+        bool ok = war_read(w, rec);
+        o += "{\"war_id\":" + jnum((int64_t)ids[i]) +
+             ",\"present\":" + jbool(ok && rec.id == ids[i]);
+        if (ok && rec.id == ids[i]) {
+            o += ",\"ended\":" + jbool(rec.ended);
+            o += ",\"attacker_won\":" + jbool(rec.attacker_won);
+            o += ",\"defender_won\":" + jbool(rec.defender_won);
+            o += ",\"started_year\":" + jnum((int64_t)rec.start_year);
+            o += ",\"attackers\":[";
+            for (size_t k = 0; k < rec.attackers.size(); k++) {
+                if (k) o += ",";
+                o += jnum((int64_t)rec.attackers[k]);
+            }
+            o += "],\"defenders\":[";
+            for (size_t k = 0; k < rec.defenders.size(); k++) {
+                if (k) o += ",";
+                o += jnum((int64_t)rec.defenders[k]);
+            }
+            o += "]";
+        } else {
+            o += ",\"ended\":null,\"attacker_won\":null,\"defender_won\":null";
+        }
+        o += "}";
     }
     o += "]";
     return o;
@@ -3385,6 +3730,13 @@ std::string obs_candidates_json(uintptr_t base, uint32_t cid, uintptr_t cptr,
     int_arr("owned_science_fleets", sci, first);
     int_arr("owned_construction_fleets", ctor, first);
     int_arr("owned_colony_fleets", colo, first);
+    {
+        std::vector<int64_t> own_ships;
+        for (const auto& f : ob.fleets) {
+            for (const auto& s : f.ships) own_ships.push_back((int64_t)s.ship_id);
+        }
+        int_arr("owned_ships", own_ships, first);
+    }
     int_arr("visible_fleets", fleet_ids, first);
     std::vector<int64_t> foreign_fleet_ids;
     for (const auto& f : ob.foreign_fleets) foreign_fleet_ids.push_back(f.fleet_id);
@@ -3987,6 +4339,7 @@ std::string build_observation_object(uint64_t base, uint32_t cid, const AiState&
         o += ",\"galaxy\":" + obs_galaxy_json(ob);
         o += ",\"market\":" + obs_market_json(ob);
         o += ",\"diplomacy\":" + obs_diplomacy_json(ob);
+        o += ",\"war\":" + obs_war_json((uintptr_t)base, st.cptr);
         o += ",\"events\":" + obs_events_json(ob);
         o += ",\"empire_config\":" + empire_config_json((uintptr_t)base, st.cptr);
         o += ",\"leaders\":" + leaders_json((uintptr_t)base, st.cptr);
@@ -4000,7 +4353,7 @@ std::string build_observation_object(uint64_t base, uint32_t cid, const AiState&
         o += ",\"candidates\":" + obs_candidates_json((uintptr_t)base, cid, st.cptr, ob, areas);
         o += ",\"planning\":" + planning_json(areas, ob);
     } else {
-        o += ",\"resources\":{},\"research\":{},\"mask\":{},\"planets\":[],\"world_planets\":[],\"fleets\":[],\"foreign_fleets\":[],\"galaxy\":{\"known_systems\":[],\"systems\":[]},\"market\":{\"resources\":[],\"monthly_trades\":[]},\"diplomacy\":{\"known_countries\":[]},\"events\":{\"popup\":false,\"open_windows\":[]},\"intel\":{},\"candidates\":{}";
+        o += ",\"resources\":{},\"research\":{},\"mask\":{},\"planets\":[],\"world_planets\":[],\"fleets\":[],\"foreign_fleets\":[],\"galaxy\":{\"known_systems\":[],\"systems\":[]},\"market\":{\"resources\":[],\"monthly_trades\":[]},\"diplomacy\":{\"known_countries\":[]},\"war\":{\"at_war\":false,\"count\":0,\"wars\":[]},\"events\":{\"popup\":false,\"open_windows\":[]},\"intel\":{},\"candidates\":{}";
     }
     o += "}";
     return o;
@@ -5818,7 +6171,109 @@ std::string controller_handle_observe(const std::string& req_json) {
         AiState st = read_ai_state(m.base, cids[i]);
         o += build_observation_object(m.base, cids[i], st, false);
     }
-    o += "]}";
+    o += "],\"tracked_wars\":";
+    std::vector<uint32_t> war_ids;
+    parse_id_list("war_ids", j, war_ids);
+    o += obs_tracked_wars_json(m.base, war_ids);
+    o += "}";
+    return o;
+}
+
+// Lightweight fleet-only observation for per-day combat sampling.  Skips the
+// planets/world_planets/candidates/planning/intel/diplomacy payloads built by
+// OP_OBSERVE, which are irrelevant to combat tracking and dominate tick time.
+std::string controller_handle_observe_fleets(const std::string& req_json) {
+    J root;
+    std::string perr;
+    const J* j = nullptr;
+    if (!req_json.empty()) {
+        if (!parse_json(req_json, root, perr)) return err_json("bad_json");
+        j = &root;
+    }
+    GameMeta m = read_gmeta();
+    if (!m.in_game) return err_json("not_in_game");
+    std::vector<uint32_t> cids;
+    if (!parse_country_list(j, cids)) {
+        std::lock_guard<std::mutex> lk(g_mu);
+        for (const auto& kv : g_cfg) cids.push_back(kv.first);
+    }
+    std::sort(cids.begin(), cids.end());
+    uintptr_t base = (uintptr_t)m.base;
+    std::map<uint32_t, uint32_t> fleet_system;
+    {
+        std::vector<Slot> sslots = scan_db(base, RVA_SYSTEM_DB, 131072);
+        for (const Slot& sl : sslots) {
+            uintptr_t p = sl.ptr;
+            uint32_t sid = u32(p + 0x08) & 0xFFFFFFU;
+            if (sid == 0xFFFFFFU) continue;
+            auto fids = read_ref_array(p + 0x1038);
+            for (uint32_t fid : fids) fleet_system.emplace(fid, sid);
+        }
+    }
+    std::string o = "{\"ok\":true,\"day\":" + jnum(m.day) + ",\"countries\":[";
+    for (size_t ci = 0; ci < cids.size(); ci++) {
+        if (ci) o += ",";
+        uint32_t cid = cids[ci];
+        ObsBundle ob;
+        uint32_t raw = 0;
+        uintptr_t cptr = find_country(base, cid, &raw);
+        if (valid_ptr(cptr)) {
+            uintptr_t fdata = (uintptr_t)u64(cptr + 0x2C80);
+            uint32_t fn = u32(cptr + 0x2C8C);
+            if (valid_ptr(fdata) && fn > 0 && fn < 20000) {
+                std::vector<uint8_t> fraw((size_t)fn * 0x20);
+                if (rd(fdata, fraw.data(), fraw.size())) {
+                    for (uint32_t k = 0; k < fn; k++) {
+                        uint32_t fid = 0;
+                        memcpy(&fid, fraw.data() + k * 0x20 + 8, 4);
+                        fid &= 0xFFFFFFU;
+                        if (fid == 0xFFFFFFU) continue;
+                        uintptr_t fp = slot_obj(base, RVA_FLEET_DB, fid);
+                        if (!fp) continue;
+                        ObsFleet of;
+                        of.fleet_id = fid;
+                        of.owner_id = cid;
+                        of.is_own = true;
+                        of.class_id = u8(fp + 0x1278);
+                        of.class_key = ship_class_key(of.class_id);
+                        of.military_power = (double)i64(fp + 0x308) / 100000.0;
+                        uint32_t sc = u32(fp + 0x32C);
+                        of.ship_count = sc < 100000 ? sc : 0;
+                        of.template_id = u32(fp + 0x3D0) & 0xFFFFFFU;
+                        of.name_key = sstr(fp + 0x408);
+                        uint32_t st = u32(fp + 0x460);
+                        of.stance = st < 3 ? (int)st : -1;
+                        of.in_combat = fleet_in_combat(fp);
+                        of.combat = collect_combat_stats(fp);
+                        {
+                            auto ship_ids = read_ref_array(fp + 0x320);
+                            if (ship_ids.size() > 512) ship_ids.resize(512);
+                            for (uint32_t ship_id : ship_ids) {
+                                uintptr_t sp = slot_obj(base, RVA_SHIP_DB, ship_id & 0xFFFFFFU);
+                                ObsShip os;
+                                os.ship_id = ship_id & 0xFFFFFFU;
+                                if (sp) {
+                                    uint32_t dref = u32(sp + 0x9B0);
+                                    if (dref != 0xFFFFFFFFU) os.design_id = dref & 0xFFFFFFU;
+                                }
+                                of.ships.push_back(os);
+                            }
+                        }
+                        auto it = fleet_system.find(fid);
+                        if (it != fleet_system.end()) of.system_id = it->second;
+                        fill_fleet_kinematics(fp, of);
+                        ob.fleets.push_back(std::move(of));
+                    }
+                }
+            }
+        }
+        o += "{\"country_id\":" + jnum(cid) + ",\"fleets\":" + obs_fleets_json(ob) + "}";
+    }
+    o += "],\"tracked_wars\":";
+    std::vector<uint32_t> war_ids;
+    parse_id_list("war_ids", j, war_ids);
+    o += obs_tracked_wars_json(base, war_ids);
+    o += "}";
     return o;
 }
 

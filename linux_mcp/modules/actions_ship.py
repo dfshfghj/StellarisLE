@@ -432,7 +432,7 @@ def _set_design_name(link, design, name):
         pass
 
 
-def _apply_design_edits(link, base, design, slots_json, cores_json):
+def _apply_design_edits(link, base, design, slots_json, cores_json, core_ptrs=None):
     stage = _stage0(link, design)
     if not stage:
         raise ObsError("The design has no growth stage")
@@ -497,6 +497,22 @@ def _apply_design_edits(link, base, design, slots_json, cores_json):
         if cores[hit] != comp:
             link._write(data + hit * 8, comp.to_bytes(8, "little"))
             changes += 1
+    for comp in (core_ptrs or []):
+        comp = int(comp)
+        if comp < 0x10000:
+            continue
+        cset = util.u64(link, comp + COMP_SET)
+        data, cores = _cores(link, stage)
+        hit = -1
+        for i, c in enumerate(cores):
+            if util.u64(link, c + COMP_SET) == cset:
+                hit = i
+                break
+        if hit < 0 or not data:
+            raise ObsError(f"This hull has no required slot for component @{comp:x}")
+        if cores[hit] != comp:
+            link._write(data + hit * 8, comp.to_bytes(8, "little"))
+            changes += 1
     try:
         link.invoke(FN_STAGE_UPDATE_RES, stage)
     except ObsError:
@@ -504,7 +520,7 @@ def _apply_design_edits(link, base, design, slots_json, cores_json):
     return changes
 
 
-def _post_design(link, base, source, name, slots_json, cores_json, is_new):
+def _post_design(link, base, source, name, slots_json, cores_json, is_new, core_ptrs=None):
     country = util.country_ptr(link)
     cid = util.u32(link, country + 0x20)
     with engine.EngineCommand(link, "create_or_update_ship_design") as cmd:
@@ -514,7 +530,7 @@ def _post_design(link, base, source, name, slots_json, cores_json, is_new):
         link._write(copy + 0x10, (0xFFFFFFFF).to_bytes(4, "little"))
         if name:
             _set_design_name(link, copy, name)
-        changes = _apply_design_edits(link, base, copy, slots_json, cores_json)
+        changes = _apply_design_edits(link, base, copy, slots_json, cores_json, core_ptrs)
         try:
             link.invoke(FN_DESIGN_CALC_LONG_NAME, copy)
         except ObsError:

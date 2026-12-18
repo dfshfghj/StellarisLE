@@ -21,11 +21,12 @@
 | 17 | `OP_CONTROLLER_SUBMIT` | JSON `{"request_id":N,"actions":[...]}` -> 提交策略动作 |
 | 18 | `OP_TRACE_QUERY` | JSON `{"clear","type","limit","enable"}` |
 | 19 | `OP_RECEIPTS_QUERY` | JSON `{"request_id"?}` -> 动作/命令回执 |
-| 20 | `OP_ACTION_CATALOG` | JSON `{}` -> 82 个动作及参数语义/成熟度 |
+| 20 | `OP_ACTION_CATALOG` | JSON `{}` -> 88 个动作及参数语义/成熟度 |
 | 21 | `OP_TRAJECTORY_QUERY` | JSON `{"clear","type","limit","enable","file"}` |
 | 22 | `OP_ENV_RESET` | JSON `{"episode_id"?,"clear_controllers","clear_trace","clear_trajectory"}` |
 | 23 | `OP_CANDIDATES` | JSON `{"country_id":0}` -> candidate providers |
 | 24 | `OP_SAVEGAME` | JSON `{"name":"demo"}` -> 进程内异步入队保存 |
 | 25 | `OP_LOADSAVE` | JSON `{"path":"save games/.../x.sav","wait_ms":0}` -> 进程内读档 |
+| 26 | `OP_OBSERVE_FLEETS` | JSON `{"country_ids":[1,2]}` -> 舰队观察 |
 
 ActionResult、Observation、Candidates 字段和动作参数表见[`API.md`](API.md).

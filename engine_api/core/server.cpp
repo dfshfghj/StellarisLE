@@ -270,6 +270,12 @@ void handle_conn(int fd) {
                 resp.assign(js.begin(), js.end());
                 break;
             }
+            case OP_OBSERVE_FLEETS: {
+                std::string js = controller_handle_observe_fleets(
+                    std::string((const char*)req.data(), req.size()));
+                resp.assign(js.begin(), js.end());
+                break;
+            }
             default:
                 st = ST_UNKNOWN_OP;
                 break;

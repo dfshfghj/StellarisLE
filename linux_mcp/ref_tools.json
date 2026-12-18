@@ -108,6 +108,24 @@
   "description": "Orders a player fleet to follow another fleet (native CFollowFleetCommand); attack=true engages the target when it catches up. The game's own order check decides whether it is allowed."
  },
  {
+  "name": "stellaris_fleet_jump_drive",
+  "method": "fleet_jump_drive",
+  "kind": "action",
+  "description": "Jumps a player fleet straight to a star system (native CJumpDriveFleetOrder queued on CQueueFleetsOrderCommand), skipping the hyperlane path. The engine refuses the order when the fleet has no jump drive, the drive is still recharging or the target lies beyond the fleet's jump range; the fleet then stays where it was, so keep a normal move as the fallback. Cooldown and range show in stellaris_get_fleets (has_jump_drive / jump_range / in_ftl)."
+ },
+ {
+  "name": "stellaris_fleet_emergency_ftl",
+  "method": "fleet_emergency_ftl",
+  "kind": "action",
+  "description": "Forces a fighting player fleet out of combat with emergency FTL (native CFleetCombatEmergencyFTLCommand): it flees to a random safe system and arrives damaged. Only valid while the fleet is actually in combat, so treat a refusal as 'the fight is not lost yet'."
+ },
+ {
+  "name": "stellaris_fleet_set_cloaking",
+  "method": "fleet_set_cloaking",
+  "kind": "action",
+  "description": "Turns fleet cloaking on or off (native CActivateFleetCloakingCommand / CDeactivateFleetCloakingCommand). A cloaked fleet is hidden from other empires until it fires. Refused without a cloaking module or while the fleet is in combat; the current state shows as cloaked in stellaris_get_fleets."
+ },
+ {
   "name": "stellaris_set_fleet_stance",
   "method": "set_fleet_stance",
   "kind": "action",
@@ -658,5 +676,59 @@
   "method": "demolish_district",
   "kind": "action",
   "description": "Demolishes one district of a type on a planet (native CDestroyDistrictCommand). Refused with the game's reason when the game does not allow it."
+ } ,
+ {
+  "name": "stellaris_split_fleet",
+  "method": "split_fleet",
+  "kind": "action",
+  "description": "Splits ships off a fleet into a new fleet. The engine has no single split command, so this posts CCreateFleetCommand for the first ship and CMoveShipsToFleetCommand for the rest, and returns the new fleet id when it is immediately visible."
+ },
+ {
+  "name": "stellaris_move_ships_to_fleet",
+  "method": "move_ships_to_fleet",
+  "kind": "action",
+  "description": "Moves ships into an existing fleet via CMoveShipsToFleetCommand."
+ },
+ {
+  "name": "stellaris_create_fleet",
+  "method": "create_fleet",
+  "kind": "action",
+  "description": "Creates a one-ship fleet from an existing ship via CCreateFleetCommand."
+ },
+ {
+  "name": "stellaris_merge_fleets",
+  "method": "merge_fleets",
+  "kind": "action",
+  "description": "Merges fleets in the same system into one via CMergeFleetsCommand."
+ },
+ {
+  "name": "stellaris_fly_fleet_to_coordinates",
+  "method": "fly_fleet_to_coordinates",
+  "kind": "action",
+  "description": "Moves a fleet to raw in-system coordinates (CFixedPoint x100000) via CFleetFlyToCoordinatesCommand."
+ },
+ {
+  "name": "stellaris_return_fleet",
+  "method": "return_fleet",
+  "kind": "action",
+  "description": "Orders fleets home to repair/refit via CReturnFleetOrder queued on CQueueFleetsOrderCommand."
+ },
+ {
+  "name": "stellaris_set_fleet_ground_support_stance",
+  "method": "set_fleet_ground_support_stance",
+  "kind": "action",
+  "description": "Sets a fleet's orbital bombardment stance via CSetFleetGroundSupportStanceCommand."
+ },
+ {
+  "name": "stellaris_hire_and_assign_leader",
+  "method": "hire_and_assign_leader",
+  "kind": "action",
+  "description": "Hires a leader candidate and assigns it in one command via CHireAndAssignLeaderCommand."
+ },
+ {
+  "name": "stellaris_get_war_status",
+  "method": "get_war_status",
+  "kind": "read",
+  "description": "Reports the player's wars: side (attacker/defender), our war exhaustion and every opponent's exhaustion, read from CWar through the live relations. Use it as the win/loss signal in war episodes."
  }
 ]

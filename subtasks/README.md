@@ -24,6 +24,9 @@ subtasks/
     config.py / run.py     # 参数与 runner
     render.py              # trajectory JSONL -> GIF/MP4/PNG 可视化
     README.md
+  fleet_war/               # 舰队指挥战争子任务（只管舰队，不管经济）
+    config.py / run.py / policy.py
+    README.md
 ```
 
 ## 新增子任务

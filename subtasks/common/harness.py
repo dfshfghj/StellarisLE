@@ -23,6 +23,8 @@ class GameSession:
         self.speed = int(speed)
         self.echo_console = echo_console
         self.cur_day = int(self.ec.hello().get("game_day", 0))
+        # Wars replayed through ``observe(war_ids=...)``; refilled by every observe().
+        self.last_tracked_wars: list[dict] = []
 
     def log(self, *args: Any) -> None:
         print(*args, flush=True)
@@ -94,15 +96,31 @@ class GameSession:
                 break
         return self.cur_day
 
-    def observe(self, country_ids: Iterable[int]) -> dict[int, dict]:
+    def observe(self, country_ids: Iterable[int], war_ids=None) -> dict[int, dict]:
         ids = list(country_ids)
-        res = self.ec.observe(ids)
+        res = self.ec.observe(ids, war_ids=war_ids)
+        self.last_tracked_wars = res.get("tracked_wars") or []
         cs = res.get("countries") or []
         out = {int(o.get("country_id")): o for o in cs if o.get("country_id") is not None}
         for cid in ids:
             if cid not in out:
                 try:
                     rr = self.ec.observe([cid]).get("countries") or []
+                    if rr:
+                        out[cid] = rr[0]
+                except Exception:
+                    pass
+        return out
+
+    def observe_fleets(self, country_ids: Iterable[int]) -> dict[int, dict]:
+        ids = list(country_ids)
+        res = self.ec.observe_fleets(ids)
+        cs = res.get("countries") or []
+        out = {int(o.get("country_id")): o for o in cs if o.get("country_id") is not None}
+        for cid in ids:
+            if cid not in out:
+                try:
+                    rr = self.ec.observe_fleets([cid]).get("countries") or []
                     if rr:
                         out[cid] = rr[0]
                 except Exception:

@@ -566,6 +566,49 @@ void install_policies(ActionRegistry& reg) {
             Dirty(r, DIRTY_TASKS, INVALID_ID);
             Task(r, TASK_FLEET_ORDER, cid, INVALID_ID, INVALID_ID, "return_fleet");
         });
+    set(83, STATUS_QUEUED, {{DIRTY_FLEETS, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t cid = U(ps, 0);
+            Dirty(r, DIRTY_FLEETS, INVALID_ID);
+            Dirty(r, DIRTY_TASKS, INVALID_ID);
+            r.add_entity(ENTITY_COUNTRY, cid, ENTITY_UPDATED);
+        });
+    set(84, STATUS_QUEUED, {{DIRTY_FLEETS, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t fid = U(ps, 1);
+            Dirty(r, DIRTY_FLEETS, fid);
+            Dirty(r, DIRTY_TASKS, INVALID_ID);
+            r.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
+        });
+    set(85, STATUS_QUEUED, {{DIRTY_FLEETS, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t fid = U(ps, 1);
+            Dirty(r, DIRTY_FLEETS, fid);
+            Dirty(r, DIRTY_TASKS, INVALID_ID);
+            r.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
+        });
+    set(86, STATUS_QUEUED, {{DIRTY_FLEETS, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t fid = U(ps, 1);
+            Dirty(r, DIRTY_FLEETS, fid);
+            Dirty(r, DIRTY_TASKS, INVALID_ID);
+            Task(r, TASK_FLEET_ORDER, U(ps, 0), fid, INVALID_ID, "fleet_jump_drive");
+            r.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
+        });
+    set(87, STATUS_APPLIED, {{DIRTY_FLEETS, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t fid = U(ps, 1);
+            Dirty(r, DIRTY_FLEETS, fid);
+            Dirty(r, DIRTY_TASKS, INVALID_ID);
+            Task(r, TASK_FLEET_ORDER, U(ps, 0), fid, INVALID_ID, "fleet_emergency_ftl");
+            r.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
+        });
+    set(88, STATUS_APPLIED, {{DIRTY_FLEETS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t fid = U(ps, 1);
+            Dirty(r, DIRTY_FLEETS, fid);
+            r.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
+        });
 
     // ---- colony operations --------------------------------------------------
     set(77, STATUS_APPLIED, {{DIRTY_PLANETS, INVALID_ID}}, nullptr);
@@ -629,6 +672,9 @@ ParamMeta meta_for(uint32_t id, const char* n) {
         return v("entity_ref", prov, "fleet");
     }
     if (strcmp(n, "fleet_ids") == 0) return v("entity_set", "owned_fleets", "fleet");
+    if (strcmp(n, "ship_ids") == 0) return v("entity_set", "owned_ships", "ship");
+    if (strcmp(n, "name") == 0 && (id == 83 || id == 84 || id == 85))
+        return v("text", "", "", "", "", "\"\"", true);
     if (strcmp(n, "target_fleet_id") == 0) return v("entity_ref", "visible_fleets", "fleet");
     if (strcmp(n, "system_id") == 0) {
         const char* prov = "known_systems";
@@ -772,7 +818,7 @@ ParamMeta meta_for(uint32_t id, const char* n) {
 }
 
 void install_semantics(ActionRegistry& reg) {
-    for (uint32_t id = 1; id <= 82; id++) {
+    for (uint32_t id = 1; id <= 88; id++) {
         ActionDef* d = reg.find_mut(id);
         if (!d) continue;
         for (size_t i = 0; i < d->params.size(); i++) {

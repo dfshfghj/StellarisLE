@@ -49,6 +49,7 @@ enum Op : uint16_t {
     // In-process save / load (keep one engine resident and switch states without restarting).
     OP_SAVEGAME = 24,
     OP_LOADSAVE = 25,
+    OP_OBSERVE_FLEETS = 26,
 };
 
 enum Status : uint16_t {

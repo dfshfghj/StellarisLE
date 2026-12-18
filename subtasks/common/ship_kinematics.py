@@ -13,10 +13,16 @@ from linux_mcp.modules import util as fut  # noqa: E402
 
 FLEET_DB_RVA = 0x572D078
 SHIP_DB_RVA = 0x5732980
+SHIP_DESIGN_DB_RVA = 0x5733AD0
 FLEET_ID_OFF = 0x30
 SHIP_ID_OFF = 0x18
 FLEET_SHIPS = 0x320
 FLEET_SHIP_COUNT = 0x32C
+SHIP_DESIGN_REF = 0x9B0
+DESIGN_ID = 0x10
+DESIGN_STAGE = 0x20
+STAGE_SHIP_SIZE = 0x8
+SHIP_SIZE_KEY = 0x20
 SHIP_COORD_OFF = 0xA10
 SHIP_COORD_BLOCK = 0x50
 FP_SCALE = 100000.0
@@ -29,6 +35,8 @@ class ShipKinematicsReader:
         self._db_cache: dict[int, tuple[int, int]] = {}
         self._fleet_ptrs: dict[int, int] = {}
         self._ship_ptrs: dict[int, int] = {}
+        self._design_ptrs: dict[int, int] = {}
+        self._design_info: dict[int, tuple[int, str]] = {}
 
     def _base_addr(self) -> int:
         if self._base is None:
@@ -78,6 +86,180 @@ class ShipKinematicsReader:
             self._ship_ptrs[raw] = p
         return p
 
+    def _resolve_many(self, cache: dict[int, int], db_rva: int,
+                      raw_ids: list[int], id_off: int) -> None:
+        missing = sorted({int(r) for r in raw_ids if int(r) not in cache})
+        if not missing:
+            return
+        arr, cap = self._db_slots(db_rva)
+        link = self.link
+        valid = []
+        specs = []
+        for raw in missing:
+            idx = raw & 0xFFFFFF
+            if arr and idx < cap:
+                specs.append((arr + idx * 16 + 8, 8))
+                valid.append((raw, idx))
+            else:
+                cache[raw] = 0
+        ptrs = link.read_many(specs) if specs else []
+        checks = []
+        check_specs = []
+        for (raw, idx), b in zip(valid, ptrs):
+            p = int.from_bytes(b, "little") if b and len(b) >= 8 else 0
+            if 0x10000 < p < 0x7FFFFFFFFFFF:
+                check_specs.append((p + id_off, 4))
+                checks.append((raw, idx, p))
+            else:
+                cache[raw] = 0
+        ids = link.read_many(check_specs) if check_specs else []
+        for (raw, idx, p), b in zip(checks, ids):
+            idv = int.from_bytes(b, "little") & 0xFFFFFF if b and len(b) >= 4 else -1
+            cache[raw] = p if idv == idx else 0
+
+    def _design_info_from_ref(self, dref: int) -> tuple[int, str]:
+        """Resolve a CShipDesign ref to (design_id, ship_size key), cached."""
+        dref = int(dref) & 0xFFFFFFFF
+        if dref in self._design_info:
+            return self._design_info[dref]
+        did, size = 0, ""
+        try:
+            dp = self._design_ptrs.get(dref, 0)
+            if not dp:
+                dp = self._resolve(SHIP_DESIGN_DB_RVA, dref, DESIGN_ID)
+                self._design_ptrs[dref] = dp
+            if dp:
+                link = self.link
+                did = int.from_bytes(link.read_bytes(dp + DESIGN_ID, 4), "little") & 0xFFFFFF
+                stage = int.from_bytes(link.read_bytes(dp + DESIGN_STAGE, 8), "little")
+                if 0x10000 < stage < 0x7FFFFFFFFFFF:
+                    sz = int.from_bytes(link.read_bytes(stage + STAGE_SHIP_SIZE, 8), "little")
+                    if 0x10000 < sz < 0x7FFFFFFFFFFF:
+                        size = link._string(sz + SHIP_SIZE_KEY)
+        except Exception:
+            pass
+        self._design_info[dref] = (did, size)
+        return did, size
+
+    @staticmethod
+    def _ship_from_block(raw: int, blk: bytes) -> dict | None:
+        if not blk or len(blk) < 0x48:
+            return None
+        x_raw = int.from_bytes(blk[0x08:0x10], "little", signed=True)
+        y_raw = int.from_bytes(blk[0x10:0x18], "little", signed=True)
+        z_raw = int.from_bytes(blk[0x18:0x20], "little", signed=True)
+        origin = int.from_bytes(blk[0x20:0x24], "little", signed=False)
+        speed_raw = int.from_bytes(blk[0x28:0x30], "little", signed=True)
+        fx_raw = int.from_bytes(blk[0x30:0x38], "little", signed=True)
+        fy_raw = int.from_bytes(blk[0x38:0x40], "little", signed=True)
+        rot_raw = int.from_bytes(blk[0x40:0x48], "little", signed=True)
+        x = x_raw / FP_SCALE
+        y = y_raw / FP_SCALE
+        z = z_raw / FP_SCALE
+        speed = speed_raw / FP_SCALE
+        fx = fx_raw / FP_SCALE
+        fy = fy_raw / FP_SCALE
+        fn = math.hypot(fx, fy)
+        if fn > 1e-6:
+            fx /= fn
+            fy /= fn
+        else:
+            fx, fy = 1.0, 0.0
+        return {
+            "ship_id": int(raw),
+            "x": round(x, 3),
+            "y": round(y, 3),
+            "z": round(z, 3),
+            "origin": int(origin),
+            "speed": round(speed, 3),
+            "vx": round(fx * speed, 3),
+            "vy": round(fy * speed, 3),
+            "vz": 0.0,
+            "forward_x": round(fx, 4),
+            "forward_y": round(fy, 4),
+            "forward_z": 0.0,
+            "rotation": round(rot_raw / FP_SCALE, 4),
+            "heading_deg": round(math.degrees(math.atan2(fy, fx)), 2),
+        }
+
+    def read_many_fleets(self, fleet_ids: list[int]) -> dict[int, list[dict]]:
+        """Batch-read kinematics for many fleets with a handful of bridge round-trips.
+
+        Each day needs 1 readmany for fleet heads, 1 for ship-id arrays, 1 for
+        coordinate blocks (plus a one-off resolution pass for new fleets/ships).
+        """
+        try:
+            link = self.link
+            fids = sorted({int(f) for f in fleet_ids})
+            if not fids:
+                return {}
+            self._resolve_many(self._fleet_ptrs, FLEET_DB_RVA, fids, FLEET_ID_OFF)
+            fp_specs = []
+            fp_keys = []
+            for fid in fids:
+                fp = self._fleet_ptrs.get(fid, 0)
+                if fp:
+                    fp_specs.append((fp + FLEET_SHIPS, 16))
+                    fp_keys.append(fid)
+            heads = link.read_many(fp_specs) if fp_specs else []
+            arr_specs = []
+            arr_keys = []
+            for fid, head in zip(fp_keys, heads):
+                if not head or len(head) < 16:
+                    continue
+                data = int.from_bytes(head[0:8], "little")
+                n = int.from_bytes(head[12:16], "little", signed=True)
+                if 0x10000 < data < 0x7FFFFFFFFFFF and 0 < n < 256:
+                    arr_specs.append((data, n * 4))
+                    arr_keys.append((fid, n))
+            arrays = link.read_many(arr_specs) if arr_specs else []
+            fleet_raws: dict[int, list[int]] = {}
+            all_raws = []
+            for (fid, n), raw_bytes in zip(arr_keys, arrays):
+                if not raw_bytes or len(raw_bytes) < n * 4:
+                    continue
+                raws = []
+                for i in range(n):
+                    raw = int.from_bytes(raw_bytes[i * 4:i * 4 + 4], "little") & 0xFFFFFF
+                    if raw != 0xFFFFFF:
+                        raws.append(raw)
+                if raws:
+                    fleet_raws[fid] = raws
+                    all_raws.extend(raws)
+            self._resolve_many(self._ship_ptrs, SHIP_DB_RVA, all_raws, SHIP_ID_OFF)
+            coord_specs = []
+            dref_specs = []
+            coord_keys = []
+            for fid, raws in fleet_raws.items():
+                for raw in raws:
+                    sp = self._ship_ptrs.get(raw, 0)
+                    if sp:
+                        coord_specs.append((sp + SHIP_COORD_OFF, SHIP_COORD_BLOCK))
+                        dref_specs.append((sp + SHIP_DESIGN_REF, 4))
+                        coord_keys.append((fid, raw))
+            blocks = link.read_many(coord_specs) if coord_specs else []
+            drefs = link.read_many(dref_specs) if dref_specs else []
+            out: dict[int, list[dict]] = {fid: [] for fid in fids}
+            for (fid, raw), blk, dref_b in zip(coord_keys, blocks, drefs):
+                ship = self._ship_from_block(raw, blk)
+                if not ship:
+                    continue
+                dref = int.from_bytes(dref_b, "little") if dref_b and len(dref_b) >= 4 else 0xFFFFFFFF
+                if dref != 0xFFFFFFFF:
+                    did, size = self._design_info_from_ref(dref)
+                    ship["design_id"] = did
+                    ship["ship_size"] = size
+                out.setdefault(fid, []).append(ship)
+            return out
+        except Exception:
+            out: dict[int, list[dict]] = {}
+            for fid in fleet_ids:
+                try:
+                    out[int(fid)] = self.read_fleet_ships(int(fid))
+                except Exception:
+                    out[int(fid)] = []
+            return out
+
     def read_fleet_ships(self, fleet_id: int) -> list[dict]:
         try:
             link = self.link
@@ -125,7 +307,7 @@ class ShipKinematicsReader:
                     fy /= fn
                 else:
                     fx, fy = 1.0, 0.0
-                out.append({
+                rec = {
                     "ship_id": int(raw),
                     "x": round(x, 3),
                     "y": round(y, 3),
@@ -140,7 +322,16 @@ class ShipKinematicsReader:
                     "forward_z": 0.0,
                     "rotation": round(rot_raw / FP_SCALE, 4),
                     "heading_deg": round(math.degrees(math.atan2(fy, fx)), 2),
-                })
+                }
+                try:
+                    dref = int.from_bytes(link.read_bytes(sp + SHIP_DESIGN_REF, 4), "little")
+                    if dref != 0xFFFFFFFF:
+                        did, size = self._design_info_from_ref(dref)
+                        rec["design_id"] = did
+                        rec["ship_size"] = size
+                except Exception:
+                    pass
+                out.append(rec)
             return out
         except Exception:
             return []

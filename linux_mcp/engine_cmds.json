@@ -79,6 +79,17 @@
     },
     "isvalid_rva": 70373728
   },
+  "activate_fleet_cloaking_command": {
+    "class": "CActivateFleetCloakingCommand",
+    "factory_rva": 36642640,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28
+      }
+    },
+    "isvalid_rva": 36599072
+  },
   "activate_relic_command": {
     "class": "CActivateRelicCommand",
     "factory_rva": 36449088,
@@ -2548,6 +2559,17 @@
       }
     },
     "isvalid_rva": 36526720
+  },
+  "fleet_combat_emergency_ftl_command": {
+    "class": "CFleetCombatEmergencyFTLCommand",
+    "factory_rva": 30070240,
+    "fields": {
+      "fleet": {
+        "kind": "ref<CFleet>",
+        "off": 28
+      }
+    },
+    "isvalid_rva": 36548432
   },
   "fleet_fly_to_coordinates": {
     "class": "CFleetFlyToCoordinatesCommand",

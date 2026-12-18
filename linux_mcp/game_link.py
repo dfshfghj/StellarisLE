@@ -265,6 +265,34 @@ class GameLink:
                 break
         return bytes(out[:size])
 
+    def read_many(self, specs, chunk=128):
+        """Batch-read many (addr, size) specs using the bridge's `readmany` command.
+
+        Returns a list of bytes (or None for unreadable entries), in input order.
+        """
+        specs = [(int(a), int(sz)) for a, sz in specs]
+        out = []
+        for i in range(0, len(specs), chunk):
+            part = specs[i:i + chunk]
+            cmd = "readmany " + " ".join(f"{a:x}:{sz}" for a, sz in part)
+            text = self.raw(cmd)
+            if text.startswith("err"):
+                raise ObsError(text)
+            lines = text.splitlines()
+            for j in range(len(part)):
+                if j >= len(lines) or lines[j].startswith("!"):
+                    out.append(None)
+                    continue
+                parts = lines[j].split()
+                if len(parts) < 2:
+                    out.append(None)
+                    continue
+                try:
+                    out.append(bytes.fromhex(parts[1]))
+                except ValueError:
+                    out.append(None)
+        return out
+
     def db(self, name):
         if name not in DBS:
             raise ValueError(f"unknown database '{name}'; choose from {', '.join(DBS)}")

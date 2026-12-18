@@ -6,6 +6,7 @@ import sys
 
 REGISTRY = {
     "combat": "subtasks.combat.run",
+    "fleet_war": "subtasks.fleet_war.run",
 }
 
 
