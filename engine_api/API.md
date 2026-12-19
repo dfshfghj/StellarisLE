@@ -4,7 +4,7 @@
 动作请求格式为 `{"action":"<name>","params":{...}}` 或 `{"action_id":N,"params":[...]}`，
 Controller 侧动作使用同一格式。
 
-## 同步动作（88 个）
+## 同步动作（97 个）
 
 参数类型：`u32`、`i64`、`str`、`u32[]`、`str[]`。
 默认状态：`QUEUED` 表示提交到引擎队列异步执行，`APPLIED` 表示命令调用后立即视为应用。
@@ -99,6 +99,15 @@ Controller 侧动作使用同一格式。
 | 86 | `fleet_jump_drive` | country_id:u32, fleet_id:u32, system_id:u32, queue:u32 | QUEUED | Jump a fleet to a system (`CJumpDriveFleetOrder`; engine checks drive, cooldown, range) |
 | 87 | `fleet_emergency_ftl` | country_id:u32, fleet_id:u32 | APPLIED | Force a fighting fleet out with emergency FTL (`CFleetCombatEmergencyFTLCommand`) |
 | 88 | `fleet_set_cloaking` | country_id:u32, fleet_id:u32, enabled:u32 | APPLIED | Toggle fleet cloaking (`CActivateFleetCloakingCommand` / `CDeactivateFleetCloakingCommand`) |
+| 89 | `build_mining_station` | country_id:u32, fleet_id:u32, planet_id:u32, queue:u32 | QUEUED | Build a mining station on a planet deposit (`CFleetBuildOrbitalStationCommand`, class 5) |
+| 90 | `build_research_station` | country_id:u32, fleet_id:u32, planet_id:u32, queue:u32 | QUEUED | Build a research station on a planet deposit (`CFleetBuildOrbitalStationCommand`, class 6) |
+| 91 | `leave_archaeological_site` | country_id:u32, site_id:u32 | APPLIED | Clear the excavator from an archaeological site (`CLeaveArchaeologicalSiteCommand`) |
+| 92 | `explore_astral_rift` | country_id:u32, fleet_id:u32, rift_id:u32, queue:u32 | QUEUED | Explore an astral rift (`CExploreAstralRiftFleetOrderCommand`) |
+| 93 | `cancel_research_special_project` | country_id:u32, project_id:i64 | APPLIED | Cancel research on a country special project (`CCancelResearchSpecialProjectCommand`) |
+| 94 | `dismantle_megastructure` | country_id:u32, megastructure_id:u32 | QUEUED | Start dismantling a megastructure (`CDismantleMegastructureCommand`) |
+| 95 | `abort_dismantle_megastructure` | country_id:u32, megastructure_id:u32 | QUEUED | Abort dismantling a megastructure (`CAbortDismantleMegastructureCommand`) |
+| 96 | `overclock_megastructure` | country_id:u32, megastructure_id:u32, overclock_key:str | APPLIED | Switch a megastructure to an overclock type (`CCountryOverclockMegaStructureCommand`) |
+| 97 | `megastructure_scripted_action` | country_id:u32, megastructure_id:u32, action_key:str, target_type:u32, target_id:u32 | APPLIED | Launch a megastructure scripted action (`CLaunchMegastructureScriptedActionCommand`) |
 
 ## 内部 C ABI
 

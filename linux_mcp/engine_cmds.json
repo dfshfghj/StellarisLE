@@ -782,6 +782,21 @@
     },
     "isvalid_rva": 36547872
   },
+  "cancel_research_special_project_command": {
+    "class": "CCancelResearchSpecialProjectCommand",
+    "factory_rva": 36424992,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28
+      },
+      "project": {
+        "kind": "u32",
+        "off": 32
+      }
+    },
+    "isvalid_rva": 36325824
+  },
   "cancel_research_technology_command": {
     "class": "CCancelResearchTechnologyCommand",
     "factory_rva": 36424752,
@@ -3276,6 +3291,25 @@
       }
     },
     "isvalid_rva": 40736400
+  },
+  "overclock_megastructure_command": {
+    "class": "CCountryOverclockMegaStructureCommand",
+    "factory_rva": 28018000,
+    "fields": {
+      "country": {
+        "kind": "ref<CCountry>",
+        "off": 28
+      },
+      "megastructure": {
+        "kind": "ref<CMegaStructure>",
+        "off": 32
+      },
+      "overclock": {
+        "kind": "ptr<COverclockType>",
+        "off": 40
+      }
+    },
+    "isvalid_rva": 36369712
   },
   "pass_resolution_command": {
     "class": "CPassResolutionCommand",

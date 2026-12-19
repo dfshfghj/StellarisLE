@@ -39,6 +39,10 @@ research_special_project fly_fleet_to_coordinates merge_fleets
 set_fleet_ground_support_stance hire_and_assign_leader activate_ascension_perk
 return_fleet create_fleet move_ships_to_fleet split_fleet
 fleet_jump_drive fleet_emergency_ftl fleet_set_cloaking
+build_mining_station build_research_station cancel_research_special_project
+leave_archaeological_site explore_astral_rift
+dismantle_megastructure abort_dismantle_megastructure
+overclock_megastructure megastructure_scripted_action
 """.split())
 
 _CLIENT = None

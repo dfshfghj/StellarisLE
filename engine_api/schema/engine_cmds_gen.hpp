@@ -184,6 +184,10 @@ static const Field F_cancel_fleets_contract_command[] = {
   {"country", 56u, 4u, 0u},
   {"fleet", 40u, 4u, 0u},
 };
+static const Field F_cancel_research_special_project_command[] = {
+  {"country", 28u, 4u, 0u},
+  {"project", 32u, 4u, 0u},
+};
 static const Field F_cancel_research_technology_command[] = {
   {"country", 28u, 4u, 0u},
   {"technology", 32u, 8u, 0u},
@@ -738,6 +742,11 @@ static const Field F_oppose_proposed_resolution_command[] = {
   {"country", 32u, 4u, 0u},
   {"force_valid_vote_command", 36u, 1u, 0u},
   {"resolution", 28u, 4u, 0u},
+};
+static const Field F_overclock_megastructure_command[] = {
+  {"country", 28u, 4u, 0u},
+  {"megastructure", 32u, 4u, 0u},
+  {"overclock", 40u, 8u, 0u},
 };
 static const Field F_pass_resolution_command[] = {
   {"resolution", 28u, 4u, 0u},
@@ -1387,6 +1396,7 @@ static const Spec SPECS[] = {
   {"cancel_contract_command", 0x431ca40u, 0x431c070u, F_cancel_contract_command, 4u},
   {"cancel_expansion_command", 0x1ab84b0u, 0x22aeff0u, F_cancel_expansion_command, 2u},
   {"cancel_fleets_contract_command", 0x1cad580u, 0x22dad20u, F_cancel_fleets_contract_command, 2u},
+  {"cancel_research_special_project_command", 0x22bcd20u, 0x22a49c0u, F_cancel_research_special_project_command, 2u},
   {"cancel_research_technology_command", 0x22bcc30u, 0x22a4450u, F_cancel_research_technology_command, 2u},
   {"cancel_terraformation", 0x1ab8780u, 0x22cfda0u, F_cancel_terraformation, 2u},
   {"capture_space_critter_command", 0x22f2330u, 0x22e98b0u, F_capture_space_critter_command, 4u},
@@ -1524,6 +1534,7 @@ static const Spec SPECS[] = {
   {"move_specimen_to_storage", 0x22cc230u, 0x22cb040u, F_move_specimen_to_storage, 2u},
   {"on_action_command", 0x22beb60u, 0x22ac930u, F_on_action_command, 3u},
   {"oppose_proposed_resolution_command", 0x26ddec0u, 0x26d9690u, F_oppose_proposed_resolution_command, 3u},
+  {"overclock_megastructure_command", 0x1ab8550u, 0x22af530u, F_overclock_megastructure_command, 3u},
   {"pass_resolution_command", 0x26dd950u, 0x26d8050u, F_pass_resolution_command, 1u},
   {"pass_resolution_type_command", 0x26dd990u, 0x26d8320u, F_pass_resolution_type_command, 2u},
   {"pausegame", 0x20ca700u, 0x20c9380u, F_pausegame, 3u},
@@ -1664,7 +1675,7 @@ static const Spec SPECS[] = {
   {"withdraw_proposed_resolution_command", 0x26de070u, 0x26dc030u, F_withdraw_proposed_resolution_command, 2u},
   {"writetochatbuffer", 0x3c7fc40u, 0x3c7f650u, F_writetochatbuffer, 3u},
 };
-static const uint32_t NSPECS = 316;
+static const uint32_t NSPECS = 318;
 
 inline const Spec* find(const char* name) {
     for (uint32_t i = 0; i < NSPECS; i++) {

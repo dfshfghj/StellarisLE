@@ -169,6 +169,122 @@ ActionResult action_build_megastructure(uintptr_t base, const std::vector<Param>
     return ok_res("Build order posted");
 }
 
+ActionResult action_dismantle_megastructure_common(uintptr_t base,
+                                                  const std::vector<Param>& ps,
+                                                  const char* cmd_name,
+                                                  const char* success_msg) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t mid = 0;
+    if (ps.size() != 2 || !get_country(base, ps, &cp, &raw, &e) || !param_u32(ps, 1, mid))
+        return err_res(1, "expected (country_id, megastructure_id)");
+    uintptr_t mega = 0;
+    uint32_t mraw = 0;
+    if (!ref_lookup(base, "megastructure", mid, &mega, &mraw) || !mega ||
+        (u32(mega + 8) & 0xFFFFFFU) != (mid & 0xFFFFFFU))
+        return err_res(2, "unknown megastructure id");
+    if ((u32(mega + 0x1B8) & 0xFFFFFFU) != (raw & 0xFFFFFFU))
+        return err_res(2, "megastructure is not one of the player's");
+    Cmd cmd(cmd_name);
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("megastructure", (int64_t)mraw) ||
+        !cmd.set_num("actor", (int64_t)(raw & 0xFFFFFFU)) ||
+        !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "The game refused the megastructure command" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res(success_msg);
+}
+
+ActionResult action_dismantle_megastructure(uintptr_t base, const std::vector<Param>& ps) {
+    return action_dismantle_megastructure_common(base, ps, "dismantle_megastructure_command",
+                                                 "megastructure dismantle started");
+}
+
+ActionResult action_abort_dismantle_megastructure(uintptr_t base,
+                                                 const std::vector<Param>& ps) {
+    return action_dismantle_megastructure_common(base, ps, "abort_dismantle_megastructure_command",
+                                                 "megastructure dismantle aborted");
+}
+
+ActionResult action_overclock_megastructure(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t mid = 0; std::string key;
+    if (ps.size() != 3 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, mid) || !param_str(ps, 2, key) || key.empty())
+        return err_res(1, "expected (country_id, megastructure_id, overclock_key)");
+    uintptr_t mega = 0;
+    uint32_t mraw = 0;
+    if (!ref_lookup(base, "megastructure", mid, &mega, &mraw) || !mega ||
+        (u32(mega + 8) & 0xFFFFFFU) != (mid & 0xFFFFFFU))
+        return err_res(2, "unknown megastructure id");
+    if ((u32(mega + 0x1B8) & 0xFFFFFFU) != (raw & 0xFFFFFFU))
+        return err_res(2, "megastructure is not one of the player's");
+    // TGameDatabase<COverclockTypeDatabase>::_pInstance at 0x572FA18.
+    uintptr_t odb = u64(base + 0x572FA18);
+    uintptr_t oarr = valid_ptr(odb) ? (uintptr_t)u64(odb + 0x50) : 0;
+    uint32_t on = valid_ptr(odb) ? u32(odb + 0x5C) : 0;
+    uintptr_t tptr = 0;
+    if (valid_ptr(oarr) && on > 0 && on < 4096) {
+        for (uint32_t i = 0; i < on; i++) {
+            uintptr_t t = (uintptr_t)u64(oarr + (uintptr_t)i * 8);
+            if (valid_ptr(t) && sstr(t + 0x20) == key) { tptr = t; break; }
+        }
+    }
+    if (!tptr) return err_res(2, "Unknown overclock type: " + key);
+    Cmd cmd("overclock_megastructure_command");
+    std::string r;
+    uint64_t optr = (uint64_t)tptr;
+    if (!cmd.ok() || !cmd.set_num("country", (int64_t)(raw & 0xFFFFFFU)) ||
+        !cmd.set_num("megastructure", (int64_t)mraw) ||
+        !cmd.raw_write(40, &optr, sizeof optr) ||
+        !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "The game refused the overclock" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res("megastructure overclock changed");
+}
+
+ActionResult action_megastructure_scripted_action(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t mid = 0, ttype = 0, tid = 0; std::string key;
+    if (ps.size() != 5 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, mid) || !param_str(ps, 2, key) || key.empty() ||
+        !param_u32(ps, 3, ttype) || !param_u32(ps, 4, tid))
+        return err_res(1, "expected (country_id, megastructure_id, action_key, target_type, target_id)");
+    if (ttype > 2) return err_res(1, "target_type must be 0=fleet, 1=planet, 2=system");
+    uintptr_t mega = 0;
+    uint32_t mraw = 0;
+    if (!ref_lookup(base, "megastructure", mid, &mega, &mraw) || !mega ||
+        (u32(mega + 8) & 0xFFFFFFU) != (mid & 0xFFFFFFU))
+        return err_res(2, "unknown megastructure id");
+    if ((u32(mega + 0x1B8) & 0xFFFFFFU) != (raw & 0xFFFFFFU))
+        return err_res(2, "megastructure is not one of the player's");
+    uintptr_t mtype = (uintptr_t)u64(mega + 0x178);
+    uintptr_t arr = valid_ptr(mtype) ? (uintptr_t)u64(mtype + 0x518) : 0;
+    uint32_t n = valid_ptr(mtype) ? u32(mtype + 0x524) : 0;
+    uintptr_t infoptr = 0;
+    if (valid_ptr(arr) && n > 0 && n < 256) {
+        for (uint32_t i = 0; i < n; i++) {
+            uintptr_t info = (uintptr_t)u64(arr + (uintptr_t)i * 8);
+            if (valid_ptr(info) && sstr(info + 0x20) == key) { infoptr = info; break; }
+        }
+    }
+    if (!infoptr) return err_res(2, "Unknown scripted action for this megastructure: " + key);
+    static const char* kinds[3] = {"fleet", "planet", "system"};
+    uint32_t target_raw = ref_value(base, kinds[ttype], tid);
+    if (target_raw == 0xFFFFFFU) return err_res(2, std::string("unknown target ") + kinds[ttype]);
+    uint64_t variant = (uint64_t)target_raw | ((uint64_t)ttype << 32);
+    uint64_t iptr = (uint64_t)infoptr;
+    Cmd cmd("megastructure_scripted_action");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("actor", (int64_t)(raw & 0xFFFFFFU)) ||
+        !cmd.set_num("megastructure", (int64_t)mraw) ||
+        !cmd.raw_write(36, &variant, sizeof variant) ||
+        !cmd.raw_write(48, &iptr, sizeof iptr) ||
+        !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "The game refused the scripted action" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res("megastructure scripted action launched");
+}
+
 }  // namespace
 
 void register_galaxy_actions(ActionRegistry& reg) {
@@ -179,6 +295,20 @@ void register_galaxy_actions(ActionRegistry& reg) {
              {{"country_id", 0}, {"fleet_id", 0}, {"type_key", 2}, {"planet_id", 1},
               {"system_id", 1}, {"toward_system_id", 1}, {"queue", 0}},
              action_build_megastructure});
+    reg.add({94, "dismantle_megastructure", "Start dismantling a megastructure",
+             {{"country_id", 0}, {"megastructure_id", 0}},
+             action_dismantle_megastructure});
+    reg.add({95, "abort_dismantle_megastructure", "Abort dismantling a megastructure",
+             {{"country_id", 0}, {"megastructure_id", 0}},
+             action_abort_dismantle_megastructure});
+    reg.add({96, "overclock_megastructure", "Switch a megastructure to an overclock type",
+             {{"country_id", 0}, {"megastructure_id", 0}, {"overclock_key", 2}},
+             action_overclock_megastructure});
+    reg.add({97, "megastructure_scripted_action",
+             "Launch a megastructure scripted action at a target",
+             {{"country_id", 0}, {"megastructure_id", 0}, {"action_key", 2},
+              {"target_type", 0}, {"target_id", 0}},
+             action_megastructure_scripted_action});
 }
 
 }  // namespace le

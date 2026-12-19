@@ -609,6 +609,58 @@ void install_policies(ActionRegistry& reg) {
             Dirty(r, DIRTY_FLEETS, fid);
             r.add_entity(ENTITY_FLEET, fid, ENTITY_UPDATED);
         });
+    for (uint32_t id = 89; id <= 90; id++) {
+        set(id, STATUS_QUEUED, {{DIRTY_FLEETS, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+            [id](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+                uint32_t fid = U(ps, 1), pid = U(ps, 2);
+                Dirty(r, DIRTY_FLEETS, fid);
+                Dirty(r, DIRTY_TASKS, fid);
+                Dirty(r, DIRTY_PLANETS, pid);
+                Task(r, TASK_FLEET_ORDER, U(ps, 0), pid, U(ps, 3),
+                     id == 89 ? "build_mining_station" : "build_research_station");
+            });
+    }
+    set(91, STATUS_APPLIED, {{DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>&, ActionResult& r) {
+            Dirty(r, DIRTY_TASKS, INVALID_ID);
+        });
+    set(92, STATUS_QUEUED, {{DIRTY_FLEETS, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t fid = U(ps, 1), rid = U(ps, 2);
+            Dirty(r, DIRTY_FLEETS, fid);
+            Dirty(r, DIRTY_TASKS, fid);
+            Task(r, TASK_FLEET_ORDER, U(ps, 0), rid, U(ps, 3), "explore_astral_rift");
+        });
+    set(93, STATUS_APPLIED, {{DIRTY_RESEARCH, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t cid = U(ps, 0);
+            Dirty(r, DIRTY_RESEARCH, cid);
+            Dirty(r, DIRTY_TASKS, cid);
+        });
+    for (uint32_t id = 94; id <= 95; id++) {
+        set(id, STATUS_QUEUED, {{DIRTY_MEGASTRUCTURES, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+            [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+                uint32_t mid = U(ps, 1);
+                Dirty(r, DIRTY_MEGASTRUCTURES, mid);
+                Dirty(r, DIRTY_TASKS, mid);
+                Task(r, TASK_MEGASTRUCTURE, U(ps, 0), mid);
+                r.add_entity(ENTITY_MEGASTRUCTURE, mid, ENTITY_UPDATED);
+            });
+    }
+    set(96, STATUS_APPLIED, {{DIRTY_MEGASTRUCTURES, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t mid = U(ps, 1);
+            Dirty(r, DIRTY_MEGASTRUCTURES, mid);
+            r.add_entity(ENTITY_MEGASTRUCTURE, mid, ENTITY_UPDATED);
+        });
+    set(97, STATUS_APPLIED, {{DIRTY_MEGASTRUCTURES, INVALID_ID}, {DIRTY_TASKS, INVALID_ID}},
+        [](uintptr_t, const std::vector<Param>& ps, ActionResult& r) {
+            uint32_t mid = U(ps, 1);
+            Dirty(r, DIRTY_MEGASTRUCTURES, mid);
+            Dirty(r, DIRTY_TASKS, mid);
+            Task(r, TASK_MEGASTRUCTURE, U(ps, 0), mid);
+            r.add_entity(ENTITY_MEGASTRUCTURE, mid, ENTITY_UPDATED);
+        });
 
     // ---- colony operations --------------------------------------------------
     set(77, STATUS_APPLIED, {{DIRTY_PLANETS, INVALID_ID}}, nullptr);
@@ -666,8 +718,8 @@ ParamMeta meta_for(uint32_t id, const char* n) {
     if (strcmp(n, "colony_ids") == 0) return v("structured", "owned_colonies", "colony", "", "", "", false, false);
     if (strcmp(n, "fleet_id") == 0) {
         const char* prov = "owned_fleets";
-        if (id == 14 || id == 24 || id == 69) prov = "owned_science_fleets";
-        else if (id == 26) prov = "owned_construction_fleets";
+        if (id == 14 || id == 24 || id == 69 || id == 92) prov = "owned_science_fleets";
+        else if (id == 26 || id == 89 || id == 90) prov = "owned_construction_fleets";
         else if (id == 15) prov = "owned_colony_fleets";
         return v("entity_ref", prov, "fleet");
     }
@@ -818,7 +870,7 @@ ParamMeta meta_for(uint32_t id, const char* n) {
 }
 
 void install_semantics(ActionRegistry& reg) {
-    for (uint32_t id = 1; id <= 88; id++) {
+    for (uint32_t id = 1; id <= 97; id++) {
         ActionDef* d = reg.find_mut(id);
         if (!d) continue;
         for (size_t i = 0; i < d->params.size(); i++) {

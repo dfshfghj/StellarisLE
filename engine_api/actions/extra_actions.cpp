@@ -97,6 +97,22 @@ ActionResult action_research_special_project(uintptr_t base, const std::vector<P
     return ok_res("special project research ordered");
 }
 
+ActionResult action_cancel_research_special_project(uintptr_t base,
+                                                   const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    int64_t project_id = -1;
+    if (ps.size() != 2 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_i64(ps, 1, project_id) || project_id < 0)
+        return err_res(1, "expected (country_id, project_id)");
+    Cmd cmd("cancel_research_special_project_command");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("country", (int64_t)(raw & 0xFFFFFFU)) ||
+        !cmd.set_num("project", project_id) || !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "engine refused" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res("special project research cancelled");
+}
+
 ActionResult action_fly_fleet_to_coordinates(uintptr_t base, const std::vector<Param>& ps) {
     uintptr_t cp; uint32_t raw; ActionResult e;
     uint32_t fid = 0, sid = 0, queue = 0, front = 0;
@@ -281,6 +297,10 @@ void register_extra_actions(ActionRegistry& reg) {
              {{"country_id", 0}, {"perk_key", 2}}, action_activate_ascension_perk});
     reg.add({76, "return_fleet", "Order fleets to return to a friendly base",
              {{"country_id", 0}, {"fleet_ids", 3}, {"queue", 0}}, action_return_fleet});
+    reg.add({93, "cancel_research_special_project",
+             "Cancel research on a country special project",
+             {{"country_id", 0}, {"project_id", 1}},
+             action_cancel_research_special_project});
 }
 
 }  // namespace le

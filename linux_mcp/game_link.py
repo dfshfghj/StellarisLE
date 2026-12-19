@@ -172,10 +172,8 @@ class GameLink:
                 if not b:
                     break
                 chunks.append(b)
-                # A short stream read can split a ship's stat block. The bridge
-                # closes the connection after the complete readmany response.
-                if len(b) < 8192 and not command.startswith("readmany "):
-                    break
+                # the bridge serves one command per connection and closes it when the
+                # reply is complete: always read to EOF (a short recv can split a reply)
             return b"".join(chunks).decode(errors="replace").strip()
         except OSError as e:
             raise ObsError(
@@ -358,6 +356,8 @@ class GameLink:
         for a in args:
             cmd += f" {int(a):#x}"
         text = self.raw(cmd)
+        if not text:
+            raise ObsError(f"invoke {int(rva):#x}: no reply (timed out after {self.timeout}s)")
         if text.startswith("err"):
             raise ObsError(text)
         return int(text.split()[1], 16)

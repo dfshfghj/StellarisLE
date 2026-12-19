@@ -1002,3 +1002,112 @@ def register(server, link):
                                                        a.get("toward_system_id"),
                                                        bool(a.get("queue"))),
                          ["fleet_id", "type"]))
+
+    server.add_tool("stellaris_build_mining_station",
+                    "Orders a construction ship to build a mining station on a planet's deposit "
+                    "(native CFleetBuildOrbitalStationCommand, class 5).",
+                    {"type": "object",
+                     "properties": {"fleet_id": {"type": "integer"},
+                                    "planet_id": {"type": "integer"},
+                                    "queue": {"type": "boolean"}},
+                     "required": ["fleet_id", "planet_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("build_mining_station"), ["fleet_id", "planet_id"]))
+
+    server.add_tool("stellaris_build_research_station",
+                    "Orders a construction ship to build a research station on a planet's deposit "
+                    "(native CFleetBuildOrbitalStationCommand, class 6).",
+                    {"type": "object",
+                     "properties": {"fleet_id": {"type": "integer"},
+                                    "planet_id": {"type": "integer"},
+                                    "queue": {"type": "boolean"}},
+                     "required": ["fleet_id", "planet_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("build_research_station"), ["fleet_id", "planet_id"]))
+
+    server.add_tool("stellaris_research_special_project",
+                    "Orders research of a country special project "
+                    "(native CResearchSpecialProjectCommand). project_id comes from "
+                    "stellaris_get_situation_log special_projects[].id.",
+                    {"type": "object",
+                     "properties": {"project_id": {"type": "integer"}},
+                     "required": ["project_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("research_special_project"), ["project_id"]))
+
+    server.add_tool("stellaris_cancel_research_special_project",
+                    "Cancels research of a country special project "
+                    "(native CCancelResearchSpecialProjectCommand).",
+                    {"type": "object",
+                     "properties": {"project_id": {"type": "integer"}},
+                     "required": ["project_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("cancel_research_special_project"), ["project_id"]))
+
+    server.add_tool("stellaris_research_anomaly",
+                    "Orders a science ship to research one planet's anomaly "
+                    "(native CFleetResearchAnomalyCommand).",
+                    {"type": "object",
+                     "properties": {"fleet_id": {"type": "integer"},
+                                    "planet_id": {"type": "integer"},
+                                    "queue": {"type": "boolean"}},
+                     "required": ["fleet_id", "planet_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("research_anomaly"), ["fleet_id", "planet_id"]))
+
+    server.add_tool("stellaris_leave_archaeological_site",
+                    "Clears the science ship excavating an archaeological site "
+                    "(native CLeaveArchaeologicalSiteCommand).",
+                    {"type": "object",
+                     "properties": {"site_id": {"type": "integer"}},
+                     "required": ["site_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("leave_archaeological_site"), ["site_id"]))
+
+    server.add_tool("stellaris_explore_astral_rift",
+                    "Orders a science ship to explore an astral rift "
+                    "(native CExploreAstralRiftFleetOrderCommand).",
+                    {"type": "object",
+                     "properties": {"fleet_id": {"type": "integer"},
+                                    "rift_id": {"type": "integer"},
+                                    "queue": {"type": "boolean"}},
+                     "required": ["fleet_id", "rift_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("explore_astral_rift"), ["fleet_id", "rift_id"]))
+
+    server.add_tool("stellaris_dismantle_megastructure",
+                    "Starts dismantling one of the player's megastructures "
+                    "(native CDismantleMegastructureCommand).",
+                    {"type": "object",
+                     "properties": {"megastructure_id": {"type": "integer"}},
+                     "required": ["megastructure_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("dismantle_megastructure"), ["megastructure_id"]))
+
+    server.add_tool("stellaris_abort_dismantle_megastructure",
+                    "Aborts dismantling one of the player's megastructures "
+                    "(native CAbortDismantleMegastructureCommand).",
+                    {"type": "object",
+                     "properties": {"megastructure_id": {"type": "integer"}},
+                     "required": ["megastructure_id"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("abort_dismantle_megastructure"), ["megastructure_id"]))
+
+    server.add_tool("stellaris_overclock_megastructure",
+                    "Switches one of the player's megastructures to an overclock type listed in its "
+                    "overclock catalog (native CCountryOverclockMegaStructureCommand).",
+                    {"type": "object",
+                     "properties": {"megastructure_id": {"type": "integer"},
+                                    "overclock_key": {"type": "string"}},
+                     "required": ["megastructure_id", "overclock_key"], "additionalProperties": False},
+                    wrap(lambda a: _engine_only("overclock_megastructure"),
+                         ["megastructure_id", "overclock_key"]))
+
+    server.add_tool("stellaris_megastructure_scripted_action",
+                    "Launches a scripted action of a player's megastructure at a target "
+                    "(native CLaunchMegastructureScriptedActionCommand). target_type: "
+                    "0=fleet, 1=planet, 2=system.",
+                    {"type": "object",
+                     "properties": {"megastructure_id": {"type": "integer"},
+                                    "action_key": {"type": "string"},
+                                    "target_type": {"type": "integer"},
+                                    "target_id": {"type": "integer"}},
+                     "required": ["megastructure_id", "action_key", "target_type", "target_id"],
+                     "additionalProperties": False},
+                    wrap(lambda a: _engine_only("megastructure_scripted_action"),
+                         ["megastructure_id", "action_key", "target_type", "target_id"]))
+
+
+def _engine_only(action_name):
+    raise ToolError(f"{action_name} requires the Engine API adapter")

@@ -322,7 +322,7 @@ def main():
         cat_by_id = {x['id']: x for x in cat}
         incompatible = {i for i, x in cat_by_id.items() if not x.get('ai_queue_compatible')}
         chk.check('request_has_full_action_catalog',
-                  len(cat) == 88 and {1, 2, 3, 4, 19, 27, 28, 34, 44, 45, 49, 59, 83, 84, 85,
+                  len(cat) == 97 and {1, 2, 3, 4, 19, 27, 28, 34, 44, 45, 49, 59, 83, 84, 85,
                                       86, 87, 88}
                   <= set(cat_by_id),
                   'entries=%d' % len(cat))

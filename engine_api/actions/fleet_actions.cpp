@@ -652,6 +652,85 @@ ActionResult action_fleet_set_cloaking(uintptr_t base, const std::vector<Param>&
     return ok_res(enabled ? "cloaking activated" : "cloaking deactivated");
 }
 
+ActionResult action_build_mining_or_research_station(uintptr_t base,
+                                                     const std::vector<Param>& ps,
+                                                     uint32_t ship_class,
+                                                     const char* what) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0, pid = 0, queue = 0;
+    if (ps.size() != 4 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, fid) || !param_u32(ps, 2, pid) || !param_u32(ps, 3, queue))
+        return err_res(1, "expected (country_id, fleet_id, planet_id, queue)");
+    uintptr_t pobj = 0;
+    uint32_t praw = 0;
+    if (!ref_lookup(base, "planet", pid, &pobj, &praw) || !pobj)
+        return err_res(2, "planet not found");
+    // CFleetBuildOrbitalStationCommand embeds CMetaRef<CDepositHolder> at +0x20;
+    // +0x20 is its vtable (factory-initialized, must not overwrite), while +0x28 holds
+    // packed { u32 type = 0 (planet); u32 raw id }. class_ 5 = mining, 6 = research.
+    uint8_t holder[8] = {0};
+    uint32_t htype = 0;
+    memcpy(holder, &htype, 4);
+    memcpy(holder + 4, &praw, 4);
+    Cmd cmd("build_orbital_station_order");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("fleet", (int64_t)ref_value(base, "fleet", fid)) ||
+        !cmd.raw_write(0x28, holder, sizeof holder) ||
+        !cmd.set_num("galactic_object", (int64_t)0xFFFFFFFFLL) ||
+        !cmd.set_num("class_", (int64_t)ship_class) ||
+        !cmd.set_num("queue", queue ? 1 : 0) || !cmd.set_num("queue_to_front", 0) ||
+        !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? std::string("engine refused the ") + what : r);
+    g_state_rev.fetch_add(1);
+    return ok_res(std::string(what) + " ordered");
+}
+
+ActionResult action_build_mining_station(uintptr_t base, const std::vector<Param>& ps) {
+    return action_build_mining_or_research_station(base, ps, 5, "mining station");
+}
+
+ActionResult action_build_research_station(uintptr_t base, const std::vector<Param>& ps) {
+    return action_build_mining_or_research_station(base, ps, 6, "research station");
+}
+
+ActionResult action_leave_archaeological_site(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t sid = 0;
+    if (ps.size() != 2 || !get_country(base, ps, &cp, &raw, &e) || !param_u32(ps, 1, sid))
+        return err_res(1, "expected (country_id, site_id)");
+    uintptr_t site = 0;
+    uint32_t sraw = 0;
+    if (!ref_lookup(base, "site", sid, &site, &sraw) || !site)
+        return err_res(2, "unknown archaeological site id");
+    Cmd cmd("leave_archaeological_site_command");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("archaeological_site", (int64_t)sraw) ||
+        !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "The game refused leaving the excavation" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res("archaeological site left");
+}
+
+ActionResult action_explore_astral_rift(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0, rid = 0, queue = 0;
+    if (ps.size() != 4 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, fid) || !param_u32(ps, 2, rid) || !param_u32(ps, 3, queue))
+        return err_res(1, "expected (country_id, fleet_id, rift_id, queue)");
+    uintptr_t r = 0;
+    uint32_t rraw = 0;
+    if (!ref_lookup(base, "astral_rift", rid, &r, &rraw) || !r)
+        return err_res(2, "unknown astral rift id");
+    Cmd cmd("explore_astral_rift_fleet_order_command");
+    std::string rreason;
+    if (!cmd.ok() || !cmd.set_num("fleet", (int64_t)ref_value(base, "fleet", fid)) ||
+        !cmd.set_num("astral_rift", (int64_t)rraw) ||
+        !cmd.set_num("queue", queue ? 1 : 0) || !cmd.valid(rreason) || !cmd.post())
+        return err_res(3, rreason.empty() ? "The game refused the rift exploration" : rreason);
+    g_state_rev.fetch_add(1);
+    return ok_res("Astral rift exploration order posted");
+}
+
 }  // namespace
 
 void register_fleet_actions(ActionRegistry& reg) {
@@ -720,6 +799,18 @@ void register_fleet_actions(ActionRegistry& reg) {
     reg.add({88, "fleet_set_cloaking", "Activate or deactivate fleet cloaking",
              {{"country_id", 0}, {"fleet_id", 0}, {"enabled", 0}},
              action_fleet_set_cloaking});
+    reg.add({89, "build_mining_station", "Build mining station on a planet deposit",
+             {{"country_id", 0}, {"fleet_id", 0}, {"planet_id", 0}, {"queue", 0}},
+             action_build_mining_station});
+    reg.add({90, "build_research_station", "Build research station on a planet deposit",
+             {{"country_id", 0}, {"fleet_id", 0}, {"planet_id", 0}, {"queue", 0}},
+             action_build_research_station});
+    reg.add({91, "leave_archaeological_site", "Clear excavator from an archaeological site",
+             {{"country_id", 0}, {"site_id", 0}},
+             action_leave_archaeological_site});
+    reg.add({92, "explore_astral_rift", "Order a science ship to explore an astral rift",
+             {{"country_id", 0}, {"fleet_id", 0}, {"rift_id", 0}, {"queue", 0}},
+             action_explore_astral_rift});
 }
 
 }  // namespace le

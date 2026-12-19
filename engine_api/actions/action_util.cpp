@@ -154,6 +154,7 @@ const RefInfo* ref_info(const char* kind) {
         {"shipdesign", 0x5733AD0, 0x10}, {"starbase", 0x5733A18, 0x08},
         {"fleet_template", 0x5733A58, 0x08}, {"megastructure", 0x5733AE0, 0x08},
         {"bypass", 0x5733AE8, 0x08}, {"site", 0x5733910, 0x08},
+        {"astral_rift", 0x5733918, 0x08},
         {"ship", 0x5732980, 0x18}, {"popgroup", 0x5733A78, 0x10},
     };
     for (const auto& r : refs) {

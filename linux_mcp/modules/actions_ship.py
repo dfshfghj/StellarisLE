@@ -103,13 +103,9 @@ def _component_index(link, base):
     if key in _comp_index:
         return _comp_index[key]
     out = {}
-    arr = 0
-    cnt = 0
-    for aoff, coff in ((0x20, 0x2C), (0x50, 0x5C)):
-        arr = util.u64(link, db + aoff)
-        cnt = util.u32(link, db + coff)
-        if 0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 4096:
-            break
+    # 0x20/0x2C: component-set entries; their components are in the vector at +0xB8.
+    arr = util.u64(link, db + 0x20)
+    cnt = util.u32(link, db + 0x2C)
     if 0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 4096:
         for i in range(cnt):
             sp = util.u64(link, arr + i * 8)
@@ -126,6 +122,19 @@ def _component_index(link, base):
                 k = link._string(tp + COMP_KEY)
                 if k:
                     out[k] = tp
+    # 0x50/0x5C: flat component list.  Required/core templates (reactors, computers,
+    # drives, thrusters, sensors...) are only here, not in the component-set entries;
+    # without them _component() falls back to scanning every ship design (~14 s per key).
+    arr = util.u64(link, db + 0x50)
+    cnt = util.u32(link, db + 0x5C)
+    if 0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 65536:
+        for i in range(cnt):
+            tp = util.u64(link, arr + i * 8)
+            if tp < 0x10000:
+                continue
+            k = link._string(tp + COMP_KEY)
+            if k:
+                out.setdefault(k, tp)
     _comp_index.clear()
     _comp_index[key] = out
     return out
@@ -1128,7 +1137,7 @@ def design_military_power(link, design_id=None, design_ptr=None):
 
 
 def create_ship_design(link, ship_size, name, slots=None, core_components=None,
-                       sections=None, country_id=None):
+                       sections=None, country_id=None, core_ptrs=None):
     base = util.base_addr(link)
     if not ship_size:
         raise ObsError("ship_size is required (a designable hull, e.g. corvette)")
@@ -1150,7 +1159,8 @@ def create_ship_design(link, ship_size, name, slots=None, core_components=None,
         design = _build_blank_design(link, base, size_obj, resolved, country)
         try:
             changes = _post_design(link, base, design, name, slots or [],
-                                   core_components or [], True, country=country)
+                                   core_components or [], True, country=country,
+                                   core_ptrs=core_ptrs)
         finally:
             _delete_design(link, design)
         return {

@@ -462,7 +462,15 @@ def _run_console(link):
             scratch = link.alloc(0x40)
             link._write(scratch, b"\0" * 0x40)
             util.assign_cstring(link, scratch, line)
-            link.invoke(0x41F3780, console, scratch)
+            # a long `effect ...` (e.g. 800 create_ship iterations) can take well over the
+            # bridge's default 3 s read timeout; without a longer timeout the reply is lost
+            # and invoke() used to fail with IndexError
+            old_timeout = link.timeout
+            link.timeout = max(old_timeout, 180.0)
+            try:
+                link.invoke(0x41F3780, console, scratch)
+            finally:
+                link.timeout = old_timeout
             return {"ok": True, "command": line}
         except ObsError as e:
             raise ToolError(str(e))
