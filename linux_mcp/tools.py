@@ -311,8 +311,10 @@ def _status(link):
                     adopted = int(ad_sum.get("adopted_trees_count") or 0)
                     unlocked = int(ad_sum.get("unlocked_traditions_count") or 0)
                     active_ed = int(((ed or {}).get("summary") or {}).get("active_edicts_count") or 0)
-                    next_cost = 300.0 if unlocked == 0 else \
-                        round((300.0 + ((unlocked * 8.0) ** 1.8)) * 100.0) / 100.0
+                    next_cost = ad_sum.get("next_tradition_cost")
+                    if next_cost is None:
+                        next_cost = 300.0 if unlocked == 0 else \
+                            round((300.0 + ((unlocked * 8.0) ** 1.8)) * 100.0) / 100.0
                     can_unlock = (17 in alert_ids) or ("alert_unlock_tradition" in alert_types)
                     society = {
                         "can_unlock_tradition": can_unlock,

@@ -291,7 +291,13 @@
   "name": "stellaris_get_traditions",
   "method": "get_traditions",
   "kind": "read",
-  "description": "Retrieves detailed Traditions and Ascension Perks state (Layer 2 Detailed Domain Query). Includes summary (adopted_trees_count, max_trees_count: 7, unlocked_traditions_count, next_tradition_cost, can_unlock_tradition, ascension_perk_slots_available), adopted_trees (keys, localized names, unlocked_count, is_finished), unlocked_traditions (keys, localized names, tree_key, tree_name), available_trees (keys, localized names, adopt_tradition_key, adopt_tradition_name), and ascension_perks (adopted perks, total_slots: 8, available_slots)."
+  "description": "Retrieves Traditions and Ascension Perks state. Includes summary (can_unlock_tradition, exact engine next_tradition_cost, adopted/unlocked counts, max_trees_count, ascension_perk_slots_available), adopted_trees (unlocked_count, is_finished, finisher), unlocked_traditions, available_trees, available_traditions (all unowned nodes with kind/is_tree_adopt), and ascension_perks (adopted, slots, full catalog). can_activate/reason and category_possible are null by default (fast); pass detailed=true to compute them with engine CanActivate calls."
+ },
+ {
+  "name": "stellaris_activate_ascension_perk",
+  "method": "activate_ascension_perk",
+  "kind": "action",
+  "description": "Activates an ascension perk via CCountryActivateAscensionPerkCommand (perk_key from stellaris_get_traditions.ascension_perks.catalog)."
  },
  {
   "name": "stellaris_adopt_tradition",
@@ -303,7 +309,7 @@
   "name": "stellaris_get_edicts",
   "method": "get_edicts",
   "kind": "read",
-  "description": "Retrieves detailed Edicts domain state (Layer 2 Detailed Domain Query). Includes summary (active_edicts_count, edict_fund), active_edicts (keys, localized names), and available_edicts catalog (keys, localized names, is_active)."
+  "description": "Retrieves Edicts state. Includes summary (active_edicts_count, edict_fund, catalogue_count, total_upkeep), active_edicts (key/name/can_disable/lockin_remaining_months), and full engine available_edicts (key/name/is_active/is_perpetual/can_enable or can_disable). cost/upkeep/duration_days and detailed reasons are null by default (fast); pass edict_key=\"...\" for one entry or detailed=true for all entries."
  },
  {
   "name": "stellaris_toggle_edict",

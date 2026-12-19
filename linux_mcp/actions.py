@@ -866,6 +866,7 @@ def launch_council_agenda(link):
 
 
 TRAD_DB = 0x572EFE0
+AP_DB = 0x572F110
 
 
 def adopt_tradition(link, tradition_key):
@@ -880,6 +881,20 @@ def adopt_tradition(link, tradition_key):
             raise ObsError(reason or "engine refused the tradition")
         cmd.post()
     return {"success": True, "tradition_key": tradition_key}
+
+
+def activate_ascension_perk(link, perk_key):
+    perk = db_by_key(link, AP_DB, perk_key)
+    if not perk:
+        raise ObsError(f"unknown ascension perk '{perk_key}'")
+    with engine.EngineCommand(link, "activate_ascension_perk_command") as cmd:
+        cmd.set("country", _country_id(link))
+        cmd.set("object", perk)
+        ok, reason = cmd.valid_reason()
+        if not ok:
+            raise ObsError(reason or "engine refused the ascension perk")
+        cmd.post()
+    return {"success": True, "perk_key": perk_key}
 
 
 def _set_ref_array(link, cmd, field_off, ids):
@@ -1377,6 +1392,15 @@ def register(server, link):
         except ObsError as e:
             raise ToolError(str(e))
 
+    def ascension_perk(args):
+        key = args.get("perk_key")
+        if not isinstance(key, str):
+            raise ToolError("perk_key is required")
+        try:
+            return activate_ascension_perk(link, key)
+        except ObsError as e:
+            raise ToolError(str(e))
+
     def mia(args):
         ids = args.get("fleet_ids")
         if not isinstance(ids, list) or not ids:
@@ -1821,6 +1845,13 @@ def register(server, link):
         {"type": "object",
          "properties": {"tradition_key": {"type": "string"}},
          "required": ["tradition_key"], "additionalProperties": False}, tradition)
+    server.add_tool(
+        "stellaris_activate_ascension_perk",
+        "Activates an ascension perk via CCountryActivateAscensionPerkCommand "
+        "(perk_key from stellaris_get_traditions.ascension_perks.catalog).",
+        {"type": "object",
+         "properties": {"perk_key": {"type": "string"}},
+         "required": ["perk_key"], "additionalProperties": False}, ascension_perk)
     server.add_tool(
         "stellaris_fleet_mia",
         "Sends fleets MIA via CGoMIACommand (return_home or emergency_ftl).",
