@@ -166,11 +166,15 @@ class GameLink:
                 try:
                     b = s.recv(8192)
                 except socket.timeout:
+                    if command.startswith("readmany "):
+                        raise ObsError("timeout before end of readmany reply")
                     break
                 if not b:
                     break
                 chunks.append(b)
-                if len(b) < 8192:
+                # A short stream read can split a ship's stat block. The bridge
+                # closes the connection after the complete readmany response.
+                if len(b) < 8192 and not command.startswith("readmany "):
                     break
             return b"".join(chunks).decode(errors="replace").strip()
         except OSError as e:
@@ -279,8 +283,10 @@ class GameLink:
             if text.startswith("err"):
                 raise ObsError(text)
             lines = text.splitlines()
+            if len(lines) != len(part):
+                raise ObsError(f"incomplete readmany reply: {len(lines)}/{len(part)} entries")
             for j in range(len(part)):
-                if j >= len(lines) or lines[j].startswith("!"):
+                if lines[j].startswith("!"):
                     out.append(None)
                     continue
                 parts = lines[j].split()
@@ -288,7 +294,9 @@ class GameLink:
                     out.append(None)
                     continue
                 try:
-                    out.append(bytes.fromhex(parts[1]))
+                    data = bytes.fromhex(parts[1])
+                    expected = min(256, max(1, part[j][1]))  # cmd_readmany clamps sizes
+                    out.append(data if len(data) == expected else None)
                 except ValueError:
                     out.append(None)
         return out

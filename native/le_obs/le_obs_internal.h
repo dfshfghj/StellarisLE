@@ -75,7 +75,7 @@
 #define PACE_DELAY_SITE_RVA 0x3C565A1UL
 
 /* Main-thread engine task queue. */
-enum { T_INVOKE = 1, T_NEW, T_SET, T_SETSTR, T_VALID, T_VALIDR, T_POST, T_FREE };
+enum { T_INVOKE = 1, T_NEW, T_SET, T_SETSTR, T_VALID, T_VALIDR, T_POST, T_FREE, T_CALLBACK };
 #define MAX_CMDS 64
 #define FN_CSTRING_ASSIGN 0x1992770UL  /* CString::operator=(char const*) */
 #define FN_CSTRING_CTOR_CHAR 0x424E020UL  /* CString::CString(char const*) */

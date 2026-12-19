@@ -23,6 +23,9 @@ uintptr_t le_bridge_player_country(void);
 /* Main-thread tasks. Return 1 ok, 0 faulted/rejected, -1 timeout. */
 int le_bridge_invoke(uintptr_t rva, uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d,
                      uintptr_t* out);
+/* Run a C callback once on the game main thread (fault-guarded by the task queue).
+ * Returns 1 ok, 0 faulted/rejected, -1 timeout. The callback should return 1 on success. */
+int le_bridge_run_on_main(int (*fn)(void*), void* arg);
 int le_bridge_cmd_new(uintptr_t factory_rva, uintptr_t* out_handle);
 int le_bridge_cmd_set(uintptr_t handle, uint32_t off, const void* data, uint32_t len);
 int le_bridge_cmd_setstr(uintptr_t handle, uint32_t off, const char* text);

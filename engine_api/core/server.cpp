@@ -276,6 +276,17 @@ void handle_conn(int fd) {
                 resp.assign(js.begin(), js.end());
                 break;
             }
+            case OP_SHIP_ATTRIBUTES: {
+                MetaState m = read_meta(base);
+                if (!m.in_game) {
+                    st = ST_NOT_IN_GAME;
+                } else {
+                    std::string js = controller_handle_ship_attributes(
+                        std::string((const char*)req.data(), req.size()));
+                    resp.assign(js.begin(), js.end());
+                }
+                break;
+            }
             default:
                 st = ST_UNKNOWN_OP;
                 break;

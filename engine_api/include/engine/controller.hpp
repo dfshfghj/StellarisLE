@@ -20,6 +20,7 @@ std::string controller_handle_receipts(const std::string& req_json);
 std::string controller_handle_trace(const std::string& req_json);
 std::string controller_handle_observe(const std::string& req_json);
 std::string controller_handle_observe_fleets(const std::string& req_json);
+std::string controller_handle_ship_attributes(const std::string& req_json);
 std::string controller_handle_mask(const std::string& req_json);
 std::string controller_handle_action_catalog(const std::string& req_json);
 std::string controller_handle_candidates(const std::string& req_json);

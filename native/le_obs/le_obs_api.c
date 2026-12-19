@@ -30,6 +30,26 @@ uintptr_t le_bridge_player_country(void) {
     return player_country();
 }
 
+int le_bridge_run_on_main(int (*fn)(void*), void* arg) {
+    if (!fn || !g_base) return 0;
+    if (on_main_thread()) {
+        int prev_call = g_in_call;
+        g_in_call = 1;
+        int j = sigsetjmp(g_call_jmp, 1);
+        int ret = 0;
+        if (j == 0) ret = fn(arg);
+        g_in_call = prev_call;
+        return j == 0 ? 1 : 0;
+    }
+    Task t;
+    memset(&t, 0, sizeof t);
+    t.type = T_CALLBACK;
+    t.a = (uintptr_t)fn;
+    t.b = (uintptr_t)arg;
+    if (submit_task(&t, 60000) < 0) return -1;
+    return t.ok ? 1 : 0;
+}
+
 int le_bridge_invoke(uintptr_t rva, uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d,
                      uintptr_t* out) {
     if (!rva || !g_base) return 0;

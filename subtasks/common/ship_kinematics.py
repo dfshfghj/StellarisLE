@@ -24,7 +24,16 @@ DESIGN_STAGE = 0x20
 STAGE_SHIP_SIZE = 0x8
 SHIP_SIZE_KEY = 0x20
 SHIP_COORD_OFF = 0xA10
-SHIP_COORD_BLOCK = 0x50
+# Coord block now also covers current hull/shield/armor at +0xa68/+0xa70/+0xa78.
+SHIP_COORD_BLOCK = 0x70
+# Post-modifier cached attributes refreshed by CShip::RecalcAllCachedValues:
+#   +0xf20 max hull, +0xf28 max shield, +0xf30 max armor (CFixedPoint /100000)
+#   +0xf78 max speed, +0xf80 military power, +0xf90/+0xf98/+0xfa0 regen
+#   +0xfb0 sensor range (int32, same value as CShip::CalcSensorRange)
+SHIP_STAT_OFF = 0xF20
+SHIP_STAT_BLOCK = 0x98
+FLEET_NAME_OFF = 0x3F0
+FLEET_NAME_KEY_OFF = 0x408
 FP_SCALE = 100000.0
 
 
@@ -142,7 +151,7 @@ class ShipKinematicsReader:
         return did, size
 
     @staticmethod
-    def _ship_from_block(raw: int, blk: bytes) -> dict | None:
+    def _ship_from_blocks(raw: int, blk: bytes, stat_blk: bytes | None = None) -> dict | None:
         if not blk or len(blk) < 0x48:
             return None
         x_raw = int.from_bytes(blk[0x08:0x10], "little", signed=True)
@@ -165,7 +174,7 @@ class ShipKinematicsReader:
             fy /= fn
         else:
             fx, fy = 1.0, 0.0
-        return {
+        rec = {
             "ship_id": int(raw),
             "x": round(x, 3),
             "y": round(y, 3),
@@ -181,6 +190,70 @@ class ShipKinematicsReader:
             "rotation": round(rot_raw / FP_SCALE, 4),
             "heading_deg": round(math.degrees(math.atan2(fy, fx)), 2),
         }
+        if len(blk) >= 0x70:
+            rec["hull"] = round(ShipKinematicsReader._i64(blk, 0x58) / FP_SCALE, 2)
+            rec["shield"] = round(ShipKinematicsReader._i64(blk, 0x60) / FP_SCALE, 2)
+            rec["armor"] = round(ShipKinematicsReader._i64(blk, 0x68) / FP_SCALE, 2)
+        if stat_blk and len(stat_blk) >= 0x98:
+            rec.update({
+                "hull_max": round(ShipKinematicsReader._i64(stat_blk, 0x00) / FP_SCALE, 2),
+                "shield_max": round(ShipKinematicsReader._i64(stat_blk, 0x08) / FP_SCALE, 2),
+                "armor_max": round(ShipKinematicsReader._i64(stat_blk, 0x10) / FP_SCALE, 2),
+                "max_speed": round(ShipKinematicsReader._i64(stat_blk, 0x58) / FP_SCALE, 3),
+                "military_power": round(ShipKinematicsReader._i64(stat_blk, 0x60) / FP_SCALE, 2),
+                "hull_regen": round(ShipKinematicsReader._i64(stat_blk, 0x70) / FP_SCALE, 3),
+                "armor_regen": round(ShipKinematicsReader._i64(stat_blk, 0x78) / FP_SCALE, 3),
+                "shield_regen": round(ShipKinematicsReader._i64(stat_blk, 0x80) / FP_SCALE, 3),
+                "sensor_range": ShipKinematicsReader._i32(stat_blk, 0x90),
+            })
+        return rec
+
+    @staticmethod
+    def _i64(blk: bytes, off: int) -> int:
+        return int.from_bytes(blk[off:off + 8], "little", signed=True)
+
+    @staticmethod
+    def _i32(blk: bytes, off: int) -> int:
+        return int.from_bytes(blk[off:off + 4], "little", signed=True)
+
+    @staticmethod
+    def _design_from_ref(link, dp: int) -> tuple[int, str]:
+        did, size = 0, ""
+        try:
+            did = int.from_bytes(link.read_bytes(dp + DESIGN_ID, 4), "little") & 0xFFFFFF
+            stage = int.from_bytes(link.read_bytes(dp + DESIGN_STAGE, 8), "little")
+            if 0x10000 < stage < 0x7FFFFFFFFFFF:
+                sz = int.from_bytes(link.read_bytes(stage + STAGE_SHIP_SIZE, 8), "little")
+                if 0x10000 < sz < 0x7FFFFFFFFFFF:
+                    size = link._string(sz + SHIP_SIZE_KEY)
+        except Exception:
+            pass
+        return did, size
+
+    def read_fleet_names(self, fleet_ids: list[int]) -> dict[int, str]:
+        """Resolve rendered fleet names (custom names survive create_fleet name=...)."""
+        fids = sorted({int(f) for f in fleet_ids})
+        if not fids:
+            return {}
+        self._resolve_many(self._fleet_ptrs, FLEET_DB_RVA, fids, FLEET_ID_OFF)
+        out = {}
+        for fid in fids:
+            fp = self._fleet_ptrs.get(fid, 0)
+            if not fp:
+                continue
+            key = ""
+            try:
+                key = self.link._string(fp + FLEET_NAME_KEY_OFF)
+            except Exception:
+                key = ""
+            name = key
+            if not (key.startswith("ATK_") or key.startswith("DEF_") or key.startswith("R")):
+                try:
+                    name = util.persistent_name(self.link, fp + FLEET_NAME_OFF) or key
+                except Exception:
+                    name = key
+            out[fid] = name
+        return out
 
     def read_many_fleets(self, fleet_ids: list[int]) -> dict[int, list[dict]]:
         """Batch-read kinematics for many fleets with a handful of bridge round-trips.
@@ -228,6 +301,7 @@ class ShipKinematicsReader:
                     all_raws.extend(raws)
             self._resolve_many(self._ship_ptrs, SHIP_DB_RVA, all_raws, SHIP_ID_OFF)
             coord_specs = []
+            stat_specs = []
             dref_specs = []
             coord_keys = []
             for fid, raws in fleet_raws.items():
@@ -235,13 +309,15 @@ class ShipKinematicsReader:
                     sp = self._ship_ptrs.get(raw, 0)
                     if sp:
                         coord_specs.append((sp + SHIP_COORD_OFF, SHIP_COORD_BLOCK))
+                        stat_specs.append((sp + SHIP_STAT_OFF, SHIP_STAT_BLOCK))
                         dref_specs.append((sp + SHIP_DESIGN_REF, 4))
                         coord_keys.append((fid, raw))
             blocks = link.read_many(coord_specs) if coord_specs else []
+            stats = link.read_many(stat_specs) if stat_specs else []
             drefs = link.read_many(dref_specs) if dref_specs else []
             out: dict[int, list[dict]] = {fid: [] for fid in fids}
-            for (fid, raw), blk, dref_b in zip(coord_keys, blocks, drefs):
-                ship = self._ship_from_block(raw, blk)
+            for (fid, raw), blk, stblk, dref_b in zip(coord_keys, blocks, stats, drefs):
+                ship = self._ship_from_blocks(raw, blk, stblk)
                 if not ship:
                     continue
                 dref = int.from_bytes(dref_b, "little") if dref_b and len(dref_b) >= 4 else 0xFFFFFFFF
@@ -282,47 +358,13 @@ class ShipKinematicsReader:
                     continue
                 try:
                     blk = link.read_bytes(sp + SHIP_COORD_OFF, SHIP_COORD_BLOCK)
+                    stblk = link.read_bytes(sp + SHIP_STAT_OFF, SHIP_STAT_BLOCK)
                 except Exception:
                     self._ship_ptrs.pop(raw, None)
                     continue
-                if len(blk) < 0x48:
+                rec = self._ship_from_blocks(raw, blk, stblk)
+                if not rec:
                     continue
-                x_raw = int.from_bytes(blk[0x08:0x10], "little", signed=True)
-                y_raw = int.from_bytes(blk[0x10:0x18], "little", signed=True)
-                z_raw = int.from_bytes(blk[0x18:0x20], "little", signed=True)
-                origin = int.from_bytes(blk[0x20:0x24], "little", signed=False)
-                speed_raw = int.from_bytes(blk[0x28:0x30], "little", signed=True)
-                fx_raw = int.from_bytes(blk[0x30:0x38], "little", signed=True)
-                fy_raw = int.from_bytes(blk[0x38:0x40], "little", signed=True)
-                rot_raw = int.from_bytes(blk[0x40:0x48], "little", signed=True)
-                x = x_raw / FP_SCALE
-                y = y_raw / FP_SCALE
-                z = z_raw / FP_SCALE
-                speed = speed_raw / FP_SCALE
-                fx = fx_raw / FP_SCALE
-                fy = fy_raw / FP_SCALE
-                fn = math.hypot(fx, fy)
-                if fn > 1e-6:
-                    fx /= fn
-                    fy /= fn
-                else:
-                    fx, fy = 1.0, 0.0
-                rec = {
-                    "ship_id": int(raw),
-                    "x": round(x, 3),
-                    "y": round(y, 3),
-                    "z": round(z, 3),
-                    "origin": int(origin),
-                    "speed": round(speed, 3),
-                    "vx": round(fx * speed, 3),
-                    "vy": round(fy * speed, 3),
-                    "vz": 0.0,
-                    "forward_x": round(fx, 4),
-                    "forward_y": round(fy, 4),
-                    "forward_z": 0.0,
-                    "rotation": round(rot_raw / FP_SCALE, 4),
-                    "heading_deg": round(math.degrees(math.atan2(fy, fx)), 2),
-                }
                 try:
                     dref = int.from_bytes(link.read_bytes(sp + SHIP_DESIGN_REF, 4), "little")
                     if dref != 0xFFFFFFFF:

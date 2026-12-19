@@ -28,5 +28,6 @@
 | 24 | `OP_SAVEGAME` | JSON `{"name":"demo"}` -> 进程内异步入队保存 |
 | 25 | `OP_LOADSAVE` | JSON `{"path":"save games/.../x.sav","wait_ms":0}` -> 进程内读档 |
 | 26 | `OP_OBSERVE_FLEETS` | JSON `{"country_ids":[1,2]}` -> 舰队观察 |
+| 27 | `OP_SHIP_ATTRIBUTES` | JSON `{"ship_ids":[916,919]}` -> 逐舰修正后属性（闪避/硬化/逐武器射程/射角/伤害/冷却/命中/穿透等，主线程原生计算） |
 
 ActionResult、Observation、Candidates 字段和动作参数表见[`API.md`](API.md).

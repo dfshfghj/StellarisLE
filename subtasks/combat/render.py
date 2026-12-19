@@ -43,6 +43,11 @@ SHIP_SIZE_PX = {
 
 
 def _read_jsonl(path: Path) -> list[dict]:
+    """Read a dataset file: prefers the columnar `.leb` sibling, else the JSONL."""
+    leb = path.with_suffix(".leb")
+    if leb.exists():
+        from subtasks.common.leb import iter_records
+        return list(iter_records(leb))
     out = []
     if not path.exists():
         return out

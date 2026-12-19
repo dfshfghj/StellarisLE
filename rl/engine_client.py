@@ -53,6 +53,7 @@ OP_CANDIDATES = 23
 OP_SAVEGAME = 24
 OP_LOADSAVE = 25
 OP_OBSERVE_FLEETS = 26
+OP_SHIP_ATTRIBUTES = 27
 
 ST_OK = 0
 ST_BAD_FRAME = 1
@@ -543,6 +544,11 @@ class EngineClient:
         if war_ids:
             body['war_ids'] = [int(w) for w in war_ids]
         return self._json_call(OP_OBSERVE_FLEETS, body)
+
+    def ship_attributes(self, ship_ids):
+        """Batch post-modifier ship attributes (evasion/hardening/weapons)."""
+        return self._json_call(OP_SHIP_ATTRIBUTES,
+                               {'ship_ids': [int(x) & 0xFFFFFF for x in ship_ids]})
 
     def query_mask(self, country_id, domain='research'):
         return self._json_call(OP_QUERY_MASK, {'country_id': int(country_id),

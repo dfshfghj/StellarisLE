@@ -50,6 +50,9 @@ enum Op : uint16_t {
     OP_SAVEGAME = 24,
     OP_LOADSAVE = 25,
     OP_OBSERVE_FLEETS = 26,
+    // Batch per-ship post-modifier attributes (evasion/hardening/weapons) evaluated by
+    // the game's own native functions on the main thread.
+    OP_SHIP_ATTRIBUTES = 27,
 };
 
 enum Status : uint16_t {

@@ -10,6 +10,7 @@ from pathlib import Path
 from subtasks.common.dataset import RunWriter, make_run_id, safe_tag
 from subtasks.common.harness import GameSession, run_loader
 from .config import CombatConfig, add_arguments, from_args
+from . import random_plan
 
 INVALID_SYSTEM = 4294967295
 SAVE_FOLDER = "unitednationsofearth_-15512622"
@@ -96,6 +97,140 @@ def parse_fleet_composition(spec: str, capacity: int) -> dict[str, int]:
         counts[best] += 1
         used += SHIP_CAPACITY[best]
     return {name: counts[name] for name in order if counts[name] > 0}
+
+
+def parse_custom_designs(spec: str, countries: list[int]) -> dict[int, list[dict]]:
+    """Parse JSON file path or inline JSON of per-country blank-template design specs."""
+    text = str(spec or "").strip()
+    if not text:
+        return {}
+    if text.startswith("{") or text.startswith("["):
+        data = json.loads(text)
+    else:
+        path = Path(text)
+        if not path.is_file():
+            raise ValueError(f"custom_designs file not found: {text}")
+        data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, list):
+        data = {"0": data}
+    if not isinstance(data, dict):
+        raise ValueError("custom_designs must be a JSON object mapping country id to designs")
+    out: dict[int, list[dict]] = {}
+    all_cids = sorted(set([0] + [int(c) for c in countries]))
+    for key, val in data.items():
+        lk = str(key).strip().lower()
+        specs = val if isinstance(val, list) else [val]
+        for s in specs:
+            if not isinstance(s, dict):
+                raise ValueError(f"custom design for {key!r} must be an object")
+            if not s.get("ship_size"):
+                raise ValueError(f"custom design for {key!r} is missing ship_size")
+            if s.get("sections") is None:
+                raise ValueError(f"custom design for {key!r} ({s.get('ship_size')}) requires "
+                                 "sections (blank-template path)")
+        if lk in ("all", "*"):
+            targets = all_cids
+        elif lk in ("enemies", "ai"):
+            targets = list(countries)
+        else:
+            try:
+                targets = [int(key)]
+            except (TypeError, ValueError):
+                raise ValueError(f"unknown custom_designs country key {key!r}")
+        for cid in targets:
+            out.setdefault(cid, []).extend(specs)
+    return out
+
+
+def parse_reinforcements(spec: str, cfg: CombatConfig) -> list[dict]:
+    """Parse ';'-separated timed reinforcement waves ('day=10,side=attacker,...')."""
+    text = str(spec or "").strip()
+    if not text:
+        return []
+    allowed = {"day", "side", "fleets", "method", "size", "composition",
+               "capacity", "fraction", "distance", "angle"}
+    waves: list[dict] = []
+    for raw_wave in text.split(";"):
+        raw_wave = raw_wave.strip()
+        if not raw_wave:
+            continue
+        kv: dict[str, str] = {}
+        for part in raw_wave.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if "=" not in part:
+                raise ValueError(f"reinforcement token {part!r} must be key=value")
+            key, val = part.split("=", 1)
+            key = key.strip().lower()
+            if key in kv:
+                raise ValueError(f"duplicate reinforcement key {key!r} in {raw_wave!r}")
+            if key not in allowed:
+                raise ValueError(f"unknown reinforcement key {key!r} (allowed: {sorted(allowed)})")
+            kv[key] = val.strip()
+        if "day" not in kv:
+            raise ValueError(f"reinforcement wave {raw_wave!r} is missing day=")
+        day = int(kv["day"])
+        if day < 0:
+            raise ValueError("reinforcement day must be >= 0")
+        side = kv.get("side", "attacker").lower()
+        if side not in ("attacker", "defender", "both"):
+            raise ValueError("reinforcement side must be attacker|defender|both")
+        fleets = int(kv.get("fleets", "1"))
+        if fleets < 1:
+            raise ValueError("reinforcement fleets must be >= 1")
+        method = kv.get("method", cfg.fleet_method).lower()
+        if method not in ("balanced", "naval_cap"):
+            raise ValueError("reinforcement method must be balanced|naval_cap")
+        size = int(kv.get("size", cfg.fleet_size))
+        capacity = int(kv.get("capacity", cfg.fleet_capacity))
+        fraction = float(kv.get("fraction", cfg.naval_fraction))
+        if "composition" in kv:
+            comp_spec = kv["composition"]
+            if comp_spec.lower() in ("none", ""):
+                comp_spec = ""
+        elif "method" not in kv:
+            comp_spec = cfg.fleet_composition
+        else:
+            comp_spec = ""
+        comp_counts = parse_fleet_composition(comp_spec, capacity) if comp_spec else {}
+        distance = int(kv["distance"]) if "distance" in kv else None
+        angle = int(kv["angle"]) if "angle" in kv else None
+        waves.append({
+            "wave": len(waves), "day": day, "side": side, "fleets": fleets,
+            "method": method, "size": size, "composition": comp_spec,
+            "capacity": capacity, "composition_counts": comp_counts,
+            "fraction": fraction, "distance": distance, "angle": angle,
+            "spec": raw_wave,
+        })
+    return waves
+
+
+def build_spawn_statement(cfg: CombatConfig, arena_i: int, name: str, fleet_idx: int,
+                          nfleets: int, side: int, base_angle: float, distance: int,
+                          comp_counts: dict[str, int], method: str, size: int,
+                          fraction: float, event_target: str) -> str:
+    off = (fleet_idx - (nfleets - 1) / 2.0) * float(cfg.spawn_side_spread_step_deg)
+    angle = (base_angle + off) if side == 0 else (base_angle - off)
+    angle_i = int(round(angle)) % 360
+    loc = ("set_location = { target = event_target:arena_star_%d distance = %d angle = %d }"
+           % (arena_i, int(distance), angle_i))
+    fleet_order = f"save_global_event_target_as = {event_target}"
+    stance = "aggressive"
+    if comp_counts:
+        ships = " ".join(
+            "create_ship = { random_existing_design = %s }" % sz
+            for sz, count in comp_counts.items() for __ in range(count))
+        stmt = ("create_fleet = { name = \"%s\" effect = { set_owner = prev %s "
+                "set_fleet_stance = %s %s } }" % (name, ships, stance, loc))
+        return f"{stmt} last_created_fleet = {{ {fleet_order} }}"
+    if method == "balanced":
+        stmt = ("create_balanced_fleet = { name = \"%s\" size = %d effect = { %s "
+                "set_fleet_stance = %s } }" % (name, int(size), loc, stance))
+        return f"{stmt} last_created_fleet = {{ {fleet_order} }}"
+    return ("create_fleet_from_naval_cap = { fraction = %s ship_owner_type = country } "
+            "last_created_fleet = { %s set_fleet_stance = %s %s }"
+            % (fraction, loc, stance, fleet_order))
 
 
 def _design_rows(designs_json) -> list[dict]:
@@ -260,11 +395,18 @@ class CombatSubtaskRunner:
         self.session: GameSession | None = None
         self.flag_prefix = f"stc_{self.run_tag}"
         self.setup_day = None
+        self._custom_replace: dict[int, tuple[set[str], set[str]]] = {}
+        self._random_materials = None
+        self._random_created_by_cid: dict[int, list[dict]] = {}
+        self.arena_loadouts: list[dict] = []
+        self.dataset_meta: dict = {}
 
     def con(self, cmd: str) -> None:
         assert self.session is not None
+        t0 = time.perf_counter()
         res = self.session.console(cmd)
-        self.writer.log(f"CON> {cmd}")
+        dt = time.perf_counter() - t0
+        self.writer.log(f"CON> {cmd}" + (f"   [{dt:.2f}s]" if dt >= 0.30 else ""))
         self.writer.append_jsonl("setup.jsonl", {"day": self.session.cur_day, "cmd": cmd})
         if isinstance(res, dict) and not res.get("ok", True):
             self.writer.log(f"  console warning: {str(res)[:200]}")
@@ -300,7 +442,12 @@ class CombatSubtaskRunner:
         # two runs of the same config land on different days and break A/B reproducibility).
         if speed is None:
             speed = getattr(self.cfg, "setup_speed", self.cfg.speed) or self.cfg.speed
-        return self.session.advance(days=days, speed=speed)
+        t0 = time.perf_counter()
+        r = self.session.advance(days=days, speed=speed)
+        dt = time.perf_counter() - t0
+        if dt >= 0.5:
+            self.writer.log(f"[timing] adv {days}d at speed {speed} took {dt:.2f}s")
+        return r
 
     def run(self) -> int:
         cfg = self.cfg
@@ -334,6 +481,256 @@ class CombatSubtaskRunner:
                 self.session.close()
             self.writer.close()
 
+    def _initial_fleet_target_map(self, arena_rows: list[dict], name_reader) -> dict[int, str]:
+        """Map initial arena fleet ids to the event targets saved at spawn time."""
+        mapping: dict[int, str] = {}
+        all_ids = []
+        for a in arena_rows:
+            for key in ("attacker_fleet_ids", "defender_fleet_ids"):
+                all_ids.extend(int(x) for x in (a.get(key) or []))
+        names = {}
+        if name_reader is not None and all_ids:
+            try:
+                names = name_reader.read_fleet_names(sorted(set(all_ids)))
+            except Exception as exc:
+                self.writer.log(f"[combat] warning: initial fleet name read failed: {exc!r}")
+        for a in arena_rows:
+            i = int(a["arena"])
+            for key, et_prefix, name_prefix in (
+                    ("attacker_fleet_ids", f"arena_atk_{i}_", "ATK_"),
+                    ("defender_fleet_ids", f"arena_def_{i}_", "DEF_")):
+                ids = [int(x) for x in (a.get(key) or [])]
+                cnt = len(ids)
+                matched: dict[int, int] = {}
+                for fid in ids:
+                    nm = names.get(fid, "")
+                    if not nm or not nm.startswith(name_prefix):
+                        continue
+                    for k in range(cnt):
+                        suffix = f"_{i}_{k}" if cnt > 1 else f"_{i}"
+                        if nm.endswith(suffix) and k not in matched:
+                            matched[k] = fid
+                            break
+                remaining = [fid for fid in ids if fid not in matched.values()]
+                for k in range(cnt):
+                    if k not in matched and remaining:
+                        matched[k] = remaining.pop(0)
+                for k, fid in matched.items():
+                    mapping[fid] = f"{et_prefix}{k}"
+        return mapping
+
+    def _spawn_reinforcement_wave(self, w: dict, engagements: list[dict],
+                                  initial_nfleets: int) -> None:
+        cfg = self.cfg
+        s = self.session
+        assert s is not None
+        wi = int(w["wave"])
+        wf = int(w["fleets"])
+        base_angle = float(w["angle"]) if w.get("angle") is not None else 90.0
+        sides = []
+        if w["side"] in ("attacker", "both"):
+            sides.append((0, "attacker", "a", base_angle))
+        if w["side"] in ("defender", "both"):
+            sides.append((1, "defender", "d", base_angle + 180.0))
+        planned: dict[int, dict] = {}
+        stmts: list[str] = []
+        skipped = 0
+        for eng in engagements:
+            if eng["ended"]:
+                skipped += 1
+                continue
+            i = int(eng["arena"])
+            cid = int(eng["defender_country_id"])
+            p: dict[str, list[dict]] = {}
+            for side, side_name, code, side_base in sides:
+                plist = []
+                for k in range(wf):
+                    name = (f"R{wi}{code}_{self.run_tag}_{i}" if wf == 1
+                            else f"R{wi}{code}_{self.run_tag}_{i}_{k}")
+                    et = f"arena_r{wi}_{code}_{i}_{k}"
+                    if w.get("distance") is not None:
+                        dist = int(w["distance"]) + k * int(cfg.spawn_distance_step)
+                    else:
+                        dist = int(cfg.spawn_base_distance + (initial_nfleets + wi * wf + k)
+                                   * cfg.spawn_distance_step)
+                    inner = build_spawn_statement(
+                        cfg, i, name, k, wf, side, side_base, dist,
+                        w["composition_counts"], w["method"], int(w["size"]),
+                        float(w["fraction"]), et)
+                    if side == 1:
+                        stmt = (f"every_country = {{ limit = {{ has_country_flag = "
+                                f"{self.flag_prefix}_{cid} }} {inner} }}")
+                    else:
+                        stmt = inner
+                    stmts.append(stmt)
+                    plist.append({"k": k, "event_target": et, "name": name,
+                                  "distance": dist})
+                p[side_name] = plist
+            planned[i] = p
+        w["spawned"] = True
+        w["spawn_issue_day"] = s.cur_day
+        w["planned"] = planned
+        w["skipped_ended_arenas"] = skipped
+        if not stmts:
+            self.writer.log(f"[combat] reinforcement w{wi}: no active arenas to reinforce")
+            return
+        self._prune_custom_designs_late(s)
+        ncmd = self.con_effects(stmts)
+        self.writer.log(
+            f"[combat] reinforcement w{wi}: spawn side={w['side']} fleets/side/arena={wf} "
+            f"in {len(planned)} active arenas, {len(stmts)} statements in {ncmd} console calls "
+            f"(skipped ended arenas={skipped})")
+
+    def _order_reinforcement_wave(self, w: dict, engagements: list[dict],
+                                  sys_fleets: dict, fid_to_et: dict[int, str],
+                                  known_fids: set[int], name_reader, day: int) -> None:
+        wi = int(w["wave"])
+        planned_all = w.get("planned") or {}
+        wave_records: dict[int, dict] = {}
+        order_stmts: list[str] = []
+        for eng in engagements:
+            i = int(eng["arena"])
+            planned_i = planned_all.get(i)
+            if not planned_i:
+                continue
+            sysid = eng["system_id"]
+            cid = int(eng["defender_country_id"])
+            for side_name, ocid in (("attacker", 0), ("defender", cid)):
+                plist = planned_i.get(side_name) or []
+                if not plist:
+                    continue
+                rows = sys_fleets.get((ocid, sysid), [])
+                cand_rows = [r for r in rows
+                             if _fleet_is_military(r)
+                             and int(r.get("fleet_id") or -1) not in known_fids]
+                expected = {p["name"]: p for p in plist}
+                matched: dict[int, dict] = {}
+                names = {}
+                if cand_rows and name_reader is not None:
+                    try:
+                        names = name_reader.read_fleet_names(
+                            [int(r["fleet_id"]) for r in cand_rows])
+                    except Exception as exc:
+                        self.writer.log(
+                            f"[combat] warning: reinforcement name read failed: {exc!r}")
+                for r in cand_rows:
+                    fid = int(r["fleet_id"])
+                    p = expected.get(names.get(fid, ""))
+                    if p is None and names.get(fid):
+                        for pn, cand_p in expected.items():
+                            if cand_p["k"] not in matched and names[fid].endswith(
+                                    f"_{i}_{cand_p['k']}"):
+                                p = cand_p
+                                break
+                    if p is not None and p["k"] not in matched:
+                        matched[p["k"]] = r
+                if len(matched) < len(plist):
+                    remaining_p = [p for p in plist if p["k"] not in matched]
+                    matched_fids = {int(x["fleet_id"]) for x in matched.values()}
+                    remaining_r = [r for r in sorted(
+                        cand_rows, key=lambda x: int(x["fleet_id"]))
+                        if int(r["fleet_id"]) not in matched_fids]
+                    if len(remaining_p) == len(remaining_r):
+                        for p, r in zip(remaining_p, remaining_r):
+                            matched[p["k"]] = r
+                    else:
+                        self.writer.log(
+                            f"[combat] warning: reinforcement w{wi} arena {i} {side_name}: "
+                            f"expected {len(plist)} fleets, detected {len(cand_rows)} "
+                            f"(named {len(matched)})")
+                recs = []
+                fus_list = (eng["attacker_fleet_ids"] if side_name == "attacker"
+                            else eng["defender_fleet_ids"])
+                for p in plist:
+                    r = matched.get(p["k"])
+                    if not r:
+                        continue
+                    fid = int(r["fleet_id"])
+                    et = p["event_target"]
+                    fid_to_et[fid] = et
+                    known_fids.add(fid)
+                    if fid not in fus_list:
+                        fus_list.append(fid)
+                    recs.append({
+                        "fleet_id": fid,
+                        "event_target": et,
+                        "name": p["name"],
+                        "ship_count": r.get("ship_count"),
+                        "military_power": round(float(r.get("military_power") or 0.0), 2),
+                    })
+                if recs:
+                    wave_records.setdefault(i, {})[side_name] = recs
+                    eng.setdefault("pending_events", []).append(
+                        f"reinforcement_w{wi}:{side_name}:{len(recs)}")
+                    eng.setdefault("reinforcement_log", []).append({
+                        "wave": wi,
+                        "side": side_name,
+                        "day": day,
+                        "trigger_day": w["trigger_day"],
+                        "spawn_issue_day": w["spawn_issue_day"],
+                        "fleets": [dict(x) for x in recs],
+                    })
+        # Manual attack orders: reinforcements spawn idle/far from the line and need an
+        # explicit auto_follow_fleet order against a live opposing fleet.
+        for eng in engagements:
+            i = int(eng["arena"])
+            rec_side = wave_records.get(i) or {}
+            if not rec_side:
+                continue
+            sysid = eng["system_id"]
+            cid = int(eng["defender_country_id"])
+            for side_name, recs in rec_side.items():
+                opp_ocid = cid if side_name == "attacker" else 0
+                opp_rows = sys_fleets.get((opp_ocid, sysid), [])
+                targets = []
+                for r in opp_rows:
+                    if not _fleet_is_military(r):
+                        continue
+                    fid = int(r.get("fleet_id") or -1)
+                    et = fid_to_et.get(fid)
+                    if not et:
+                        continue
+                    targets.append((not bool(r.get("in_combat")),
+                                    -float(r.get("military_power") or 0.0), fid, et))
+                targets.sort()
+                if not targets:
+                    self.writer.log(
+                        f"[combat] warning: no live opposing fleet in arena {i} for "
+                        f"reinforcement w{wi} {side_name}")
+                    continue
+                target_et = targets[0][3]
+                for rec in recs:
+                    rec["attack_target_event_target"] = target_et
+                    order_stmts.append(
+                        f"event_target:{rec['event_target']} = {{ auto_follow_fleet = {{ "
+                        f"target = event_target:{target_et} attack_fleet = yes }} }}")
+        if order_stmts:
+            ncmd = self.con_effects(order_stmts)
+            self.writer.log(
+                f"[combat] reinforcement w{wi}: {len(order_stmts)} auto_follow attack "
+                f"orders in {ncmd} console calls at day {day}")
+        w["arrival_day"] = day
+        w["ordered_day"] = day
+        w["fleets_by_arena"] = wave_records
+        w["attack_orders"] = len(order_stmts)
+        self.writer.append_jsonl("reinforcements.jsonl", {
+            "wave": wi,
+            "side": w["side"],
+            "day": w["day"],
+            "trigger_day": w["trigger_day"],
+            "spawn_issue_day": w["spawn_issue_day"],
+            "arrival_day": day,
+            "ordered_day": day,
+            "fleets_per_side_per_arena": w["fleets"],
+            "method": w["method"],
+            "size": w["size"],
+            "composition": w["composition"],
+            "capacity": w["capacity"],
+            "fraction": w["fraction"],
+            "attack_orders": len(order_stmts),
+            "arenas": {str(k): v for k, v in wave_records.items()},
+        })
+
     def _run(self) -> None:
         cfg = self.cfg
         s = self.session
@@ -343,11 +740,20 @@ class CombatSubtaskRunner:
         all_cids = [0] + countries
         n = state["num_arenas"]
         start_day = state["start_day"]
+        if cfg.setup_load and not state.get("combat_modifiers_applied"):
+            self._grant_combat_modifiers_loaded(s, countries)
         arena_rows = state["arenas"]
         spawn_layout = state["spawn_layout"]
         designs = state["designs"]
+        arena_loadouts = state.get("arena_loadouts") or []
+        dataset_meta = state.get("dataset") or {}
+        self.arena_loadouts = arena_loadouts
+        self.dataset_meta = dataset_meta
         self.setup_day = state.get("setup_day", start_day)
         self.writer.write_json("designs.json", designs)
+        if arena_loadouts:
+            self.writer.write_json("arena_loadouts.json", {
+                "dataset": dataset_meta, "arenas": arena_loadouts})
 
         run_meta = {
             "subtask": "fleet_combat",
@@ -360,13 +766,16 @@ class CombatSubtaskRunner:
             "num_arenas": n,
             "spawn_layout": spawn_layout,
             "arenas": arena_rows,
+            "arena_loadouts": arena_loadouts,
+            "dataset": dataset_meta,
             "files": {
                 "designs": "designs.json",
-                "samples": "samples.jsonl",
-                "battles": "battles.jsonl",
-                "combat_stats": "combat_stats.jsonl",
-                "setup": "setup.jsonl",
+                "samples": "samples.leb",
+                "battles": "battles.leb",
+                "combat_stats": "combat_stats.leb",
+                "setup": "setup.leb",
                 "log": "run.log",
+                **({"arena_loadouts": "arena_loadouts.json"} if arena_loadouts else {}),
             },
         }
         self.writer.write_json("run.json", run_meta)
@@ -423,7 +832,9 @@ class CombatSubtaskRunner:
 
         # ---- sampling / state machine ----
         start_sample_day = s.cur_day
+        reinforce_waves = parse_reinforcements(cfg.reinforcements, cfg)
         ship_reader = None
+        attr_reader = None
         if cfg.record_ships:
             try:
                 from subtasks.common.ship_kinematics import ShipKinematicsReader
@@ -431,6 +842,23 @@ class CombatSubtaskRunner:
                 self.writer.log("[combat] ship kinematics enabled")
             except Exception as exc:
                 self.writer.log(f"[combat] ship kinematics disabled: {exc!r}")
+        if ship_reader is not None and getattr(cfg, "record_ship_attrs", True):
+            try:
+                from subtasks.common.ship_attributes import ShipAttributeReader
+                attr_reader = ShipAttributeReader(ship_reader)
+                run_meta.setdefault("files", {})["ship_attributes"] = "ship_attributes.leb"
+                self.writer.log("[combat] ship attribute snapshot enabled (once per ship)")
+            except Exception as exc:
+                self.writer.log(f"[combat] ship attributes disabled: {exc!r}")
+        seen_ship_ids: set[int] = set()
+        ship_attr_engine: bool | None = None
+        name_reader = ship_reader
+        if reinforce_waves and name_reader is None:
+            try:
+                from subtasks.common.ship_kinematics import ShipKinematicsReader
+                name_reader = ShipKinematicsReader()
+            except Exception as exc:
+                self.writer.log(f"[combat] reinforcement name reader unavailable: {exc!r}")
         engagements = []
         for a in arena_rows:
             engagements.append({
@@ -442,16 +870,59 @@ class CombatSubtaskRunner:
                 "result": None,
                 "last_active_sample": None,
                 "last_summary": None,
+                "pending_events": [],
+                "reinforcement_log": [],
             })
+        initial_nfleets = max(
+            [1] + [len(e.get("attacker_fleet_ids") or []) for e in engagements])
+
+        fid_to_et: dict[int, str] = {}
+        known_fids: set[int] = set()
+        for a in arena_rows:
+            known_fids.update(int(x) for x in (a.get("attacker_fleet_ids") or []))
+            known_fids.update(int(x) for x in (a.get("defender_fleet_ids") or []))
+        if reinforce_waves:
+            fid_to_et = self._initial_fleet_target_map(arena_rows, name_reader)
+            for w in reinforce_waves:
+                w.update({
+                    "trigger_day": start_sample_day + int(w["day"]),
+                    "spawned": False,
+                    "spawn_issue_day": None,
+                    "arrival_day": None,
+                    "ordered_day": None,
+                    "fleets_by_arena": {},
+                    "planned": {},
+                })
+            self.writer.log("[combat] reinforcement waves: " + "; ".join(
+                f"w{w['wave']} day+{w['day']} side={w['side']} fleets={w['fleets']} "
+                f"method={w['method']} size={w['size']} comp={w['composition'] or '-'}"
+                for w in reinforce_waves))
+            run_meta["reinforcements"] = [
+                {k: v for k, v in w.items() if k not in ("planned", "fleets_by_arena")}
+                for w in reinforce_waves
+            ]
+            run_meta.setdefault("files", {})["reinforcements"] = "reinforcements.jsonl"
+            self.writer.write_json("run.json", run_meta)
 
         max_days = int(cfg.max_days)
         interval = max(1, int(cfg.sample_interval))
         k = 0
-        timing = {"advance_s": 0.0, "sample_s": 0.0, "ship_s": 0.0, "observe_s": 0.0}
-        for day_loop in range(max_days):
-            k += 1
+        timing = {"advance_s": 0.0, "sample_s": 0.0, "ship_s": 0.0, "observe_s": 0.0,
+                  "ship_attr_s": 0.0, "reinforce_s": 0.0}
+        for k in range(0 if cfg.sample_opening else 1, max_days + 1):
+            due_waves = []
+            if k and reinforce_waves:
+                elapsed = s.cur_day - start_sample_day
+                for w in reinforce_waves:
+                    if not w["spawned"] and elapsed + interval >= int(w["day"]):
+                        due_waves.append(w)
+                if due_waves:
+                    t_reinf = time.perf_counter()
+                    for w in due_waves:
+                        self._spawn_reinforcement_wave(w, engagements, initial_nfleets)
+                    timing["reinforce_s"] += time.perf_counter() - t_reinf
             t0 = time.perf_counter()
-            day = self.adv(interval, speed=self.cfg.speed)
+            day = self.adv(interval, speed=self.cfg.speed) if k else start_sample_day
             t_adv = time.perf_counter()
             t_obs = time.perf_counter()
             by = s.observe_fleets(all_cids)
@@ -468,6 +939,13 @@ class CombatSubtaskRunner:
                         idx_map[int(fid)] = x
                     sys_fleets.setdefault((ocid, x.get("system_id")), []).append(x)
                 by_id_maps[ocid] = idx_map
+            if due_waves:
+                t_reinf = time.perf_counter()
+                for w in due_waves:
+                    self._order_reinforcement_wave(
+                        w, engagements, sys_fleets, fid_to_et, known_fids,
+                        name_reader, day)
+                timing["reinforce_s"] += time.perf_counter() - t_reinf
             ship_cache = {}
             if ship_reader is not None:
                 t_ship = time.perf_counter()
@@ -476,6 +954,64 @@ class CombatSubtaskRunner:
                                    if x.get("fleet_id") is not None})
                 ship_cache = ship_reader.read_many_fleets(all_fids)
                 timing["ship_s"] += time.perf_counter() - t_ship
+            if attr_reader is not None:
+                t_attr = time.perf_counter()
+                arena_sys = {int(e["system_id"]) for e in engagements}
+                arena_fids = set()
+                for ocid in all_cids:
+                    for x in (by.get(ocid, {}).get("fleets") or []):
+                        fid = x.get("fleet_id")
+                        if fid is not None and x.get("system_id") in arena_sys:
+                            arena_fids.add(int(fid))
+                new_pairs = []
+                for fid in sorted(arena_fids):
+                    for ship in ship_cache.get(fid, []) or []:
+                        sid = int(ship.get("ship_id", -1))
+                        if sid >= 0 and sid not in seen_ship_ids:
+                            seen_ship_ids.add(sid)
+                            new_pairs.append((sid, int(fid)))
+                if new_pairs:
+                    attrs = {}
+                    engine_used = False
+                    req_ids = [sid for sid, _ in new_pairs]
+                    if ship_attr_engine is not False:
+                        try:
+                            resp = s.ec.ship_attributes(req_ids)
+                            if isinstance(resp, dict) and resp.get("ok"):
+                                for rec in resp.get("ships") or []:
+                                    rid = int(rec.get("ship_id", -1))
+                                    if rid >= 0:
+                                        attrs[rid] = rec
+                                engine_used = True
+                                if ship_attr_engine is None:
+                                    self.writer.log(
+                                        "[combat] ship attributes: Engine API OP_SHIP_ATTRIBUTES")
+                                ship_attr_engine = True
+                            elif ship_attr_engine is None:
+                                self.writer.log(
+                                    f"[combat] Engine ship_attributes unavailable "
+                                    f"({str(resp)[:160]}); using Python fallback")
+                                ship_attr_engine = False
+                        except Exception as exc:
+                            if ship_attr_engine is None:
+                                self.writer.log(
+                                    f"[combat] Engine ship_attributes error: {exc!r}; "
+                                    "using Python fallback")
+                            ship_attr_engine = False
+                    if not engine_used:
+                        try:
+                            attrs = attr_reader.read_many_ships(req_ids)
+                        except Exception as exc:
+                            attrs = {}
+                            self.writer.log(f"[combat] warning: ship attributes failed: {exc!r}")
+                    for sid, fid in new_pairs:
+                        rec = attrs.get(sid)
+                        if rec:
+                            rec["day"] = day
+                            rec["k"] = k
+                            rec["fleet_id"] = fid
+                            self.writer.append_jsonl("ship_attributes.jsonl", rec)
+                timing["ship_attr_s"] += time.perf_counter() - t_attr
             sample = {"day": day, "k": k, "engagements": []}
             all_ended = True
             for eng in engagements:
@@ -487,7 +1023,8 @@ class CombatSubtaskRunner:
                 atk_side = side_view(atk_rows, ships_by_fleet=ship_cache)
                 def_side = side_view(def_rows, ships_by_fleet=ship_cache)
                 in_combat = bool(atk_side["in_combat"] or def_side["in_combat"])
-                events = []
+                events = list(eng.get("pending_events") or [])
+                eng["pending_events"] = []
                 if in_combat:
                     if not eng["ever_in_combat"]:
                         eng["ever_in_combat"] = True
@@ -631,13 +1168,21 @@ class CombatSubtaskRunner:
                 "defender_final": last.get("defender"),
                 "attacker_tracked": last.get("attacker_tracked"),
                 "defender_tracked": last.get("defender_tracked"),
+                "reinforcements": eng.get("reinforcement_log") or [],
                 "last_active_sample": eng["last_active_sample"],
             }
             battles.append(rec)
             self.writer.append_jsonl("battles.jsonl", rec)
+        if reinforce_waves:
+            run_meta["reinforcements"] = [
+                {k: v for k, v in w.items() if k != "planned"}
+                for w in reinforce_waves
+            ]
         run_meta.update({
             "end_day": end_day,
             "days_sampled": k,
+            "ship_attributes_source": ("engine_api" if ship_attr_engine else
+                                       ("python_fallback" if ship_attr_engine is False else None)),
             "outcomes": [
                 {"arena": b["arena"], "system_id": b["system_id"],
                  "defender_country_id": b["defender_country_id"],
@@ -655,13 +1200,15 @@ class CombatSubtaskRunner:
             "sample_s": round(timing["sample_s"], 4),
             "observe_s": round(timing["observe_s"], 4),
             "ship_s": round(timing["ship_s"], 4),
+            "ship_attr_s": round(timing["ship_attr_s"], 4),
+            "reinforce_s": round(timing["reinforce_s"], 4),
             "total_s": round(total_s, 4),
             "days_per_sec_advance": round(days_done / timing["advance_s"], 3) if timing["advance_s"] > 0 else None,
             "days_per_sec_sampled": round(days_done / total_s, 3) if total_s > 0 else None,
         }
         self.writer.log(f"[timing] days={days_done} advance={timing['advance_s']:.2f}s "
                         f"sample={timing['sample_s']:.2f}s (observe={timing['observe_s']:.2f}s "
-                        f"ship={timing['ship_s']:.2f}s) "
+                        f"ship={timing['ship_s']:.2f}s attr={timing['ship_attr_s']:.2f}s) "
                         f"days/s_adv={run_meta['timing']['days_per_sec_advance']} "
                         f"days/s_sampled={run_meta['timing']['days_per_sec_sampled']}")
         self.writer.write_json("run.json", run_meta)
@@ -718,6 +1265,228 @@ class CombatSubtaskRunner:
                         f"{owned} systems held by participants")
         return owners
 
+
+    def _apply_custom_designs_country(self, s: GameSession, cid: int,
+                                      specs: list[dict]):
+        """Create blank-template designs for one country via the ship designer path."""
+        from linux_mcp.game_link import GameLink
+        from linux_mcp.modules import actions_ship, util
+        link = GameLink()
+        try:
+            country = actions_ship._country_by_id(link, cid)
+            existing_names = set()
+            for did in actions_ship._country_design_ids(link, country):
+                d = actions_ship._design_obj(link, did)
+                if d:
+                    nm = link._string(d + 0x50)
+                    if nm:
+                        existing_names.add(nm)
+            created = []
+            replace_sizes = set()
+            custom_names = set()
+            if any(bool(spec.get("replace_existing", True)) for spec in specs):
+                try:
+                    actions_ship.set_auto_generate_ship_designs(link, cid, False)
+                except Exception as exc:
+                    self.writer.log(f"[combat] warning: disable autogen for country {cid} "
+                                    f"failed: {exc!r}")
+            for idx, spec in enumerate(specs):
+                ship_size = str(spec.get("ship_size") or "")
+                sections = spec.get("sections")
+                if not ship_size or sections is None:
+                    raise RuntimeError(f"custom design spec missing ship_size/sections: {spec!r}")
+                name = str(spec.get("name") or f"Custom_{ship_size}_{cid}_{idx + 1}")
+                base_name = name
+                n = 2
+                while name in existing_names:
+                    name = f"{base_name}_{n}"
+                    n += 1
+                try:
+                    res = actions_ship.create_ship_design(
+                        link, ship_size, name, slots=spec.get("slots"),
+                        core_components=spec.get("core_components"), sections=sections,
+                        country_id=cid)
+                except Exception as exc:
+                    raise RuntimeError(
+                        f"custom design '{name}' ({ship_size}) for country {cid} failed: {exc}") from exc
+                existing_names.add(name)
+                custom_names.add(name)
+                created.append({"name": name, "ship_size": ship_size, "result": res})
+                if bool(spec.get("replace_existing", True)):
+                    replace_sizes.add(ship_size)
+            return created, replace_sizes, custom_names
+        finally:
+            try:
+                link.close()
+            except Exception:
+                pass
+
+    def _prune_custom_designs(self, s: GameSession, cid: int, replace_sizes: set[str],
+                              custom_names: set[str]) -> list[int]:
+        """Remove other designs of replaced ship sizes so random_existing_design picks ours."""
+        if not replace_sizes:
+            return []
+        s.advance(1)
+        from linux_mcp.game_link import GameLink
+        from linux_mcp.modules import actions_ship
+        link = GameLink()
+        deleted = []
+        try:
+            country = actions_ship._country_by_id(link, cid)
+            old = []
+            for did in actions_ship._country_design_ids(link, country):
+                d = actions_ship._design_obj(link, did)
+                if not d:
+                    continue
+                stage = actions_ship._stage0(link, d)
+                sz = actions_ship._size_of(link, stage)
+                hull = link._string(sz + 0x20) if sz else ""
+                nm = link._string(d + 0x50)
+                if hull in replace_sizes and nm not in custom_names:
+                    old.append((int(did), nm))
+            for did, nm in old:
+                try:
+                    if actions_ship.remove_design_from_collection(link, did, cid):
+                        deleted.append(did)
+                    else:
+                        self.writer.log(f"[combat] warning: prune design {did} ({nm}) "
+                                        f"country {cid} not found")
+                except Exception as exc:
+                    self.writer.log(f"[combat] warning: prune design {did} ({nm}) "
+                                    f"country {cid} failed: {exc!r}")
+        finally:
+            try:
+                link.close()
+            except Exception:
+                pass
+        return deleted
+
+    def _prune_custom_designs_late(self, s: GameSession) -> None:
+        """Re-prune just before spawn: AI designers can regenerate designs in the war days."""
+        if not self._custom_replace:
+            return
+        from linux_mcp.game_link import GameLink
+        from linux_mcp.modules import actions_ship, util
+        link = GameLink()
+        try:
+            for cid, (sizes, names) in sorted(self._custom_replace.items()):
+                country = actions_ship._country_by_id(link, cid)
+                old = []
+                for did in actions_ship._country_design_ids(link, country):
+                    d = actions_ship._design_obj(link, did)
+                    if not d:
+                        continue
+                    stage = actions_ship._stage0(link, d)
+                    sz = actions_ship._size_of(link, stage)
+                    key = link._string(sz + 0x20) if sz else ""
+                    nm = link._string(d + 0x50)
+                    if key in sizes and nm not in names:
+                        old.append((int(did), nm))
+                if not old:
+                    continue
+                deleted = []
+                for did, nm in old:
+                    try:
+                        ok = actions_ship.remove_design_from_collection(link, did, cid)
+                        if ok:
+                            deleted.append(did)
+                        else:
+                            self.writer.log(f"[combat] warning: late prune design {did} "
+                                            f"({nm}) country {cid} not found")
+                    except Exception as exc:
+                        self.writer.log(f"[combat] warning: late prune design {did} "
+                                        f"({nm}) country {cid} failed: {exc!r}")
+                self.writer.log(f"[combat] custom design late prune country {cid}: "
+                                f"deleted={deleted} names={[nm for _d, nm in old]}")
+        finally:
+            try:
+                link.close()
+            except Exception:
+                pass
+
+    def _apply_random_designs_country(self, s: GameSession, cid: int):
+        """Create one random blank-template design per hull for a country."""
+        from linux_mcp.game_link import GameLink
+        from linux_mcp.modules import actions_ship, util
+        hulls = [h.strip().lower() for h in str(self.cfg.random_hulls).split(",") if h.strip()]
+        seed = int(self.cfg.random_designs_seed)
+        link = GameLink()
+        try:
+            base = util.base_addr(link)
+            if self._random_materials is None:
+                self._random_materials = random_plan.collect_materials(link, base, hulls)
+            try:
+                actions_ship.set_auto_generate_ship_designs(link, cid, False)
+            except Exception as exc:
+                self.writer.log(f"[combat] warning: disable autogen for country {cid} failed: "
+                                f"{exc!r}")
+            return random_plan.random_designs_for_country(
+                link, cid, hulls, seed, f"DS{seed}", self._random_materials)
+        finally:
+            try:
+                link.close()
+            except Exception:
+                pass
+
+    def _compute_design_powers(self) -> dict:
+        from linux_mcp.game_link import GameLink
+        from linux_mcp.modules import actions_ship
+        powers: dict[int, dict] = {}
+        link = GameLink()
+        try:
+            for cid, specs in sorted(self._random_created_by_cid.items()):
+                country = actions_ship._country_by_id(link, cid)
+                by_name = {}
+                for did in actions_ship._country_design_ids(link, country):
+                    d = actions_ship._design_obj(link, did)
+                    if not d:
+                        continue
+                    nm = link._string(d + 0x50)
+                    stage = actions_ship._stage0(link, d)
+                    sz = actions_ship._size_of(link, stage)
+                    hull = link._string(sz + 0x20) if sz else ""
+                    by_name[nm] = (int(did), hull)
+                for spec in specs:
+                    nm = spec["name"]
+                    hull = spec["ship_size"]
+                    row = by_name.get(nm)
+                    if not row:
+                        raise RuntimeError(f"random design '{nm}' ({hull}) not visible after creation")
+                    did = row[0]
+                    pw = actions_ship.design_military_power(link, did)
+                    powers.setdefault(int(cid), {})[hull] = {
+                        "name": nm, "design_id": did, "power": round(float(pw), 4),
+                    }
+        finally:
+            try:
+                link.close()
+            except Exception:
+                pass
+        return powers
+
+    def _build_dataset_loadouts(self, arena_cids: list[int]) -> None:
+        hulls = [h.strip().lower() for h in str(self.cfg.random_hulls).split(",") if h.strip()]
+        powers = self._compute_design_powers()
+        seed = int(self.cfg.random_designs_seed)
+        loadouts = random_plan.generate_arena_loadouts(
+            arena_cids, powers, hulls, seed,
+            target_capacity=float(self.cfg.dataset_target_capacity),
+            capacity_tolerance=float(self.cfg.dataset_capacity_tolerance),
+            power_sigma=float(self.cfg.dataset_power_sigma),
+            plan_candidates=int(self.cfg.dataset_plan_candidates))
+        summary = random_plan.summarize_loadouts(loadouts)
+        self.arena_loadouts = loadouts
+        self.dataset_meta = {
+            "seed": seed,
+            "hulls": hulls,
+            "target_capacity": int(self.cfg.dataset_target_capacity),
+            "capacity_tolerance": float(self.cfg.dataset_capacity_tolerance),
+            "power_sigma": float(self.cfg.dataset_power_sigma),
+            "plan_candidates": int(self.cfg.dataset_plan_candidates),
+            "summary": summary,
+            "powers": {str(cid): powers[cid] for cid in sorted(powers)},
+        }
+        self.writer.log(f"[combat] dataset loadouts: {summary}")
 
     def _apply_player_battleship_template(self, s: GameSession, designs: dict) -> None:
         """Clone an XL-bow battleship layout into country 0 and make it the only BB design.
@@ -823,6 +1592,41 @@ class CombatSubtaskRunner:
             f"[combat] player battleship template: '{new_name}' id={new_id} "
             f"x={self.cfg.battleship_x_weapon} computer={computer} old_deleted={old_ids}")
 
+    def _combat_modifier_effects(self) -> list[str]:
+        cfg = self.cfg
+        add = int(getattr(cfg, "setup_naval_cap_add", 1000000) or 0)
+        if add <= 0:
+            return []
+        # gdf_naval_cap = { country_naval_cap_add = 1000 }; multiplier scales it.
+        # The engine clamps final naval capacity to NAVAL_CAPACITY_MAX=9999, so any
+        # sufficiently large value saturates the cap.
+        mult = max(1, (add + 999) // 1000)
+        return [f"add_modifier = {{ modifier = gdf_naval_cap multiplier = {mult} days = -1 }}"]
+
+    def _grant_combat_modifiers(self, s: GameSession, scope: str) -> None:
+        effects = self._combat_modifier_effects()
+        if not effects:
+            return
+        ncmd = self.con_effects(effects)
+        self.adv(0)
+        self.writer.log(f"[combat] combat modifiers ({scope}): {'; '.join(effects)} "
+                        f"({ncmd} console calls)")
+
+    def _grant_combat_modifiers_loaded(self, s: GameSession, countries: list[int]) -> None:
+        effects = self._combat_modifier_effects()
+        if not effects:
+            return
+        stmts = []
+        for cid in [0] + list(countries):
+            inner = " ".join(effects)
+            stmts.append(
+                f"every_country = {{ limit = {{ has_country_flag = {self.flag_prefix}_{cid} }} "
+                f"{inner} }}")
+        ncmd = self.con_effects(stmts)
+        self.adv(0)
+        self.writer.log(f"[combat] combat modifiers re-applied to loaded fixture countries "
+                        f"{[0] + list(countries)} ({ncmd} console calls)")
+
     def _grant_resources(self, s: GameSession, energy: int, alloys: int) -> None:
         """Top up energy/alloys so test-fleet upkeep cannot push a country into deficit.
 
@@ -858,6 +1662,15 @@ class CombatSubtaskRunner:
 
         # ---- designs / tech ----
         designs = {}
+        dataset_mode = int(getattr(cfg, "random_designs_seed", -1)) >= 0
+        custom_by_cid = {} if dataset_mode else parse_custom_designs(
+            getattr(cfg, "custom_designs", ""), countries)
+        custom_results = {}
+        self._random_created_by_cid = {}
+        self.arena_loadouts = []
+        self.dataset_meta = {}
+        self._random_materials = None
+        self._custom_replace = {}
         self.con(f"research_all_technologies {cfg.tech_args}")
         self.adv(cfg.design_days)
         designs["0"] = s.get_ship_designs()
@@ -870,19 +1683,80 @@ class CombatSubtaskRunner:
             self.adv(cfg.design_days)
             self.con(f"effect set_country_flag = {self.flag_prefix}_{cid} save_global_event_target_as = {self.flag_prefix}_cty_{cid}")
             self._grant_resources(s, cfg.setup_energy, cfg.setup_alloys)
+            self._grant_combat_modifiers(s, f"country {cid}")
             self.adv(1)
+            if dataset_mode:
+                created, replace_sizes, custom_names = self._apply_random_designs_country(s, cid)
+                deleted = self._prune_custom_designs(s, cid, replace_sizes, custom_names)
+                s.advance(1)
+                if replace_sizes:
+                    self._custom_replace[int(cid)] = (set(replace_sizes), set(custom_names))
+                self._random_created_by_cid[int(cid)] = [
+                    {"name": c["name"], "ship_size": c["ship_size"]} for c in created]
+                custom_results[str(cid)] = {
+                    "created": [{"name": c["name"], "ship_size": c["ship_size"],
+                                 "sections": c.get("sections")} for c in created],
+                    "deleted": deleted, "template": "blank_random"}
+                self.writer.log(f"[combat] random designs country {cid}: "
+                                f"created={[c['name'] for c in created]} hulls="
+                                f"{[c['ship_size'] for c in created]} deleted={deleted}")
+            elif cid in custom_by_cid:
+                created, replace_sizes, custom_names = self._apply_custom_designs_country(
+                    s, cid, custom_by_cid[cid])
+                deleted = self._prune_custom_designs(s, cid, replace_sizes, custom_names)
+                s.advance(1)
+                if replace_sizes:
+                    self._custom_replace[int(cid)] = (set(replace_sizes), set(custom_names))
+                custom_results[str(cid)] = {"created": created, "deleted": deleted}
+                self.writer.log(f"[combat] custom designs country {cid}: "
+                                f"created={[c['name'] for c in created]} deleted={deleted}")
             dj = s.get_ship_designs()
             designs[str(cid)] = dj
         self.con("play 0")
         self.adv(2)
         if int(s.hello().get("player_country_id", -1)) != 0:
             raise RuntimeError("failed to return to player country 0")
-        self._apply_player_battleship_template(s, designs)
+        if not dataset_mode:
+            self._apply_player_battleship_template(s, designs)
+        if dataset_mode:
+            created, replace_sizes, custom_names = self._apply_random_designs_country(s, 0)
+            deleted = self._prune_custom_designs(s, 0, replace_sizes, custom_names)
+            s.advance(1)
+            if replace_sizes:
+                self._custom_replace[0] = (set(replace_sizes), set(custom_names))
+            self._random_created_by_cid[0] = [
+                {"name": c["name"], "ship_size": c["ship_size"]} for c in created]
+            custom_results["0"] = {
+                "created": [{"name": c["name"], "ship_size": c["ship_size"],
+                             "sections": c.get("sections")} for c in created],
+                "deleted": deleted, "template": "blank_random"}
+            self.writer.log(f"[combat] random designs country 0: "
+                            f"created={[c['name'] for c in created]} hulls="
+                            f"{[c['ship_size'] for c in created]} deleted={deleted}")
+            designs["0"] = s.get_ship_designs()
+        elif 0 in custom_by_cid:
+            created, replace_sizes, custom_names = self._apply_custom_designs_country(
+                s, 0, custom_by_cid[0])
+            deleted = self._prune_custom_designs(s, 0, replace_sizes, custom_names)
+            s.advance(1)
+            if replace_sizes:
+                self._custom_replace[0] = (set(replace_sizes), set(custom_names))
+            custom_results["0"] = {"created": created, "deleted": deleted}
+            self.writer.log(f"[combat] custom designs country 0: "
+                            f"created={[c['name'] for c in created]} deleted={deleted}")
+            designs["0"] = s.get_ship_designs()
+        if custom_results:
+            self.writer.write_json("custom_designs.json", custom_results)
         self.con(f"effect set_country_flag = {self.flag_prefix}_0 save_global_event_target_as = {self.flag_prefix}_cty_0")
         self._grant_resources(s, cfg.setup_energy, cfg.setup_alloys)
+        self._grant_combat_modifiers(s, "country 0")
         self.adv(1)
         self.writer.write_json("designs.json", designs)
         self.writer.log(f"[combat] designs captured for {list(designs.keys())}")
+        if dataset_mode:
+            self._build_dataset_loadouts(arena_cids)
+            self.writer.write_json("arena_loadouts.json", {
+                "dataset": self.dataset_meta, "arenas": self.arena_loadouts})
 
         # ---- select safe unowned arenas (no fleets/stations/colonies/presence) ----
         arena_stmts = []
@@ -933,6 +1807,7 @@ class CombatSubtaskRunner:
         # conflict transition before test fleets exist.  That sweep forces every AI
         # military fleet to return home; one without a valid return path goes MIA.
         self.adv(8)
+        self._prune_custom_designs_late(s)
 
         # ---- spawn attackers / defenders ----
         all_cids = [0] + countries
@@ -950,56 +1825,50 @@ class CombatSubtaskRunner:
                 f"[combat] fleet composition '{cfg.fleet_composition}' capacity={cfg.fleet_capacity} "
                 f"-> counts={comp_counts} total_capacity="
                 f"{sum(comp_counts[k] * SHIP_CAPACITY[k] for k in comp_counts)}")
+        if self.arena_loadouts and nfleets != 1:
+            self.writer.log("[combat] warning: fleets_per_arena>1 with arena loadouts multiplies "
+                            "each side's roster per fleet")
+
+        defender_radius = cfg.spawn_base_distance if cfg.defender_radius is None else cfg.defender_radius
+        angles = (cfg.attacker_angle % 360, (cfg.attacker_angle + cfg.relative_angle) % 360)
 
         def spawn_expr(arena_i: int, name: str | None, fleet_idx: int = 0,
-                       side: int = 0) -> str:
-            # Left/right line: in Stellaris set_location angles, 0=+y, 90=-x (screen left),
-            # 270=+x (screen right).  Attackers on the left, defenders on the right; same
-            # index pairs share the same y so the two sides never mix.  Fleets on one side
-            # are spread along the perpendicular (y) axis by equal angle steps and distance
-            # grows slightly per fleet index.
-            off = (fleet_idx - (nfleets - 1) / 2.0) * float(cfg.spawn_side_spread_step_deg)
-            if side == 0:
-                angle = 90.0 + off
-            else:
-                angle = 270.0 - off
-            angle_i = int(round(angle)) % 360
-            distance = int(cfg.spawn_base_distance + fleet_idx * cfg.spawn_distance_step)
-            loc = ("set_location = { target = event_target:arena_star_%d distance = %d angle = %d }"
-                   % (arena_i, distance, angle_i))
-            atk_et = f"arena_atk_{arena_i}_{fleet_idx}"
-            def_et = f"arena_def_{arena_i}_{fleet_idx}"
-            et = atk_et if side == 0 else def_et
-            fleet_order = f"save_global_event_target_as = {et}"
-            # Aggressive stance keeps the AI from picking an evasion stance; engagement
-            # comes from the explicit auto_follow_fleet attack orders below.
-            stance = "aggressive"
-            if comp_counts:
-                ships = " ".join(
-                    "create_ship = { random_existing_design = %s }" % size
-                    for size, count in comp_counts.items() for _ in range(count))
-                stmt = ("create_fleet = { name = \"%s\" effect = { set_owner = prev %s "
-                        "set_fleet_stance = %s %s } }" % (name, ships, stance, loc))
-                return f"{stmt} last_created_fleet = {{ {fleet_order} }}"
-            if cfg.fleet_method == "balanced":
-                stmt = ("create_balanced_fleet = { name = \"%s\" size = %d effect = { %s "
-                        "set_fleet_stance = %s } }" % (name, cfg.fleet_size, stance, loc))
-                return f"{stmt} last_created_fleet = {{ {fleet_order} }}"
-            return ("create_fleet_from_naval_cap = { fraction = %s ship_owner_type = country } "
-                    "last_created_fleet = { %s set_fleet_stance = %s %s }"
-                    % (cfg.naval_fraction, loc, stance, fleet_order))
+                       side: int = 0, side_comp: dict | None = None) -> str:
+            # Each side has its own polar origin; fleet index adds the configured spread.
+            et = f"arena_atk_{arena_i}_{fleet_idx}" if side == 0 else f"arena_def_{arena_i}_{fleet_idx}"
+            radius = defender_radius if side else cfg.spawn_base_distance
+            distance = int(radius + fleet_idx * cfg.spawn_distance_step)
+            cc = comp_counts if side_comp is None else side_comp
+            return build_spawn_statement(
+                cfg, arena_i, name or "", fleet_idx, nfleets, side,
+                angles[side], distance, cc,
+                cfg.fleet_method, cfg.fleet_size, cfg.naval_fraction, et)
 
         spawn_stmts = []
         for i in range(n):
             cid = arena_cids[i]
+            if self.arena_loadouts:
+                ld = self.arena_loadouts[i]
+                if int(ld.get("defender_country_id", cid)) != int(cid):
+                    raise RuntimeError(
+                        f"arena {i} loadout defender {ld.get('defender_country_id')} != "
+                        f"arena_cids {cid}")
+                a_comp = ld["attacker"]["composition"]
+                d_comp = ld["defender"]["composition"]
+            else:
+                a_comp = d_comp = comp_counts
             for k in range(nfleets):
                 aname = f"ATK_{self.run_tag}_{i}" if nfleets == 1 else f"ATK_{self.run_tag}_{i}_{k}"
                 dname = f"DEF_{self.run_tag}_{i}" if nfleets == 1 else f"DEF_{self.run_tag}_{i}_{k}"
-                spawn_stmts.append(spawn_expr(i, aname, k, 0))
-                inner = spawn_expr(i, dname, k, 1)
+                spawn_stmts.append(spawn_expr(i, aname, k, 0, a_comp))
+                inner = spawn_expr(i, dname, k, 1, d_comp)
                 spawn_stmts.append(
                     f"every_country = {{ limit = {{ has_country_flag = {self.flag_prefix}_{cid} }} "
                     f"{inner} }}")
+        if self.arena_loadouts:
+            self.writer.log(
+                f"[combat] spawn loadouts: {len(self.arena_loadouts)} arenas, per-side rosters "
+                f"from random_plan (target_capacity={cfg.dataset_target_capacity})")
         ncmd = self.con_effects(spawn_stmts)
         self.writer.log(f"[combat] spawn: {len(spawn_stmts)} statements in {ncmd} console calls")
 
@@ -1088,11 +1957,14 @@ class CombatSubtaskRunner:
             for a in arena_rows[:12]) + (f" ... ({len(arena_rows)} total)" if len(arena_rows) > 12 else "")))
 
         spawn_layout = {
-            "layout": "left_right",
+            "layout": ("left_right" if angles == (90, 270) and defender_radius == cfg.spawn_base_distance
+                       else "polar"),
             "base_distance": int(cfg.spawn_base_distance),
             "distance_step": int(cfg.spawn_distance_step),
-            "attacker_angle_deg": 90,
-            "defender_angle_deg": 270,
+            "defender_radius": defender_radius,
+            "attacker_angle_deg": angles[0],
+            "defender_angle_deg": angles[1],
+            "relative_angle_deg": cfg.relative_angle % 360,
             "side_spread_step_deg": int(cfg.spawn_side_spread_step_deg),
             "direction": "angle",
             "attack_order": "auto_follow_fleet",
@@ -1106,7 +1978,9 @@ class CombatSubtaskRunner:
                 raise RuntimeError(f"post save failed: {res!r}")
             snap = {"save_path": f"save games/{SAVE_FOLDER}/{stem}.sav", "day": s.cur_day,
                     "arenas": arena_rows, "spawn_layout": spawn_layout,
-                    "fleet_composition": comp_counts, "countries": countries}
+                    "fleet_composition": comp_counts, "countries": countries,
+                    "arena_loadouts": self.arena_loadouts,
+                    "dataset": self.dataset_meta}
             Path(str(cfg.post_save) + ".json").write_text(
                 json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")
             self.writer.log(f"[combat] battle-start save: {snap['save_path']} day={s.cur_day}")
@@ -1114,6 +1988,8 @@ class CombatSubtaskRunner:
             "countries": countries,
             "num_arenas": n,
             "start_day": start_day,
+            "flag_prefix": self.flag_prefix,
+            "combat_modifiers_applied": True,
             "arenas": arena_rows,
             "spawn_layout": spawn_layout,
             "designs": designs,
@@ -1128,6 +2004,8 @@ class CombatSubtaskRunner:
                 "counts": comp_counts,
                 "ship_capacity": SHIP_CAPACITY,
             },
+            "arena_loadouts": self.arena_loadouts,
+            "dataset": self.dataset_meta,
         }
         if cfg.setup_save:
             prefix = Path(cfg.setup_save)
@@ -1152,6 +2030,14 @@ class CombatSubtaskRunner:
         p = Path(prefix)
         meta_path = p if p.suffix == ".json" else Path(str(p) + ".json")
         fixture = json.loads(meta_path.read_text(encoding="utf-8"))
+        if fixture.get("flag_prefix"):
+            self.flag_prefix = str(fixture["flag_prefix"])
+        else:
+            old_run_id = (fixture.get("config") or {}).get("run_id")
+            if old_run_id:
+                # Country flags survive in the save; reuse the setup run's flag prefix so
+                # ``every_country = { limit = { has_country_flag = ... } }`` still matches.
+                self.flag_prefix = f"stc_{safe_tag(old_run_id, 20)}"
         res = s.ec.loadsave(fixture["save_path"], wait_ms=30000)
         if not isinstance(res, dict) or not res.get("loaded"):
             raise RuntimeError(f"setup load failed: {res!r}")

@@ -1,6 +1,7 @@
 """Ship design / shipyard / fleet template actions (Linux 4.5.2)."""
 from __future__ import annotations
 
+import itertools
 import struct
 
 from .. import actions, engine
@@ -24,6 +25,50 @@ FN_DESIGN_CALC_LONG_NAME = 0x2AEF730
 FN_VALID_TO_SAVE = 0x2B12B70
 COLONY_TYPE_NULL = 0x572CD88
 DESIGN_ISVALID = 0x431FCD0
+
+# Ship designer "new template" path (no existing design prototype needed):
+#   CShipDesign::CShipDesign() + CreateGrowthStages(ship_size) -> empty design;
+#   one CShipDesignSection(template, slot) per hull section slot;
+#   required (core) components come from CCountry::AddRequiredComponentsToShipDesign.
+SHIP_SIZE_DB = 0x572ED38
+DESIGN_TEMPLATES_DB = 0x57A7A90
+SHIP_SIZE_DESIGNABLE = 0xC8
+SHIP_SIZE_SECTIONS = 0x830
+SHIP_SIZE_SECTION_COUNT = 0x83C
+SECTION_SLOT_STRIDE = 0x50
+SECTION_SLOT_NAME_PTR = 0x10
+SECTION_SLOT_ID = 0x30
+TEMPLATE_KEY = 0x148
+TEMPLATE_SIZE_DATA = 0x1E8
+TEMPLATE_SIZE_COUNT = 0x1F4
+TEMPLATE_ALL_SIZES = 0x1F8
+TEMPLATE_SLOT_IDS_DATA = 0x208
+TEMPLATE_SLOT_IDS_COUNT = 0x214
+TEMPLATE_SLOT_ID_STRIDE = 56
+TEMPLATE_SLOT_ID_OFF = 48
+TEMPLATE_SLOTS_DATA = 0x178
+TEMPLATE_SLOTS_COUNT = 0x184
+TEMPLATE_SLOT_STRIDE = 0x98
+TEMPLATE_SLOT_SIZE_KIND = 0x94
+TEMPLATE_SLOT_TYPE_KIND = 0x95
+SLOT_SIZE_NAMES = {
+    1: "small", 2: "medium", 3: "large", 4: "torpedo", 5: "extra_large",
+    6: "titanic", 7: "planet_killer", 8: "hangar", 9: "aux",
+    10: "standard", 11: "any",
+}
+FN_DESIGN_DEFAULT_CTOR = 0x2AED780
+FN_DESIGN_CREATE_STAGES = 0x2AF2E30
+FN_DESIGN_DELETE = 0x2AEE770
+FN_SECTION_CTOR = 0x2B167A0
+FN_SECTION_ARRAY_INSERT = 0x1F5CEC0
+FN_ADD_REQUIRED_COMPONENTS = 0x2340050
+FN_SECTION_FITS_ON_SLOT = 0x1F45A40
+FN_SECTION_COMPATIBLE_WITH_SIZE = 0x1F458A0
+FN_SECTION_HAS_PREREQS = 0x1F458F0
+FN_OPERATOR_NEW = 0x1825F20
+FN_SHIP_DESIGN_REMOVE = 0x2AF3850
+FN_DESIGN_IMPL_CTOR = 0x2AFA3B0
+FN_DESIGN_MIL_POWER = 0x22A2520
 
 STAGE_SHIP_SIZE = 0x8
 STAGE_SECTIONS = 0x18
@@ -87,19 +132,81 @@ def _component_index(link, base):
 
 
 def _component(link, base, key):
-    comp = _component_index(link, base).get(key)
-    if not comp:
-        raise ObsError(f"Component key '{key}' not found (see stellaris_get_ship_design_catalog)")
-    return comp
+    index = _component_index(link, base)
+    comp = index.get(key)
+    if comp:
+        return comp
+    # Some required/core templates (reactors, jump drives, computers...) are not in the
+    # component-set catalogue vector; look them up on live designs of any country.
+    cache_key = (base, key)
+    hit = _live_comp_cache.get(cache_key)
+    if hit:
+        return hit
+    db = util.u64(link, base + util.SHIPDESIGN_DB)
+    if db > 0x10000:
+        arr = util.u64(link, db + 0x18)
+        cap = util.u32(link, db + 0x20)
+        if 0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cap <= 65536:
+            for i in range(min(cap, 4096)):
+                d = util.u64(link, arr + i * 16 + 8)
+                if d < 0x10000:
+                    continue
+                if (util.u32(link, d + 0x10) & 0xFFFFFF) != i:
+                    continue
+                stage = _stage0(link, d)
+                if not stage:
+                    continue
+                try:
+                    _data, cores = _cores(link, stage)
+                except Exception:
+                    cores = []
+                for cp in cores:
+                    if cp > 0x10000 and link._string(cp + COMP_KEY) == key:
+                        _live_comp_cache[cache_key] = cp
+                        return cp
+                try:
+                    secs = _sections(link, stage)
+                except Exception:
+                    secs = []
+                for sec in secs:
+                    try:
+                        slots = _slots_of(link, sec)
+                    except Exception:
+                        slots = []
+                    for slot in slots:
+                        try:
+                            cp = _installed(link, sec, slot)
+                        except Exception:
+                            cp = 0
+                        if cp > 0x10000 and link._string(cp + COMP_KEY) == key:
+                            _live_comp_cache[cache_key] = cp
+                            return cp
+    raise ObsError(f"Component key '{key}' not found (see stellaris_get_ship_design_catalog)")
 
 
-def _player_design_ids(link):
-    country = util.country_ptr(link)
+_live_comp_cache = {}
+
+
+def _country_by_id(link, country_id=None):
+    if country_id is None:
+        return util.country_ptr(link)
+    cid = int(country_id)
+    p, _raw = util.ref_lookup(link, "country", cid)
+    if not p:
+        raise ObsError(f"Country {cid} not found")
+    return p
+
+
+def _country_design_ids(link, country):
     data = util.u64(link, country + 0x19C0 + 0x10)
     count = util.u32(link, country + 0x19C0 + 0x1C)
     if not 0x10000 < data < 0x7FFFFFFFFFFF or not 0 < count <= 4096:
         return []
     return [util.u32(link, data + i * 4) & 0xFFFFFF for i in range(count)]
+
+
+def _player_design_ids(link):
+    return _country_design_ids(link, util.country_ptr(link))
 
 
 def _design_obj(link, design_id):
@@ -113,6 +220,175 @@ def _stage0(link, design):
 
 def _size_of(link, stage):
     return util.u64(link, stage + STAGE_SHIP_SIZE) if stage else 0
+
+
+def _raw_cstr(link, addr):
+    if not 0x10000 < addr < 0x7FFFFFFFFFFF:
+        return ""
+    out = bytearray()
+    while len(out) < 96:
+        try:
+            chunk = link.read_bytes(addr + len(out), 32)
+        except Exception:
+            break
+        if not chunk:
+            break
+        z = chunk.find(b"\0")
+        if z >= 0:
+            out += chunk[:z]
+            break
+        out += chunk
+        if len(chunk) < 32:
+            break
+    return out.decode("utf-8", errors="replace")
+
+
+def _ship_size_entries(link, base):
+    db = util.u64(link, base + SHIP_SIZE_DB)
+    if db < 0x10000:
+        raise ObsError("ship size database is null")
+    arr = util.u64(link, db + 0x50)
+    cnt = util.u32(link, db + 0x5C)
+    if not (0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 4096):
+        arr = util.u64(link, db + 0x20)
+        cnt = util.u32(link, db + 0x2C)
+    if not (0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 4096):
+        raise ObsError("ship size database array not found")
+    out = []
+    for i in range(cnt):
+        p = util.u64(link, arr + i * 8)
+        if 0x10000 < p < 0x7FFFFFFFFFFF:
+            out.append(p)
+    return out
+
+
+def _ship_size_obj(link, base, ship_size):
+    want = str(ship_size or "").strip().lower()
+    if not want:
+        raise ObsError("ship_size is required")
+    for p in _ship_size_entries(link, base):
+        try:
+            key = link._string(p + 0x20)
+        except Exception:
+            continue
+        if key.lower() == want:
+            return p
+    raise ObsError(f"Unknown ship size '{ship_size}'")
+
+
+def _hull_slots(link, size_obj):
+    data = util.u64(link, size_obj + SHIP_SIZE_SECTIONS)
+    n = util.u32(link, size_obj + SHIP_SIZE_SECTION_COUNT)
+    if not (0x10000 < data < 0x7FFFFFFFFFFF and 0 < n <= 16):
+        raise ObsError("hull has no section slots")
+    out = []
+    for i in range(n):
+        sp = data + i * SECTION_SLOT_STRIDE
+        out.append({
+            "slot_index": i,
+            "slot_id": util.u32(link, sp + SECTION_SLOT_ID),
+            "slot_name": _raw_cstr(link, util.u64(link, sp + SECTION_SLOT_NAME_PTR)),
+            "ptr": sp,
+        })
+    return out
+
+
+def _section_templates(link, base):
+    db = util.u64(link, base + DESIGN_TEMPLATES_DB)
+    if db < 0x10000:
+        raise ObsError("ship design template database is null")
+    arr = util.u64(link, db + 0x8)
+    cnt = util.u32(link, db + 0x14)
+    if not (0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 4096):
+        for aoff, coff in ((0x20, 0x2C), (0x50, 0x5C)):
+            arr = util.u64(link, db + aoff)
+            cnt = util.u32(link, db + coff)
+            if 0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 4096:
+                break
+    if not (0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cnt <= 4096):
+        raise ObsError("ship design template array not found")
+    out = []
+    for i in range(cnt):
+        p = util.u64(link, arr + i * 8)
+        if 0x10000 < p < 0x7FFFFFFFFFFF:
+            out.append(p)
+    return out
+
+
+def _tpl_key(link, tpl):
+    try:
+        return link._string(tpl + TEMPLATE_KEY)
+    except Exception:
+        return ""
+
+
+def _tpl_fits_slot(link, tpl, slot_id):
+    data = util.u64(link, tpl + TEMPLATE_SLOT_IDS_DATA)
+    n = util.u32(link, tpl + TEMPLATE_SLOT_IDS_COUNT)
+    if not (0x10000 < data < 0x7FFFFFFFFFFF and 0 < n <= 128):
+        return False
+    for k in range(n):
+        if util.u32(link, data + k * TEMPLATE_SLOT_ID_STRIDE + TEMPLATE_SLOT_ID_OFF) == slot_id:
+            return True
+    return False
+
+
+def _tpl_compatible(link, tpl, size_obj):
+    if util.u8(link, tpl + TEMPLATE_ALL_SIZES):
+        return True
+    n = util.u32(link, tpl + TEMPLATE_SIZE_COUNT)
+    if n <= 0 or n > 256:
+        return False
+    data = util.u64(link, tpl + TEMPLATE_SIZE_DATA)
+    if not 0x10000 < data < 0x7FFFFFFFFFFF:
+        return False
+    for k in range(n):
+        if util.u64(link, data + k * 8) == size_obj:
+            return True
+    return False
+
+
+def _tpl_slot_rows(link, tpl):
+    data = util.u64(link, tpl + TEMPLATE_SLOTS_DATA)
+    n = util.u32(link, tpl + TEMPLATE_SLOTS_COUNT)
+    if not (0x10000 < data < 0x7FFFFFFFFFFF and 0 < n <= 128):
+        return []
+    rows = []
+    for i in range(n):
+        sp = data + i * TEMPLATE_SLOT_STRIDE
+        try:
+            name = link._string(sp + 0x18)
+        except Exception:
+            name = ""
+        sk = util.u8(link, sp + TEMPLATE_SLOT_SIZE_KIND)
+        rows.append({
+            "slot_index": i,
+            "slot_name": name,
+            "size_kind": sk,
+            "size": SLOT_SIZE_NAMES.get(sk, "standard"),
+            "type_kind": util.u8(link, sp + TEMPLATE_SLOT_TYPE_KIND),
+        })
+    return rows
+
+
+def _tpl_prereqs_ok(link, tpl, country):
+    try:
+        return bool(int(link.invoke(FN_SECTION_HAS_PREREQS, tpl, country)) & 0xFF)
+    except ObsError:
+        return None
+
+
+_SECTION_LOC = None
+
+
+def _section_loc():
+    global _SECTION_LOC
+    if _SECTION_LOC is None:
+        from ..localise import Localiser
+        _SECTION_LOC = Localiser(files=(
+            "ship_sections_l_english.yml", "main_1_l_english.yml",
+            "main_2_l_english.yml", "main_3_l_english.yml"))
+    return _SECTION_LOC
 
 
 def _design_row(link, design, base):
@@ -520,8 +796,10 @@ def _apply_design_edits(link, base, design, slots_json, cores_json, core_ptrs=No
     return changes
 
 
-def _post_design(link, base, source, name, slots_json, cores_json, is_new, core_ptrs=None):
-    country = util.country_ptr(link)
+def _post_design(link, base, source, name, slots_json, cores_json, is_new, core_ptrs=None,
+                 country=None):
+    if country is None:
+        country = util.country_ptr(link)
     cid = util.u32(link, country + 0x20)
     with engine.EngineCommand(link, "create_or_update_ship_design") as cmd:
         ptr = link.cmd_ptr(cmd.handle)
@@ -545,7 +823,7 @@ def _post_design(link, base, source, name, slots_json, cores_json, is_new, core_
         if not ok_save:
             raise ObsError(why or "The game refused the design")
         if is_new:
-            for did in _player_design_ids(link):
+            for did in _country_design_ids(link, country):
                 other = _design_obj(link, did)
                 if other and _same_components(link, copy, other):
                     oname = link._string(other + 0x50)
@@ -558,12 +836,333 @@ def _post_design(link, base, source, name, slots_json, cores_json, is_new, core_
     return changes
 
 
-def create_ship_design(link, ship_size, name, slots=None, core_components=None):
+def get_ship_section_options(link, ship_size=None, unlocked_only=False):
+    base = util.base_addr(link)
+    if not ship_size:
+        rows = []
+        for p in _ship_size_entries(link, base):
+            try:
+                key = link._string(p + 0x20)
+            except Exception:
+                continue
+            if not key:
+                continue
+            rows.append({
+                "ship_size": key,
+                "name": util.loc().get(key),
+                "designable": bool(util.u64(link, p + SHIP_SIZE_DESIGNABLE) & 2),
+            })
+        rows.sort(key=lambda r: (not r["designable"], r["ship_size"]))
+        return {
+            "ship_sizes": rows,
+            "count": len(rows),
+            "note": "Pass ship_size to list its section slots and compatible section templates.",
+        }
+    size_obj = _ship_size_obj(link, base, ship_size)
+    if not (util.u64(link, size_obj + SHIP_SIZE_DESIGNABLE) & 2):
+        raise ObsError(f"Hull '{ship_size}' is not designable")
+    hull_slots = _hull_slots(link, size_obj)
+    country = util.country_ptr(link)
+    templates = _section_templates(link, base)
+    loc = _section_loc()
+    slot_rows = []
+    for slot in hull_slots:
+        opts = []
+        for tpl in templates:
+            if not _tpl_fits_slot(link, tpl, slot["slot_id"]):
+                continue
+            if not _tpl_compatible(link, tpl, size_obj):
+                continue
+            key = _tpl_key(link, tpl)
+            if not key:
+                continue
+            avail = _tpl_prereqs_ok(link, tpl, country)
+            if unlocked_only and avail is False:
+                continue
+            slots = _tpl_slot_rows(link, tpl)
+            opts.append({
+                "template_key": key,
+                "localized_name": loc.expand(key),
+                "available": avail,
+                "slots": slots,
+                "slot_count": len(slots),
+            })
+        opts.sort(key=lambda r: (r["available"] is False, r["template_key"]))
+        slot_rows.append({
+            "slot_index": slot["slot_index"],
+            "slot_id": slot["slot_id"],
+            "slot_name": slot["slot_name"],
+            "templates": opts,
+            "template_count": len(opts),
+        })
+    total = 1
+    for s in slot_rows:
+        total *= len(s["templates"])
+    combos = []
+    truncated = False
+    if slot_rows and all(s["templates"] for s in slot_rows):
+        for combo in itertools.product(*[s["templates"] for s in slot_rows]):
+            if len(combos) >= 64:
+                truncated = True
+                break
+            combos.append({
+                "keys": [t["template_key"] for t in combo],
+                "names": [t["localized_name"] for t in combo],
+            })
+    return {
+        "ship_size": ship_size,
+        "ship_size_name": util.loc().get(ship_size),
+        "designable": True,
+        "section_slots": slot_rows,
+        "combination_count": total,
+        "combinations": combos,
+        "combinations_truncated": truncated or total > len(combos),
+        "note": ("Choose one template_key per HULL_SECTION slot and pass them to "
+                 "stellaris_create_ship_design(sections=...) with component keys from "
+                 "stellaris_get_ship_design_catalog; the new blank-template path does not need "
+                 "an existing design of this hull as a prototype."),
+    }
+
+
+def _norm_sections_input(sections, hull_slots):
+    by_name = {s["slot_name"].lower(): s for s in hull_slots if s["slot_name"]}
+    by_id = {str(s["slot_id"]): s for s in hull_slots}
+
+    def lookup_slot(sel):
+        if isinstance(sel, int) and not isinstance(sel, bool):
+            if 0 <= sel < len(hull_slots):
+                return hull_slots[sel]
+            for s in hull_slots:
+                if s["slot_id"] == sel:
+                    return s
+            raise ObsError(f"No hull section slot matches index/id {sel}")
+        txt = str(sel).strip()
+        if txt.lower() in by_name:
+            return by_name[txt.lower()]
+        if txt in by_id:
+            return by_id[txt]
+        if txt.isdigit() and 0 <= int(txt) < len(hull_slots):
+            return hull_slots[int(txt)]
+        raise ObsError(f"No hull section slot named '{sel}'")
+
+    chosen = {}
+    if isinstance(sections, dict):
+        items = list(sections.items())
+        for sel, val in items:
+            slot = lookup_slot(sel)
+            if isinstance(val, dict):
+                key = (val.get("template_key") or val.get("key") or val.get("template")
+                       or val.get("section_template") or val.get("section"))
+            else:
+                key = val
+            if slot["slot_index"] in chosen:
+                raise ObsError(f"Section slot '{slot['slot_name']}' selected more than once")
+            chosen[slot["slot_index"]] = (slot, key)
+    elif isinstance(sections, list):
+        if all(isinstance(x, str) for x in sections):
+            if len(sections) != len(hull_slots):
+                names = [s["slot_name"] for s in hull_slots]
+                raise ObsError(f"sections has {len(sections)} entries but hull has "
+                               f"{len(hull_slots)} section slots {names}; pass one template_key "
+                               "per slot in that order, or objects with slot_name + template_key")
+            for slot, key in zip(hull_slots, sections):
+                chosen[slot["slot_index"]] = (slot, key)
+        else:
+            for item in sections:
+                if isinstance(item, str):
+                    raise ObsError("Do not mix strings and objects in sections; use all strings "
+                                   "in hull slot order or all objects with slot_name/slot_id")
+                if not isinstance(item, dict):
+                    raise ObsError("each sections entry must be a string or an object")
+                sel = item.get("slot_name")
+                if sel is None:
+                    sel = item.get("slot")
+                if sel is None and item.get("slot_id") is not None:
+                    sel = int(item["slot_id"])
+                if sel is None and item.get("slot_index") is not None:
+                    sel = int(item["slot_index"])
+                if sel is None:
+                    raise ObsError("section entry needs slot_name, slot_id or slot_index")
+                key = (item.get("template_key") or item.get("key") or item.get("template")
+                       or item.get("section_template") or item.get("section"))
+                if not key:
+                    raise ObsError("section entry needs template_key")
+                slot = lookup_slot(sel)
+                if slot["slot_index"] in chosen:
+                    raise ObsError(f"Section slot '{slot['slot_name']}' selected more than once")
+                chosen[slot["slot_index"]] = (slot, key)
+    else:
+        raise ObsError("sections must be an array or an object mapping slot to template_key")
+    missing = [s for s in hull_slots if s["slot_index"] not in chosen]
+    if missing:
+        desc = ", ".join(f"{s['slot_name']}#{s['slot_index']}" for s in missing)
+        raise ObsError(f"missing section template for hull slot(s): {desc}")
+    return [chosen[s["slot_index"]] for s in hull_slots]
+
+
+def _resolve_sections(link, base, size_obj, hull_slots, sections, country):
+    pairs = _norm_sections_input(sections, hull_slots)
+    by_key = {}
+    for tpl in _section_templates(link, base):
+        key = _tpl_key(link, tpl)
+        if key:
+            by_key[key.lower()] = (tpl, key)
+    resolved = []
+    for slot, raw_key in pairs:
+        if not isinstance(raw_key, str) or not raw_key.strip():
+            raise ObsError(f"slot '{slot['slot_name']}': template_key must be a non-empty string")
+        hit = by_key.get(raw_key.strip().lower())
+        if not hit:
+            raise ObsError(f"Unknown section template '{raw_key}' (see "
+                           "stellaris_get_ship_section_options for valid template_key values)")
+        tpl, key = hit
+        if not _tpl_fits_slot(link, tpl, slot["slot_id"]):
+            raise ObsError(f"Section template '{key}' does not fit hull slot "
+                           f"'{slot['slot_name']}'")
+        if not _tpl_compatible(link, tpl, size_obj):
+            raise ObsError(f"Section template '{key}' is not compatible with this hull")
+        try:
+            if not (int(link.invoke(FN_SECTION_FITS_ON_SLOT, tpl, slot["ptr"])) & 0xFF):
+                raise ObsError(f"Section template '{key}' does not fit hull slot "
+                               f"'{slot['slot_name']}'")
+        except ObsError:
+            raise
+        try:
+            if not (int(link.invoke(FN_SECTION_COMPATIBLE_WITH_SIZE, tpl, size_obj)) & 0xFF):
+                raise ObsError(f"Section template '{key}' is not compatible with this hull")
+        except ObsError:
+            raise
+        avail = _tpl_prereqs_ok(link, tpl, country)
+        if avail is False:
+            raise ObsError(f"Section template '{key}' prerequisites are not met by this country")
+        resolved.append((slot, tpl, key))
+    return resolved
+
+
+def _game_new(link, n):
+    try:
+        p = int(link.invoke(FN_OPERATOR_NEW, n))
+        if 0x10000 < p < 0x7FFFFFFFFFFF:
+            return p
+    except ObsError:
+        pass
+    return link.alloc(n)
+
+
+def _build_blank_design(link, base, size_obj, resolved, country):
+    design = _game_new(link, 0x208)
+    if not design:
+        raise ObsError("failed to allocate ship design")
+    ok = False
+    try:
+        link.invoke(FN_DESIGN_DEFAULT_CTOR, design)
+        link.invoke(FN_DESIGN_CREATE_STAGES, design, size_obj)
+        link.invoke(FN_ADD_REQUIRED_COMPONENTS, country, design, 0)
+        stage = _stage0(link, design)
+        if not stage:
+            raise ObsError("blank design has no growth stage")
+        up = link.alloc(8)
+        for idx, (slot, tpl, key) in enumerate(resolved):
+            sec = _game_new(link, 0x60)
+            if not sec:
+                raise ObsError("failed to allocate design section")
+            link.invoke(FN_SECTION_CTOR, sec, tpl, slot["ptr"])
+            util.write_mem(link, up, int(sec).to_bytes(8, "little"))
+            link.invoke(FN_SECTION_ARRAY_INSERT, stage + 0x10, idx, up)
+        try:
+            link.invoke(FN_STAGE_UPDATE_RES, stage)
+        except ObsError:
+            pass
+        ok = True
+        return design
+    finally:
+        if not ok:
+            try:
+                link.invoke(FN_DESIGN_DELETE, design)
+            except ObsError:
+                pass
+
+
+def _delete_design(link, design):
+    if design:
+        try:
+            link.invoke(FN_DESIGN_DELETE, design)
+        except ObsError:
+            pass
+
+
+def set_auto_generate_ship_designs(link, country_id=None, enabled=False):
+    """Toggle a country's design collection auto-generation flag."""
+    country = _country_by_id(link, country_id)
+    coll = country + 0x19C0
+    util.write_mem(link, coll + 0x20, b"\x01" if enabled else b"\x00")
+    return {
+        "success": True,
+        "country_id": util.u32(link, country + 0x20) & 0xFFFFFF,
+        "auto_generate": bool(enabled),
+    }
+
+
+def remove_design_from_collection(link, design_id, country_id=None):
+    """Synchronously remove a design from a country's collection (no command queue)."""
+    country = _country_by_id(link, country_id)
+    design = _design_obj(link, int(design_id))
+    if not design:
+        return False
+    link.invoke(FN_SHIP_DESIGN_REMOVE, country + 0x19C0, design)
+    return True
+
+
+def design_military_power(link, design_id=None, design_ptr=None):
+    """Native NCombatRules::CalcMilitaryPower(CShipDesignImplementation) for a design."""
+    if design_ptr is None:
+        design_ptr = _design_obj(link, int(design_id))
+    if not design_ptr:
+        raise ObsError(f"Design {design_id} not found")
+    raw = util.u32(link, design_ptr + 0x10)
+    impl = link.alloc(0x580)
+    link.invoke(FN_DESIGN_IMPL_CTOR, impl, raw, 0)
+    out = link.alloc(8)
+    link.invoke(FN_DESIGN_MIL_POWER, out, impl)
+    return util.i64(link, out) / 100000.0
+
+
+def create_ship_design(link, ship_size, name, slots=None, core_components=None,
+                       sections=None, country_id=None):
     base = util.base_addr(link)
     if not ship_size:
         raise ObsError("ship_size is required (a designable hull, e.g. corvette)")
-    own = [_design_obj(link, d) for d in _player_design_ids(link)]
+    country = _country_by_id(link, country_id)
+    own = [_design_obj(link, d) for d in _country_design_ids(link, country)]
     own = [d for d in own if d]
+    if not name:
+        raise ObsError("name is required (a new, unique design name)")
+    for d in own:
+        if link._string(d + 0x50) == name:
+            raise ObsError(f"You already have a design named '{name}' (saving would replace it; "
+                           "use stellaris_update_ship_design)")
+    if sections is not None:
+        size_obj = _ship_size_obj(link, base, ship_size)
+        if not (util.u64(link, size_obj + SHIP_SIZE_DESIGNABLE) & 2):
+            raise ObsError(f"Hull '{ship_size}' is not designable")
+        hull_slots = _hull_slots(link, size_obj)
+        resolved = _resolve_sections(link, base, size_obj, hull_slots, sections, country)
+        design = _build_blank_design(link, base, size_obj, resolved, country)
+        try:
+            changes = _post_design(link, base, design, name, slots or [],
+                                   core_components or [], True, country=country)
+        finally:
+            _delete_design(link, design)
+        return {
+            "success": True,
+            "ship_size": ship_size,
+            "name": name,
+            "template": "blank",
+            "sections": [{"slot_name": s["slot_name"], "slot_id": s["slot_id"],
+                          "template_key": key} for s, _tpl, key in resolved],
+            "message": (f"Blank-template design posted ({changes} component change(s)); it "
+                        "appears in stellaris_get_ship_designs with its id on the next call"),
+        }
     proto = 0
     for d in own:
         stage = _stage0(link, d)
@@ -575,23 +1174,22 @@ def create_ship_design(link, ship_size, name, slots=None, core_components=None):
             break
     if not proto:
         raise ObsError(f"You have no design of hull '{ship_size}' to start from (the empire "
-                       "cannot build it yet, or it is not designable)")
-    if not name:
-        raise ObsError("name is required (a new, unique design name)")
-    for d in own:
-        if link._string(d + 0x50) == name:
-            raise ObsError(f"You already have a design named '{name}' (saving would replace it; "
-                           "use stellaris_update_ship_design)")
-    changes = _post_design(link, base, proto, name, slots or [], core_components or [], True)
+                       "cannot build it yet, or it is not designable). Pass sections (see "
+                       "stellaris_get_ship_section_options) to create a blank template without "
+                       "an existing design prototype.")
+    changes = _post_design(link, base, proto, name, slots or [], core_components or [], True,
+                           country=country)
     return {"success": True, "ship_size": ship_size, "name": name,
             "message": f"Design posted ({changes} component change(s)); it appears in "
                        "stellaris_get_ship_designs with its id on the next call"}
 
 
-def update_ship_design(link, design_id, name=None, slots=None, core_components=None):
+def update_ship_design(link, design_id, name=None, slots=None, core_components=None,
+                       country_id=None):
     base = util.base_addr(link)
+    country = _country_by_id(link, country_id)
     design = 0
-    for did in _player_design_ids(link):
+    for did in _country_design_ids(link, country):
         if did == (int(design_id) & 0xFFFFFF):
             design = _design_obj(link, did)
             break
@@ -605,7 +1203,8 @@ def update_ship_design(link, design_id, name=None, slots=None, core_components=N
     if name and name != current:
         raise ObsError("Renaming is not supported: the game matches the design it replaces by "
                        "name. Create a new design with stellaris_create_ship_design instead.")
-    changes = _post_design(link, base, design, "", slots or [], core_components or [], False)
+    changes = _post_design(link, base, design, "", slots or [], core_components or [], False,
+                           country=country)
     return {"success": True, "replaced_design_id": design_id,
             "name": util.persistent_name(link, design + 0x38),
             "message": f"Design update posted ({changes} component change(s)); the game saves it "
@@ -698,17 +1297,65 @@ def register(server, link):
                                               a.get("system_id"), a.get("count", 1),
                                               a.get("species_id")), ["design_id"]))
 
+    def section_options(args):
+        try:
+            return get_ship_section_options(link, args.get("ship_size"),
+                                            bool(args.get("unlocked_only", False)))
+        except ObsError as e:
+            raise ToolError(str(e))
+
+    server.add_tool("stellaris_get_ship_section_options",
+                    "Ship designer new-template options: with no ship_size lists designable "
+                    "hulls; with ship_size lists the hull's section slots, every compatible "
+                    "section template per slot (template_key, localised name, prerequisite "
+                    "availability, component slots) and up to 64 section combinations.",
+                    {"type": "object",
+                     "properties": {"ship_size": {"type": "string"},
+                                    "unlocked_only": {"type": "boolean"}},
+                     "additionalProperties": False},
+                    section_options)
+
+    def design_autogen(args):
+        if "enabled" not in args or not isinstance(args["enabled"], bool):
+            raise ToolError("enabled (boolean) is required")
+        try:
+            return set_auto_generate_ship_designs(link, args.get("country_id"),
+                                                  bool(args["enabled"]))
+        except ObsError as e:
+            raise ToolError(str(e))
+
+    server.add_tool("stellaris_set_ship_design_autogen",
+                    "Enables/disables the ship designer's auto-generation flag for a country "
+                    "(default: your country). Disable it before installing custom designs so "
+                    "the AI designer does not recreate auto-generated designs.",
+                    {"type": "object",
+                     "properties": {"enabled": {"type": "boolean"},
+                                    "country_id": {"type": "integer"}},
+                     "required": ["enabled"], "additionalProperties": False},
+                    design_autogen)
+
     server.add_tool("stellaris_create_ship_design",
-                    "Creates a new ship design the way the game's ship designer saves one.",
+                    "Creates a new ship design the way the game's ship designer saves one. "
+                    "With sections (list of section template keys in hull slot order, or "
+                    "objects with slot_name + template_key) it builds a blank template from "
+                    "the hull with those sections (no existing design prototype needed); "
+                    "without sections it clones an existing own design of the hull.",
                     {"type": "object",
                      "properties": {"ship_size": {"type": "string"},
                                     "name": {"type": "string"},
                                     "slots": {"type": "array", "items": {"type": "object"}},
                                     "core_components": {"type": "array",
-                                                        "items": {"type": "string"}}},
+                                                        "items": {"type": "string"}},
+                                    "sections": {"oneOf": [
+                                        {"type": "array", "items": {"oneOf": [
+                                            {"type": "string"},
+                                            {"type": "object"}]}},
+                                        {"type": "object"}]},
+                                    "country_id": {"type": "integer"}},
                      "required": ["ship_size", "name"], "additionalProperties": False},
                     wrap(lambda a: create_ship_design(link, a["ship_size"], a["name"],
-                                                      a.get("slots"), a.get("core_components")),
+                                                      a.get("slots"), a.get("core_components"),
+                                                      a.get("sections"), a.get("country_id")),
                          ["ship_size", "name"]))
 
     server.add_tool("stellaris_update_ship_design",
@@ -719,10 +1366,12 @@ def register(server, link):
                                     "name": {"type": "string"},
                                     "slots": {"type": "array", "items": {"type": "object"}},
                                     "core_components": {"type": "array",
-                                                        "items": {"type": "string"}}},
+                                                        "items": {"type": "string"}},
+                                    "country_id": {"type": "integer"}},
                      "required": ["design_id"], "additionalProperties": False},
                     wrap(lambda a: update_ship_design(link, int(a["design_id"]), a.get("name"),
-                                                      a.get("slots"), a.get("core_components")),
+                                                      a.get("slots"), a.get("core_components"),
+                                                      a.get("country_id")),
                          ["design_id"]))
 
     server.add_tool("stellaris_set_fleet_template_quota",

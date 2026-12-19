@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdio>
@@ -6274,6 +6275,333 @@ std::string controller_handle_observe_fleets(const std::string& req_json) {
     parse_id_list("war_ids", j, war_ids);
     o += obs_tracked_wars_json(base, war_ids);
     o += "}";
+    return o;
+}
+
+// ---- batch per-ship post-modifier attributes --------------------------------
+// Evaluates CShip::CalcEvasion / BuildDefenseInfo / CWeaponComponent::CalcAttackRange /
+// CWeaponComponentTemplate::CalcAccuracy/CalcTracking / CShipSize::GetModifierValue /
+// CComponentTemplate::GetTagValueFromModifier etc. on the game main thread in one task.
+// Only the attacker-side combination formulas (identical to the decompiled Shoot path)
+// are assembled here; all modifier lookups and per-stat getters are engine-native.
+struct ShipAttrWeaponOut {
+    uint32_t section = 0, slot = 0, index = 0;
+    std::string component_key;
+    double range = 0, min_range = 0, firing_arc_deg = 0;
+    double min_damage = 0, max_damage = 0, cooldown = 0, min_windup = 0, max_windup = 0;
+    double accuracy = 0, tracking = 0;
+    double hull_damage_mult = 0, armor_damage_mult = 0, shield_damage_mult = 0;
+    double armor_penetration = 0, shield_penetration = 0;
+    double size_damage_factor = 0, aoe_damage = 0, aoe_range = 0;
+};
+
+struct ShipAttrShipOut {
+    uint32_t ship_id = 0, design_id = 0;
+    std::string ship_size;
+    double evasion = 0, shield_hardening = 0, armor_hardening = 0;
+    bool found = false;
+    std::vector<ShipAttrWeaponOut> weapons;
+};
+
+struct ShipAttrBatchCtx {
+    uintptr_t base = 0;
+    const std::vector<uint32_t>* ids = nullptr;
+    std::vector<ShipAttrShipOut>* out = nullptr;
+    std::vector<uint32_t>* missing = nullptr;
+};
+
+constexpr uintptr_t RVA_FN_SHIP_GET_MODIFIER_VALUE = 0x2B252E0UL;
+constexpr uintptr_t RVA_FN_WEAPON_GET_TAG_VALUE = 0x22FAC20UL;
+constexpr uintptr_t RVA_FN_WEAPON_CALC_ACCURACY = 0x22FC790UL;
+constexpr uintptr_t RVA_FN_WEAPON_CALC_TRACKING = 0x22FC150UL;
+constexpr uintptr_t RVA_FN_WEAPON_CALC_ATTACK_RANGE = 0x23037A0UL;
+constexpr uintptr_t RVA_FN_SHIP_CALC_EVASION = 0x2ACBC30UL;
+constexpr uintptr_t RVA_FN_SHIP_BUILD_DEFENSE_INFO = 0x2AB4410UL;
+constexpr uintptr_t RVA_FN_FLEET_ALIGN = 0x292CC50UL;
+constexpr uintptr_t RVA_FN_FLEET_PSIONIC_AURA = 0x292CD50UL;
+constexpr uintptr_t RVA_FN_DAMAGED_SPEED_PENALTY = 0x22A35A0UL;
+constexpr uintptr_t RVA_FN_MODIFIER_APPLY_MULT = 0x1D9D700UL;
+constexpr uintptr_t RVA_SHIP_CLASS_MODIFIERS = 0x573DD70UL;
+
+template <typename T>
+T attr_fn(uintptr_t base, uintptr_t rva) {
+    return reinterpret_cast<T>(base + rva);
+}
+
+int64_t attr_fixed_mul(int64_t a, int64_t b) {
+    __int128 p = (__int128)a * (__int128)b;
+    if (p >= 0) return (int64_t)(p / 100000);
+    return (int64_t)(-((-p) / 100000));
+}
+
+int ship_attr_callback(void* arg) {
+    ShipAttrBatchCtx* ctx = (ShipAttrBatchCtx*)arg;
+    if (!ctx || !ctx->ids || !ctx->out) return 0;
+    const uintptr_t base = ctx->base;
+    auto get_mod = attr_fn<int64_t (*)(uintptr_t, uintptr_t, int)>(
+        base, RVA_FN_SHIP_GET_MODIFIER_VALUE);
+    auto get_tag = attr_fn<int64_t (*)(uintptr_t, uintptr_t, int, void*, void*)>(
+        base, RVA_FN_WEAPON_GET_TAG_VALUE);
+    auto calc_acc = attr_fn<int64_t (*)(uintptr_t, uintptr_t, int, uintptr_t)>(
+        base, RVA_FN_WEAPON_CALC_ACCURACY);
+    auto calc_trk = attr_fn<int64_t (*)(uintptr_t, uintptr_t, int, uintptr_t)>(
+        base, RVA_FN_WEAPON_CALC_TRACKING);
+    auto calc_range = attr_fn<uintptr_t (*)(uintptr_t, uintptr_t, int64_t*, int64_t*)>(
+        base, RVA_FN_WEAPON_CALC_ATTACK_RANGE);
+    auto calc_evasion = attr_fn<int64_t (*)(uintptr_t, uintptr_t)>(
+        base, RVA_FN_SHIP_CALC_EVASION);
+    auto build_defense = attr_fn<void* (*)(void*, uintptr_t)>(
+        base, RVA_FN_SHIP_BUILD_DEFENSE_INFO);
+    auto fleet_align = attr_fn<int (*)(uintptr_t)>(base, RVA_FN_FLEET_ALIGN);
+    auto fleet_psionic = attr_fn<int (*)(uintptr_t)>(base, RVA_FN_FLEET_PSIONIC_AURA);
+    auto damage_penalty = attr_fn<int64_t (*)(uintptr_t, int)>(
+        base, RVA_FN_DAMAGED_SPEED_PENALTY);
+    auto apply_mult = attr_fn<void (*)(int64_t*, uintptr_t, int, int)>(
+        base, RVA_FN_MODIFIER_APPLY_MULT);
+
+    constexpr double kPi = 3.14159265358979323846;
+    for (size_t idx = 0; idx < ctx->ids->size(); idx++) {
+        uint32_t sid = (*ctx->ids)[idx];
+        ShipAttrShipOut& so = (*ctx->out)[idx];
+        so.ship_id = sid;
+        so.found = false;
+        so.weapons.clear();
+        uintptr_t sp = slot_obj(base, RVA_SHIP_DB, sid);
+        if (!valid_ptr(sp) || (u32(sp + 0x18) & 0xFFFFFFU) != (sid & 0xFFFFFFU)) {
+            if (ctx->missing) ctx->missing->push_back(sid);
+            continue;
+        }
+        uint32_t dref = u32(sp + 0x9B0);
+        uintptr_t dp = (dref != 0xFFFFFFFFU) ? slot_obj(base, RVA_SHIPDESIGN_DB, dref) : 0;
+        if (!valid_ptr(dp) || (u32(dp + 0x10) & 0xFFFFFFU) != (dref & 0xFFFFFFU)) {
+            if (ctx->missing) ctx->missing->push_back(sid);
+            continue;
+        }
+        so.design_id = u32(dp + 0x10) & 0xFFFFFFU;
+        uint32_t gi = u32(sp + 0x9AC);
+        uint32_t gc = u32(dp + 0x2C);
+        if (gi >= gc) gi = 0;
+        uintptr_t stage_base = (uintptr_t)u64(dp + 0x20);
+        uintptr_t size_ptr = valid_ptr(stage_base)
+            ? (uintptr_t)u64(stage_base + (uintptr_t)gi * 264 + 8) : 0;
+        if (!valid_ptr(size_ptr)) {
+            if (ctx->missing) ctx->missing->push_back(sid);
+            continue;
+        }
+        so.ship_size = sstr(size_ptr + 0x20);
+        so.found = true;
+        uintptr_t mod = sp + 0xAD0;
+        uintptr_t fp = 0;
+        {
+            uint32_t fraw = u32(sp + 0x9C0);
+            if (fraw != 0xFFFFFFFFU && (fraw & 0xFFFFFFU) != 0xFFFFFFU) {
+                uintptr_t cand = slot_obj(base, RVA_FLEET_DB, fraw);
+                if (valid_ptr(cand) && (u32(cand + 0x30) & 0xFFFFFFU) == (fraw & 0xFFFFFFU))
+                    fp = cand;
+            }
+        }
+        int align = 2;
+        if (fp) {
+            int a = fleet_align(fp);
+            if (a >= 0 && a <= 3) align = a;
+        }
+        // Evasion (native).
+        so.evasion = (double)calc_evasion(sp, 0) / 100000.0;
+        // Shield / armor hardening (native BuildDefenseInfo).
+        {
+            unsigned char defout[64];
+            memset(defout, 0, sizeof defout);
+            build_defense(defout, sp);
+            int64_t sh = 0, ah = 0;
+            memcpy(&sh, defout + 0x18, 8);
+            memcpy(&ah, defout + 0x20, 8);
+            so.shield_hardening = (double)sh / 100000.0;
+            so.armor_hardening = (double)ah / 100000.0;
+        }
+        uint8_t size_cls = u8(size_ptr + 0x7F0);
+        uint64_t size_flags = u64(size_ptr + 0xC8);
+        bool fleet_friendly = false, fleet_aura = false;
+        if (fp) {
+            fleet_friendly = align < 2;
+            fleet_aura = fleet_psionic(fp) != 0;
+        }
+        // Sections -> weapons.
+        uintptr_t sec_arr = (uintptr_t)u64(sp + 0x9D8);
+        uint32_t sec_cnt = u32(sp + 0x9E4);
+        if (sec_cnt > 64) sec_cnt = 64;
+        for (uint32_t si = 0; si < sec_cnt && valid_ptr(sec_arr); si++) {
+            uintptr_t sec = (uintptr_t)u64(sec_arr + (uintptr_t)si * 8);
+            if (!valid_ptr(sec)) continue;
+            uintptr_t wp_arr = (uintptr_t)u64(sec + 0x58);
+            uint32_t wcnt = u32(sec + 0x64);
+            if (!valid_ptr(wp_arr) || wcnt == 0 || wcnt > 64) continue;
+            for (uint32_t wj = 0; wj < wcnt; wj++) {
+                uintptr_t w = (uintptr_t)u64(wp_arr + (uintptr_t)wj * 8);
+                if (!valid_ptr(w)) continue;
+                uintptr_t tpl = (uintptr_t)u64(w + 0x50);
+                if (!valid_ptr(tpl)) continue;
+                ShipAttrWeaponOut wo;
+                wo.section = si;
+                wo.slot = wj;
+                wo.index = u32(w + 0x48);
+                wo.component_key = sstr(tpl + 0x1B0);
+                // Attack range (native: min range, max range).
+                int64_t mn = 0, mx = 0;
+                calc_range(w, sp, &mn, &mx);
+                wo.min_range = (double)mn / 100000.0;
+                wo.range = (double)mx / 100000.0;
+                int64_t arc_fix = i64(tpl + 0x11C0);
+                wo.firing_arc_deg = arc_fix <= 0 ? 360.0
+                    : (double)arc_fix / 100000.0 * 180.0 / kPi;
+                // Accuracy / tracking (native, with fleet alignment).
+                wo.accuracy = (double)calc_acc(tpl, mod, align, sp) / 100000.0;
+                wo.tracking = (double)calc_trk(tpl, mod, align, sp) / 100000.0;
+                // Base template stats.
+                int64_t base_min = i64(tpl + 0x11C8);
+                int64_t base_delta = i64(tpl + 0x11D0);
+                int64_t base_hull = i64(tpl + 0x11D8);
+                int64_t base_armor = i64(tpl + 0x11E0);
+                int64_t base_shield = i64(tpl + 0x11E8);
+                int64_t base_armor_pen = i64(tpl + 0x11F0);
+                int64_t base_shield_pen = i64(tpl + 0x11F8);
+                int64_t base_size_factor = i64(tpl + 0x1200);
+                int64_t cd_fix = i64(tpl + 0x1190);
+                int64_t min_windup_fix = i64(tpl + 0x1180);
+                int64_t delta_windup_fix = i64(tpl + 0x1188);
+                // Damage multiplier (attacker info Create + ApplyModifier tag sum).
+                int64_t dmg_mult = 100000 + get_mod(size_ptr, mod, 58);
+                uint32_t cls_type = u32(base + RVA_SHIP_CLASS_MODIFIERS + 0x1CC + 4 * size_cls);
+                if (cls_type) dmg_mult += get_mod(size_ptr, mod, (int)cls_type);
+                if (size_flags & 0x4000) dmg_mult += get_mod(size_ptr, mod, 518);
+                if (size_flags & 0x10000) dmg_mult += get_mod(size_ptr, mod, 522);
+                dmg_mult += get_tag(tpl, mod, 0, nullptr, nullptr);
+                if (dmg_mult < 0) dmg_mult = 0;
+                wo.min_damage = (double)attr_fixed_mul(base_min, dmg_mult) / 100000.0;
+                wo.max_damage = (double)attr_fixed_mul(base_min + base_delta, dmg_mult) / 100000.0;
+                wo.hull_damage_mult = (double)attr_fixed_mul(
+                    base_hull, 100000 + get_mod(size_ptr, mod, 35)) / 100000.0;
+                wo.armor_damage_mult = (double)attr_fixed_mul(
+                    base_armor, 100000 + get_mod(size_ptr, mod, 42)) / 100000.0;
+                wo.shield_damage_mult = (double)attr_fixed_mul(
+                    base_shield, 100000 + get_mod(size_ptr, mod, 52)) / 100000.0;
+                wo.armor_penetration = (double)attr_fixed_mul(
+                    base_armor_pen + get_mod(size_ptr, mod, 44),
+                    100000 + get_mod(size_ptr, mod, 43)) / 100000.0;
+                wo.shield_penetration = (double)attr_fixed_mul(
+                    base_shield_pen + get_mod(size_ptr, mod, 54),
+                    100000 + get_mod(size_ptr, mod, 53)) / 100000.0;
+                wo.size_damage_factor = (double)(base_size_factor
+                    + get_mod(size_ptr, mod, 563)) / 100000.0;
+                wo.aoe_damage = (double)i64(tpl + 0x1218) / 100000.0;
+                wo.aoe_range = (double)i64(tpl + 0x1228) / 100000.0;
+                // Fire-rate multiplier (MicroUpdateTargetingParallel path).
+                int64_t rate = 100000 + get_mod(size_ptr, mod, 64)
+                    + get_mod(size_ptr, mod, 106)
+                    + get_tag(tpl, mod, 1, nullptr, nullptr);
+                if (size_flags & 0x4000) rate += get_mod(size_ptr, mod, 517);
+                if (size_flags & 0x10000) rate += get_mod(size_ptr, mod, 523);
+                if (fleet_friendly) {
+                    rate += get_mod(size_ptr, mod, 65);
+                    rate += get_mod(size_ptr, mod, 466);
+                } else {
+                    rate += get_mod(size_ptr, mod, 467);
+                }
+                if (fleet_aura) rate += get_mod(size_ptr, mod, 560);
+                int64_t pen = damage_penalty(sp, 64);
+                rate = attr_fixed_mul(100000 + pen, rate);
+                apply_mult(&rate, mod, 28, 0);
+                if (rate <= 0) rate = 1;
+                wo.cooldown = (double)((__int128)100000 * cd_fix / rate) / 100000.0;
+                wo.min_windup = (double)((__int128)100000 * min_windup_fix / rate) / 100000.0;
+                int64_t max_w = min_windup_fix + delta_windup_fix;
+                wo.max_windup = (double)((__int128)100000 * max_w / rate) / 100000.0;
+                so.weapons.push_back(std::move(wo));
+            }
+        }
+    }
+    return 1;
+}
+
+void append_attr_num(std::string& o, double v, int prec) {
+    if (!std::isfinite(v)) v = 0.0;
+    char b[64];
+    snprintf(b, sizeof b, "%.*f", prec, v);
+    o += b;
+}
+
+std::string controller_handle_ship_attributes(const std::string& req_json) {
+    J root;
+    std::string perr;
+    if (!req_json.empty() && !parse_json(req_json, root, perr)) return err_json("bad_json");
+    const J* j = req_json.empty() ? nullptr : &root;
+    std::vector<uint32_t> ids;
+    const J* arr = j ? j->get("ship_ids") : nullptr;
+    if (arr && arr->t == J::ARR) {
+        if (arr->arr.size() > 20000) return err_json("too_many_ship_ids");
+        for (const J& v : arr->arr) {
+            if (v.t != J::NUM) continue;
+            ids.push_back((uint32_t)v.iv & 0xFFFFFFU);
+        }
+    }
+    GameMeta m = read_gmeta();
+    if (!m.in_game) return err_json("not_in_game");
+    std::vector<ShipAttrShipOut> out(ids.size());
+    std::vector<uint32_t> missing;
+    ShipAttrBatchCtx ctx;
+    ctx.base = (uintptr_t)m.base;
+    ctx.ids = &ids;
+    ctx.out = &out;
+    ctx.missing = &missing;
+    int rc = le_bridge_run_on_main(ship_attr_callback, &ctx);
+    if (rc != 1) return err_json(rc < 0 ? "timeout" : "callback_failed");
+    std::string o = "{\"ok\":true,\"day\":" + jnum(m.day) + ",\"ships\":[";
+    bool first = true;
+    for (const ShipAttrShipOut& s : out) {
+        if (!s.found) continue;
+        if (!first) o += ",";
+        first = false;
+        o += "{\"ship_id\":" + jnum(s.ship_id) +
+             ",\"design_id\":" + jnum(s.design_id) +
+             ",\"ship_size\":" + jesc(s.ship_size) +
+             ",\"evasion\":"; append_attr_num(o, s.evasion, 5);
+        o += ",\"shield_hardening\":"; append_attr_num(o, s.shield_hardening, 5);
+        o += ",\"armor_hardening\":"; append_attr_num(o, s.armor_hardening, 5);
+        o += ",\"weapons\":[";
+        bool wf = true;
+        for (const ShipAttrWeaponOut& w : s.weapons) {
+            if (!wf) o += ",";
+            wf = false;
+            o += "{\"section\":" + jnum(w.section) + ",\"slot\":" + jnum(w.slot) +
+                 ",\"index\":" + jnum(w.index) +
+                 ",\"component_key\":" + jesc(w.component_key) +
+                 ",\"range\":"; append_attr_num(o, w.range, 3);
+            o += ",\"min_range\":"; append_attr_num(o, w.min_range, 3);
+            o += ",\"firing_arc_deg\":"; append_attr_num(o, w.firing_arc_deg, 3);
+            o += ",\"min_damage\":"; append_attr_num(o, w.min_damage, 3);
+            o += ",\"max_damage\":"; append_attr_num(o, w.max_damage, 3);
+            o += ",\"cooldown\":"; append_attr_num(o, w.cooldown, 3);
+            o += ",\"min_windup\":"; append_attr_num(o, w.min_windup, 3);
+            o += ",\"max_windup\":"; append_attr_num(o, w.max_windup, 3);
+            o += ",\"accuracy\":"; append_attr_num(o, w.accuracy, 5);
+            o += ",\"tracking\":"; append_attr_num(o, w.tracking, 5);
+            o += ",\"hull_damage_mult\":"; append_attr_num(o, w.hull_damage_mult, 4);
+            o += ",\"armor_damage_mult\":"; append_attr_num(o, w.armor_damage_mult, 4);
+            o += ",\"shield_damage_mult\":"; append_attr_num(o, w.shield_damage_mult, 4);
+            o += ",\"armor_penetration\":"; append_attr_num(o, w.armor_penetration, 4);
+            o += ",\"shield_penetration\":"; append_attr_num(o, w.shield_penetration, 4);
+            o += ",\"size_damage_factor\":"; append_attr_num(o, w.size_damage_factor, 4);
+            o += ",\"aoe_damage\":"; append_attr_num(o, w.aoe_damage, 3);
+            o += ",\"aoe_range\":"; append_attr_num(o, w.aoe_range, 3);
+            o += "}";
+        }
+        o += "]}";
+    }
+    o += "],\"missing\":[";
+    for (size_t i = 0; i < missing.size(); i++) {
+        if (i) o += ",";
+        o += jnum(missing[i]);
+    }
+    o += "]}";
     return o;
 }
 

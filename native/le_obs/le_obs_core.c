@@ -391,6 +391,13 @@ static void exec_task(Task* t) {
         }
         break;
     }
+    case T_CALLBACK: {
+        int (*fn)(void*) = (int (*)(void*))t->a;
+        void* arg = (void*)t->b;
+        t->ret = (uintptr_t)(fn ? fn(arg) : 0);
+        t->ok = 1;
+        break;
+    }
     }
 }
 

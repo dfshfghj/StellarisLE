@@ -12,10 +12,10 @@ Linux 4.5.2 layout (live-verified):
         CUtilityComponentTemplate 0x522B950, CStrikeCraftComponentTemplate 0x522BA50
     CWeaponComponentTemplate (all fixed-point i64, value / 100000):
         min windup 0x1180, delta windup 0x1188, cooldown 0x1190, range 0x1198,
-        min range 0x11A0, accuracy 0x11A8, tracking 0x11B0,
+        min range 0x11A0, accuracy 0x11A8, tracking 0x11B0, firing arc 0x11C0,
         min damage 0x11C8, delta damage 0x11D0, hull mult 0x11D8, armor mult 0x11E0,
-        shield mult 0x11E8, shield pen 0x11F0, armor pen 0x11F8,
-        aoe damage 0x1218, aoe range 0x1228
+        shield mult 0x11E8, armor pen 0x11F0, shield pen 0x11F8,
+        size damage factor 0x1200, aoe damage 0x1218, aoe range 0x1228
     CStrikeCraftComponentTemplate: craft_count i32 0x1178, cooldown 0x1188,
         engagement range 0x1198, accuracy 0x11A8, tracking 0x11B0,
         damage min 0x1200, damage second field 0x1208
@@ -57,7 +57,9 @@ W_COOLDOWN, W_RANGE, W_MIN_RANGE = 0x1190, 0x1198, 0x11A0
 W_ACCURACY, W_TRACKING = 0x11A8, 0x11B0
 W_MIN_DAMAGE, W_DELTA_DAMAGE = 0x11C8, 0x11D0
 W_HULL_MULT, W_ARMOR_MULT, W_SHIELD_MULT = 0x11D8, 0x11E0, 0x11E8
-W_SHIELD_PEN, W_ARMOR_PEN = 0x11F0, 0x11F8
+W_SHIELD_PEN, W_ARMOR_PEN = 0x11F8, 0x11F0
+W_FIRING_ARC = 0x11C0
+W_SIZE_DAMAGE_FACTOR = 0x1200
 W_AOE_DAMAGE, W_AOE_RANGE = 0x1218, 0x1228
 
 # CStrikeCraftComponentTemplate
@@ -254,6 +256,8 @@ def _weapon_stats(link, p):
         "hull_mult": _fix(link, p + W_HULL_MULT),
         "shield_penetration": _fix(link, p + W_SHIELD_PEN),
         "armor_penetration": _fix(link, p + W_ARMOR_PEN),
+        "firing_arc_rad": _fix(link, p + W_FIRING_ARC),
+        "size_damage_factor": _fix(link, p + W_SIZE_DAMAGE_FACTOR),
         "min_windup": min_w,
         "max_windup": min_w + delta_w,
         "aoe_damage": _fix(link, p + W_AOE_DAMAGE),
