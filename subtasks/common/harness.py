@@ -25,6 +25,7 @@ class GameSession:
         self.cur_day = int(self.ec.hello().get("game_day", 0))
         # Wars replayed through ``observe(war_ids=...)``; refilled by every observe().
         self.last_tracked_wars: list[dict] = []
+        self.last_war_terminals: list[dict] = []
 
     def log(self, *args: Any) -> None:
         print(*args, flush=True)
@@ -100,21 +101,31 @@ class GameSession:
         ids = list(country_ids)
         res = self.ec.observe(ids, war_ids=war_ids)
         self.last_tracked_wars = res.get("tracked_wars") or []
+        self.last_war_terminals = res.get("war_terminals") or []
         cs = res.get("countries") or []
         out = {int(o.get("country_id")): o for o in cs if o.get("country_id") is not None}
         for cid in ids:
             if cid not in out:
                 try:
-                    rr = self.ec.observe([cid]).get("countries") or []
-                    if rr:
-                        out[cid] = rr[0]
+                    rr = self.ec.observe([cid], war_ids=war_ids) or {}
+                    rows = rr.get("countries") or []
+                    if rows:
+                        out[cid] = rows[0]
+                    if rr.get("tracked_wars") is not None:
+                        self.last_tracked_wars = rr.get("tracked_wars") or []
+                    if rr.get("war_terminals") is not None:
+                        self.last_war_terminals = rr.get("war_terminals") or []
                 except Exception:
                     pass
         return out
 
-    def observe_fleets(self, country_ids: Iterable[int]) -> dict[int, dict]:
+    def observe_fleets(self, country_ids: Iterable[int], war_ids=None) -> dict[int, dict]:
         ids = list(country_ids)
-        res = self.ec.observe_fleets(ids)
+        res = self.ec.observe_fleets(ids, war_ids=war_ids)
+        if res.get("tracked_wars") is not None:
+            self.last_tracked_wars = res.get("tracked_wars") or []
+        if res.get("war_terminals") is not None:
+            self.last_war_terminals = res.get("war_terminals") or []
         cs = res.get("countries") or []
         out = {int(o.get("country_id")): o for o in cs if o.get("country_id") is not None}
         for cid in ids:
@@ -136,6 +147,18 @@ class GameSession:
 
     def get_system(self, system_id: int) -> Any:
         return self.call("get_system", {"system_id": int(system_id)})
+
+    def save_game(self, name: str) -> dict:
+        return self.ec.savegame(name) or {}
+
+    def load_save(self, path: str, wait_ms: int = 30000) -> dict:
+        res = self.ec.loadsave(path, wait_ms=int(wait_ms)) or {}
+        if res.get("loaded"):
+            day = res.get("day")
+            if day is None:
+                day = int(self.ec.hello().get("game_day", self.cur_day))
+            self.cur_day = int(day)
+        return res
 
     def close(self) -> None:
         try:

@@ -83,8 +83,17 @@ class CombatConfig:
     # Random dataset mode: when >= 0, create one random blank-template design per participant
     # country and hull, then build power-balanced per-arena rosters (both sides ~target capacity).
     random_designs_seed: int = -1
-    random_hulls: str = "corvette,frigate,destroyer,cruiser,battleship"
+    # random design variants per hull per country (2-3 gives the loadout planner a real
+    # design choice per arena instead of one fixed design per hull)
+    random_variants: int = 1
+    random_hulls: str = ("corvette,frigate,destroyer,cruiser,battleship,titan,juggernaut,"
+                         "space_amoeba,space_amoeba_mother,voidworms_small,voidworms_medium,"
+                         "voidworms_large,voidworms_titan,nanite_swarmer,nanite_interdictor,bio_titan")
     dataset_target_capacity: int = 200
+    # optional per-arena capacity range; when max > min the loadout planner samples the
+    # target capacity uniformly from [min, max] for each arena
+    dataset_target_capacity_min: int = 0
+    dataset_target_capacity_max: int = 0
     dataset_capacity_tolerance: float = 0.25
     dataset_power_sigma: float = 0.20
     dataset_plan_candidates: int = 24
@@ -183,11 +192,19 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
                         default=CombatConfig.random_designs_seed,
                         help="enable random blank-template designs + power-balanced arena "
                              "loadouts with this deterministic seed (>=0)")
+    parser.add_argument("--random-variants", type=int, default=CombatConfig.random_variants,
+                        help="random design variants per hull per country (default 2)")
     parser.add_argument("--random-hulls", default=CombatConfig.random_hulls,
                         help="comma-separated hulls for random designs")
     parser.add_argument("--dataset-target-capacity", type=int,
                         default=CombatConfig.dataset_target_capacity,
                         help="target naval capacity per side per arena in random dataset mode")
+    parser.add_argument("--dataset-target-capacity-min", type=int,
+                        default=CombatConfig.dataset_target_capacity_min,
+                        help="min target naval capacity per arena (0 = use --dataset-target-capacity)")
+    parser.add_argument("--dataset-target-capacity-max", type=int,
+                        default=CombatConfig.dataset_target_capacity_max,
+                        help="max target naval capacity per arena (0 = use --dataset-target-capacity)")
     parser.add_argument("--dataset-capacity-tolerance", type=float,
                         default=CombatConfig.dataset_capacity_tolerance,
                         help="fractional capacity adjustment allowed for power balancing")
@@ -256,8 +273,13 @@ def from_args(args) -> CombatConfig:
         custom_designs=getattr(args, "custom_designs", ""),
         random_designs_seed=int(getattr(args, "random_designs_seed", -1)),
         random_hulls=getattr(args, "random_hulls", CombatConfig.random_hulls),
+        random_variants=getattr(args, "random_variants", CombatConfig.random_variants),
         dataset_target_capacity=int(getattr(args, "dataset_target_capacity",
                                             CombatConfig.dataset_target_capacity)),
+        dataset_target_capacity_min=int(getattr(args, "dataset_target_capacity_min",
+                                                CombatConfig.dataset_target_capacity_min)),
+        dataset_target_capacity_max=int(getattr(args, "dataset_target_capacity_max",
+                                                CombatConfig.dataset_target_capacity_max)),
         dataset_capacity_tolerance=float(getattr(args, "dataset_capacity_tolerance",
                                                  CombatConfig.dataset_capacity_tolerance)),
         dataset_power_sigma=float(getattr(args, "dataset_power_sigma",

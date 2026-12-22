@@ -169,7 +169,7 @@ def main():
         link.set_speed(1)
 
         st = c.controller_status()
-        chk.check('hooks_installed_12', st.get('hooks_ok') == 12,
+        chk.check('hooks_installed_13', st.get('hooks_ok') == 13,
                   'hooks=%s/%s' % (st.get('hooks_ok'), st.get('hooks_total')))
         chk.check('in_game_paused', st.get('in_game') is True and st.get('paused') is True,
                   'day=%s' % st.get('day'))

@@ -130,7 +130,7 @@ def main():
         link.set_paused(True)
         link.set_speed(1)
         st = c.controller_status()
-        chk.check('hooks_and_game', st.get('hooks_ok') == 12 and st.get('in_game') is True,
+        chk.check('hooks_and_game', st.get('hooks_ok') == 13 and st.get('in_game') is True,
                   'hooks=%s day=%s' % (st.get('hooks_ok'), st.get('day')))
         for cid in (0, 1, 2, 3, 4):
             c.controller_config(cid, 'auto')
@@ -611,7 +611,7 @@ def main():
         st_rr = c.controller_status()
         chk.check('env_process_reset_reloads_fixture',
                   rr.get('ok') is True and rr.get('episode_id') == 'restart-ep' and
-                  st_rr.get('hooks_ok') == 12 and st_rr.get('in_game') is True and
+                  st_rr.get('hooks_ok') == 13 and st_rr.get('in_game') is True and
                   st_rr.get('day') == 792010,
                   'episode=%s day=%s hooks=%s' % (
                       rr.get('episode_id'), st_rr.get('day'), st_rr.get('hooks_ok')))
@@ -632,7 +632,7 @@ def main():
         chk.check('env_process_recovery_after_crash',
                   env.recovery_count == rec_before + 1 and
                   r_rec.get('days_advanced', 0) >= 1 and
-                  c.controller_status().get('hooks_ok') == 12,
+                  c.controller_status().get('hooks_ok') == 13,
                   'recovery_count=%s days=%s day=%s' % (
                       env.recovery_count, r_rec.get('days_advanced'), r_rec.get('day')))
         report['stages']['env'] = {

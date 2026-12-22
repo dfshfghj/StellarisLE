@@ -68,7 +68,7 @@ def transform(x, columns):
             extra.append(get(side, key) / np.maximum(1, get(side, key + "_max")))
         for key in ("range", "accuracy", "tracking", "armor_penetration",
                     "shield_penetration", "hull_damage_mult", "armor_damage_mult",
-                    "shield_damage_mult"):
+                    "shield_damage_mult", "size_damage_factor"):
             extra.append(get(side, key) / np.maximum(.001, get(side, "dps")))
     return np.column_stack([*ratios, *extra, x])
 

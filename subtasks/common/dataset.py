@@ -98,11 +98,13 @@ class RunWriter:
         return p
 
     def close(self) -> None:
-        for w in self._leb.values():
+        for name, w in self._leb.items():
             try:
                 w.close()
-            except Exception:
-                pass
+            except Exception as exc:
+                # never drop a stream silently: a failing block write used to leave only
+                # the header+schema and the round showed up as "incomplete battles"
+                self.log(f"[dataset] ERROR closing {name}: {exc!r}")
         self._leb.clear()
         for fh in self._handles.values():
             try:

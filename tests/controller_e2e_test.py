@@ -110,7 +110,7 @@ def main():
     report = {'days_requested': args.days, 'stages': {}}
 
     st = c.controller_status()
-    chk.check('hooks_installed_12', st.get('hooks_ok') == 12,
+    chk.check('hooks_installed_13', st.get('hooks_ok') == 13,
               'hooks=%s/%s' % (st.get('hooks_ok'), st.get('hooks_total')))
     chk.check('in_game', st.get('in_game') is True, 'day=%s' % st.get('day'))
     start_day = int(st['day'])
@@ -481,7 +481,7 @@ def main():
         'actions_submitted': sum(len(r['actions']) for r in reqlog.rows),
         'trace_events': len(evs),
     }
-    chk.check('stable_long_run', st_rest.get('ok') is True and st_rest.get('hooks_ok') == 12,
+    chk.check('stable_long_run', st_rest.get('ok') is True and st_rest.get('hooks_ok') == 13,
               'days=%d req=%d actions=%d trace=%d' % (
                   days_done, len(reqlog.rows),
                   sum(len(r['actions']) for r in reqlog.rows), len(evs)))

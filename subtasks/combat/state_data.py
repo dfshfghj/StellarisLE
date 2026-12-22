@@ -43,7 +43,7 @@ def snapshot(e, attrs):
                 values["dps"] += dps
                 for key in ("range", "tracking", "accuracy", "armor_penetration",
                             "shield_penetration", "hull_damage_mult", "armor_damage_mult",
-                            "shield_damage_mult"):
+                            "shield_damage_mult", "size_damage_factor"):
                     values[key] += dps * w[key]
         mobile = [s for s in fleet if s["ship_size"] != "starbase_outpost"] or fleet
         cx, cy, vx, vy = [sum(s[k] for s in mobile) / len(mobile) for k in ("x", "y", "vx", "vy")]

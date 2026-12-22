@@ -2,17 +2,34 @@
 from __future__ import annotations
 
 import math
+import time
 import random
 
 from linux_mcp.game_link import ObsError
-from linux_mcp.modules import actions_ship, util
+from linux_mcp.modules import actions_ship, util, shipdesigns
 
+# Naval capacity per hull, from common/scripted_variables/03_scripted_variables_ships.txt
+# (@corvette_size_multiplier = 5 ... @titan_size_multiplier = 80) and the juggernaut
+# ship_size block (size_multiplier = 100).  Fauna / bio hulls use their own
+# size_multiplier from common/ship_sizes.
 SHIP_CAPACITY = {
     "corvette": 5,
     "frigate": 8,
     "destroyer": 10,
     "cruiser": 20,
     "battleship": 40,
+    "titan": 80,
+    "juggernaut": 100,
+    # space fauna / bio hulls (designable; sections have mid + mutations slots)
+    "space_amoeba": 5,
+    "space_amoeba_mother": 20,
+    "voidworms_small": 5,
+    "voidworms_medium": 10,
+    "voidworms_large": 40,
+    "voidworms_titan": 80,
+    "nanite_swarmer": 1,
+    "nanite_interdictor": 15,
+    "bio_titan": 80,
 }
 
 
@@ -29,18 +46,20 @@ def collect_materials(link, base, hulls):
         tk = util.u8(link, cp + actions_ship.COMP_TYPE_KIND)
         pools.setdefault((sk, tk), []).append(key)
         try:
-            comp_power[key] = util.i64(link, cp + actions_ship.COMP_POWER)
+            comp_power[key] = util.i64(link, cp + shipdesigns.COMP_POWER)
         except Exception:
             comp_power[key] = 0
     for k in list(pools):
         pools[k] = sorted(set(pools[k]))
     cores = {}
+    core_ptrs = {}
     core_power = {}
     for hull in hulls:
-        keys, pw = _find_core_keys(link, base, hull)
+        keys, pw, ptrs = _find_core_keys(link, base, hull)
         cores[hull] = keys
+        core_ptrs[hull] = ptrs
         core_power[hull] = pw
-    return {"opts": opts, "pools": pools, "cores": cores,
+    return {"opts": opts, "pools": pools, "cores": cores, "core_ptrs": core_ptrs,
             "comp_power": comp_power, "core_power": core_power}
 
 
@@ -48,12 +67,13 @@ def _find_core_keys(link, base, hull):
     """Pick the highest-power core component set among existing designs of this hull."""
     db = util.u64(link, base + util.SHIPDESIGN_DB)
     if db < 0x10000:
-        return [], 0
+        return [], 0, []
     arr = util.u64(link, db + 0x18)
     cap = util.u32(link, db + 0x20)
     if not (0x10000 < arr < 0x7FFFFFFFFFFF and 0 < cap <= 65536):
-        return [], 0
+        return [], 0, []
     best_keys = []
+    best_ptrs = []
     best_power = None
     for i in range(min(cap, 4096)):
         d = util.u64(link, arr + i * 16 + 8)
@@ -68,20 +88,23 @@ def _find_core_keys(link, base, hull):
         except Exception:
             continue
         keys = []
+        ptrs = []
         power = 0
         for cp in cores:
             if cp > 0x10000:
                 k = link._string(cp + actions_ship.COMP_KEY)
                 if k:
                     keys.append(k)
+                    ptrs.append(int(cp))
                     try:
-                        power += util.i64(link, cp + actions_ship.COMP_POWER)
+                        power += util.i64(link, cp + shipdesigns.COMP_POWER)
                     except Exception:
                         pass
         if keys and (best_power is None or power > best_power):
             best_keys = keys
+            best_ptrs = ptrs
             best_power = power
-    return best_keys, (best_power or 0)
+    return best_keys, (best_power or 0), best_ptrs
 
 
 def _slot_candidates(pools, slot):
@@ -124,6 +147,11 @@ def random_design_for_hull(link, cid, hull, name, materials, rng, max_attempts=1
         slot_power = 0
         for sec_i, sl in all_slots:
             cands = _slot_candidates(pools, sl)
+            if core_power <= 0:
+                # fauna / bio hulls have no reactor (required_component_set has no
+                # power_core; bio utilities report power = 0).  Only components that do
+                # not drain power can be fitted.
+                cands = [c for c in cands if int(comp_power.get(c, 0)) >= 0]
             if not cands:
                 continue
             pick = rng.choice(cands)
@@ -134,14 +162,15 @@ def random_design_for_hull(link, cid, hull, name, materials, rng, max_attempts=1
                 "slot_name": sl["slot_name"],
                 "component_key": pick,
             })
-        if cores and core_power + slot_power < 0:
+        if cores and core_power > 0 and core_power + slot_power < 0:
             # avoid known engine power-balance failure without paying a full validation RPC
             last_err = "projected power deficit"
             continue
         try:
             res = actions_ship.create_ship_design(
                 link, hull, name, slots=slots_spec,
-                core_components=cores or None, sections=chosen, country_id=cid)
+                core_components=cores or None, sections=chosen, country_id=cid,
+                core_ptrs=(materials.get("core_ptrs") or {}).get(hull) or None)
             return {
                 "name": name,
                 "ship_size": hull,
@@ -152,24 +181,45 @@ def random_design_for_hull(link, cid, hull, name, materials, rng, max_attempts=1
             }
         except Exception as exc:
             last_err = exc
+            # a hard "cannot build" rejection will not change with another random roll
+            if "cannot build" in str(exc):
+                raise
             continue
     raise RuntimeError(f"random design {name} ({hull}) failed after {max_attempts} attempts: "
                        f"{last_err!r}")
 
 
-def random_designs_for_country(link, cid, hulls, seed, name_tag, materials):
+def random_designs_for_country(link, cid, hulls, seed, name_tag, materials, variants=1):
+    """Create `variants` random blank-template designs per hull for one country.
+
+    Variant 0 keeps the plain name ``{name_tag}_{cid}_{hull}``; extra variants get a
+    ``_v{k}`` suffix.  More than one variant gives the per-arena loadout planner a real
+    design choice instead of one fixed design per hull per country.
+    """
     rng = random.Random(int(seed) * 1000003 + int(cid) * 7919 + 13)
     created = []
     replace_sizes = set()
     custom_names = set()
+    nvar = max(1, int(variants))
     for hull in hulls:
         if hull not in SHIP_CAPACITY:
             continue
-        name = f"{name_tag}_{cid}_{hull}"
-        spec = random_design_for_hull(link, cid, hull, name, materials, rng)
-        created.append(spec)
-        replace_sizes.add(hull)
-        custom_names.add(name)
+        for v in range(nvar):
+            name = f"{name_tag}_{cid}_{hull}" + (f"_v{v}" if v else "")
+            _t0 = time.perf_counter()
+            try:
+                spec = random_design_for_hull(link, cid, hull, name, materials, rng)
+            except Exception as exc:
+                # some hulls (fauna mutations, special sections) may be rejected for a
+                # given country; skip that hull instead of aborting the whole round
+                print(f"[combat] warning: random design for hull {hull} "
+                      f"(variant {v}) failed, skipped: {exc!r}", flush=True)
+                break
+            print(f"[timing] design cid={cid} {hull} v{v}: {time.perf_counter() - _t0:.2f}s",
+                  flush=True)
+            created.append(spec)
+            replace_sizes.add(hull)
+            custom_names.add(name)
     return created, replace_sizes, custom_names
 
 
@@ -220,10 +270,12 @@ def _make_capacity(comp, cap_map):
 
 def generate_arena_loadouts(arena_cids, powers, hulls, seed, target_capacity=200.0,
                             capacity_tolerance=0.30, power_sigma=0.20,
-                            plan_candidates=24):
+                            plan_candidates=24, attacker_cids=None,
+                            target_capacity_min=0, target_capacity_max=0):
     """Build one attacker/defender roster per arena, balancing total power by capacity.
 
-    powers: {cid: {hull: {name, design_id, power}}}
+    powers: {cid: {hull: [{name, design_id, power}, ...]}}
+    attacker_cids: optional per-arena attacker country ids (default 0 everywhere).
     Returns (loadouts, meta).
     """
     rng = random.Random(int(seed) * 1000003 + 0x5EED)
@@ -232,12 +284,22 @@ def generate_arena_loadouts(arena_cids, powers, hulls, seed, target_capacity=200
     target = float(target_capacity)
     loadouts = []
     for arena_i, cid in enumerate(arena_cids):
-        p_atk = powers.get(0) or {}
-        p_def = powers.get(int(cid)) or {}
+        atk_cid = int(attacker_cids[arena_i]) if attacker_cids else 0
+        arng = random.Random(int(seed) * 1000003 + arena_i * 104729 + 97)
+        if int(target_capacity_max or 0) > int(target_capacity_min or 0):
+            target = arng.uniform(float(target_capacity_min or 0), float(target_capacity_max))
+        # powers[cid][hull] may be a list of design variants (name/design_id/power);
+        # pick one variant per hull per side for this arena.
+        def _pick(p):
+            out = {}
+            for h, v in p.items():
+                out[h] = arng.choice(v) if isinstance(v, list) and v else v
+            return out
+        p_atk = _pick(powers.get(atk_cid) or {})
+        p_def = _pick(powers.get(int(cid)) or {})
         common = [h for h in hulls if h in p_atk and h in p_def]
         if not common:
             raise RuntimeError(f"arena {arena_i}: no common hulls with powers for country {cid}")
-        arng = random.Random(int(seed) * 1000003 + arena_i * 104729 + 97)
         candidates = []
         for _k in range(max(4, int(plan_candidates))):
             # attacker roster near target
@@ -322,7 +384,7 @@ def generate_arena_loadouts(arena_cids, powers, hulls, seed, target_capacity=200
             "arena": arena_i,
             "defender_country_id": int(cid),
             "attacker": {
-                "country_id": 0,
+                "country_id": int(atk_cid),
                 "composition": pick["a_comp"],
                 "capacity": pick["a_cap"],
                 "power_est": round(pa, 3),

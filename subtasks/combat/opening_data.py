@@ -64,7 +64,8 @@ def features(e, plan, attrs, distance):
                 values["dps"] += damage
                 for key in ("accuracy", "tracking", "range", "hull_damage_mult",
                             "armor_damage_mult", "shield_damage_mult",
-                            "armor_penetration", "shield_penetration"):
+                            "armor_penetration", "shield_penetration",
+                            "size_damage_factor"):
                     values[key] += damage * w[key]
         x.update({side + "_" + key: v for key, v in values.items()})
     for key in ("power", "dps", "hull_max", "armor_max", "shield_max"):

@@ -487,6 +487,9 @@ OrigUnary g_orig_post_ai_cmds = nullptr;
 OrigPost g_orig_post_cmd = nullptr;
 OrigBinary g_orig_after_cmd = nullptr;
 OrigUnary g_orig_unlock_tech = nullptr;
+using OrigWarOnEnd = void (*)(void*, int);
+OrigWarOnEnd g_orig_war_on_end = nullptr;
+constexpr uintptr_t RVA_WAR_ON_END = 0x2141660UL;
 
 void trace_event(const char* type, const std::string& fields) {
     if (!g_trace_on.load()) return;
@@ -1534,6 +1537,12 @@ struct ObsShip {
     uint32_t ship_id = 0;
     uint32_t design_id = INVALID_ID;
 };
+struct ObsOrderInfo {
+    std::string type;
+    uint32_t vtable_rva = 0, type_id = 0;
+    int64_t ref_id = -1, aux = -1;
+    bool executing = false;
+};
 struct ObsFleet {
     uint32_t fleet_id = 0, ship_count = 0, template_id = INVALID_ID;
     uint32_t owner_id = INVALID_ID, system_id = INVALID_ID;
@@ -1554,6 +1563,11 @@ struct ObsFleet {
     bool cloaked = false;
     bool has_jump_drive = false;
     double jump_range = 0;
+    bool jump_ready_known = false, jump_ready = false;
+    bool can_cancel_known = false, can_cancel_orders = false;
+    bool order_fields_known = false;
+    uint32_t order_count = 0;
+    std::vector<ObsOrderInfo> orders;
     // Ship-level roster, own fleets only.  Foreign fleets stay aggregate so the
     // observation cannot leak more than the native AI's fleet intel does.
     std::vector<ObsShip> ships;
@@ -1747,8 +1761,9 @@ bool native_call(uintptr_t rva, uintptr_t a, uintptr_t b = 0, uintptr_t c = 0,
 static const uintptr_t RVA_FLEET_IS_IN_FTL = 0x291E220UL;
 static const uintptr_t RVA_FLEET_HAS_JUMP_DRIVE = 0x29202E0UL;
 static const uintptr_t RVA_FLEET_JUMP_RANGE = 0x292FAC0UL;
+static const uintptr_t RVA_FLEET_CAN_PLAYER_CANCEL = 0x29307C0UL;
 
-void fill_fleet_kinematics(uintptr_t fp, ObsFleet& of) {
+void fill_fleet_position(uintptr_t fp, ObsFleet& of) {
     if (!valid_ptr(fp)) return;
     // CCelestialCoordinate at fleet+0x580: three CFixedPoint values then the origin ref.
     int64_t cx = 0, cy = 0, cz = 0;
@@ -1760,6 +1775,11 @@ void fill_fleet_kinematics(uintptr_t fp, ObsFleet& of) {
         of.z = (double)cz / 100000.0;
         of.coord_origin = u32(fp + 0x580 + 0x20) & 0xFFFFFFU;
     }
+}
+
+void fill_fleet_kinematics(uintptr_t fp, ObsFleet& of) {
+    if (!valid_ptr(fp)) return;
+    fill_fleet_position(fp, of);
     uintptr_t in_ftl = 0;
     if (native_call(RVA_FLEET_IS_IN_FTL, fp, 0, 0, 0, &in_ftl)) {
         of.in_ftl = (in_ftl & 0xFFU) != 0;
@@ -1774,6 +1794,94 @@ void fill_fleet_kinematics(uintptr_t fp, ObsFleet& of) {
             if (native_call(RVA_FLEET_JUMP_RANGE, fp, 0, 0, 0, &range)) {
                 of.jump_range = (double)(int64_t)range / 100000.0;
             }
+        }
+    }
+}
+
+bool read_order_info(uintptr_t base, uintptr_t op, bool executing, ObsOrderInfo& oi) {
+    if (!valid_ptr(op)) return false;
+    uintptr_t vt = (uintptr_t)u64(op);
+    if (vt < base || vt - base > 0x10000000ULL) return false;
+    oi.vtable_rva = (uint32_t)(vt - base);
+    oi.type_id = u32(op + 0x18);
+    oi.executing = executing;
+    switch (oi.vtable_rva) {
+        case 0x5267F00u: oi.type = "return_fleet"; break;
+        case 0x526EA60u: {
+            // Same CMoveToSystemPointFleetOrder layout as decode_fleet_order_cmd:
+            // coordinate x@+0x30, y@+0x38, origin ref@+0x48.
+            oi.type = "move_fleet";
+            oi.ref_id = (int64_t)(u32(op + 72) & 0xFFFFFFU);
+            oi.aux = ((int64_t)u64(op + 48) != 0 || (int64_t)u64(op + 56) != 0) ? 1 : 0;
+            break;
+        }
+        case 0x526EBD0u: oi.type = "orbit_planet"; oi.ref_id = u32(op + 40) & 0xFFFFFFU; break;
+        case 0x526F020u: oi.type = "colonize"; oi.ref_id = u32(op + 36) & 0xFFFFFFU; break;
+        case 0x526F300u: oi.type = "research_anomaly"; oi.ref_id = u32(op + 36) & 0xFFFFFFU; break;
+        case 0x526F190u: {
+            uint32_t ty = u32(op + 48), id = u32(op + 52) & 0xFFFFFFU;
+            oi.type = "survey"; oi.ref_id = (int64_t)id; oi.aux = (int64_t)ty;
+            break;
+        }
+        case 0x526F470u: oi.type = "collect_data"; oi.ref_id = (int64_t)(int32_t)u32(op + 36); break;
+        case 0x526FA30u: {
+            oi.type = "follow_fleet"; oi.ref_id = u32(op + 36) & 0xFFFFFFU;
+            oi.aux = u8(op + 80) ? 1 : 0;
+            break;
+        }
+        case 0x526FBA0u: oi.type = "land_armies"; oi.ref_id = u32(op + 36) & 0xFFFFFFU; break;
+        case 0x526FD10u: oi.type = "merge_fleets"; oi.ref_id = u32(op + 36) & 0xFFFFFFU; break;
+        default:
+            if (oi.type_id == 15342) oi.type = "jump_drive";
+            else {
+                char b[32];
+                snprintf(b, sizeof b, "order_%x", (unsigned)oi.vtable_rva);
+                oi.type = b;
+            }
+            break;
+    }
+    return true;
+}
+
+void fill_fleet_orders(uintptr_t base, uintptr_t fp, uintptr_t cptr, ObsFleet& of) {
+    if (!valid_ptr(fp)) return;
+    of.order_fields_known = true;
+    of.orders.clear();
+    uintptr_t cur = (uintptr_t)u64(fp + 0x2C8);
+    std::vector<uintptr_t> seen;
+    for (int depth = 0; depth < 16 && valid_ptr(cur); depth++) {
+        bool dup = false;
+        for (uintptr_t p : seen) if (p == cur) dup = true;
+        if (dup) break;
+        seen.push_back(cur);
+        ObsOrderInfo oi;
+        if (!read_order_info(base, cur, true, oi)) break;
+        of.orders.push_back(oi);
+        uintptr_t nxt = (uintptr_t)u64(cur + 8);
+        if (!valid_ptr(nxt) || nxt == cur) break;
+        cur = nxt;
+    }
+    uint32_t qn = u32(fp + 0x2E4);
+    uintptr_t qdata = (uintptr_t)u64(fp + 0x2D8);
+    if (qn > 256) qn = 256;
+    if (valid_ptr(qdata) && qn > 0) {
+        for (uint32_t i = 0; i < qn; i++) {
+            uintptr_t op = (uintptr_t)u64(qdata + (uintptr_t)i * 8);
+            ObsOrderInfo oi;
+            if (!read_order_info(base, op, false, oi)) continue;
+            oi.aux = oi.aux == -1 ? (int64_t)i : oi.aux;
+            of.orders.push_back(oi);
+        }
+    }
+    of.order_count = (uint32_t)of.orders.size();
+    // Jump cooldown bit documented by report-51: fleet+0x1260 & 0x20.
+    of.jump_ready_known = true;
+    of.jump_ready = (u8(fp + 0x1260) & 0x20U) == 0;
+    if (valid_ptr(cptr)) {
+        uintptr_t cc = 0;
+        if (native_call(RVA_FLEET_CAN_PLAYER_CANCEL, fp, cptr, 0, 0, &cc)) {
+            of.can_cancel_known = true;
+            of.can_cancel_orders = (cc & 0xFFU) != 0;
         }
     }
 }
@@ -2753,6 +2861,7 @@ ObsBundle collect_obs_bundle(uintptr_t base, uint32_t cid, uintptr_t cptr) {
                         }
                     }
                     fill_fleet_kinematics(fp, of);
+                    fill_fleet_orders(base, fp, cptr, of);
                     ob.fleets.push_back(std::move(of));
                 }
             }
@@ -2886,6 +2995,9 @@ ObsBundle collect_obs_bundle(uintptr_t base, uint32_t cid, uintptr_t cptr) {
                 of.hostile = of.at_war;
                 of.in_combat = fleet_in_combat(fp);
                 of.combat = collect_combat_stats(fp);
+                // Only expose local motion of already visible contacts, never orders or drive stats.
+                fill_fleet_position(fp, of);
+                if (of.coord_origin != of.system_id) of.has_coord = false;
                 ob.foreign_fleets.push_back(std::move(of));
             }
         }
@@ -3269,6 +3381,23 @@ std::string obs_fleet_row_json(const ObsFleet& f) {
         o += ",\"jump_range\":";
         o += jb;
     }
+    if (f.is_own && f.order_fields_known) {
+        o += ",\"orders\":[";
+        for (size_t i = 0; i < f.orders.size(); i++) {
+            const ObsOrderInfo& oi = f.orders[i];
+            if (i) o += ",";
+            o += "{\"type\":" + jesc(oi.type) +
+                 ",\"vtable_rva\":" + jnum(oi.vtable_rva) +
+                 ",\"type_id\":" + jnum(oi.type_id) +
+                 ",\"ref_id\":" + jnum((int)oi.ref_id) +
+                 ",\"aux\":" + jnum((int)oi.aux) +
+                 ",\"executing\":" + jbool(oi.executing) + "}";
+        }
+        o += "],\"order_count\":" + jnum(f.order_count) +
+             ",\"jump_ready\":" + jbool(f.jump_ready);
+        if (f.can_cancel_known)
+            o += ",\"can_cancel_orders\":" + jbool(f.can_cancel_orders);
+    }
     if (f.combat.present) o += ",\"combat_stats\":" + obs_combat_stats_json(f.combat);
     o += "}";
     return o;
@@ -3319,6 +3448,9 @@ struct WarRec {
     uint32_t start_year = 0;
     std::vector<uint32_t> attackers;
     std::vector<uint32_t> defenders;
+    std::string attacker_goal, defender_goal;
+    bool attacker_goal_accomplished = false, attacker_goal_abandoned = false;
+    bool defender_goal_accomplished = false, defender_goal_abandoned = false;
 };
 
 // One scan of the CWar database turned into raw id -> object. Observations run on every RL
@@ -3345,6 +3477,22 @@ static void war_read_participants(uintptr_t w, uint32_t off_data, uint32_t off_c
     }
 }
 
+static void war_read_goal(uintptr_t goal, std::string& key, bool& accomplished, bool& abandoned) {
+    if (!valid_ptr(goal)) return;
+    uintptr_t tp = (uintptr_t)u64(goal + 8);
+    if (valid_ptr(tp)) {
+        uintptr_t data = (uintptr_t)u64(tp + 0x20);
+        uint64_t n = u64(tp + 0x28);
+        if (valid_ptr(data) && n > 0 && n < 256) {
+            key.assign((size_t)n, '\0');
+            if (!rd(data, &key[0], (size_t)n)) key.clear();
+            while (!key.empty() && key.back() == '\0') key.pop_back();
+        }
+    }
+    accomplished = u8(goal + 0x1D) != 0;
+    abandoned = u8(goal + 0x1C) != 0;
+}
+
 static bool war_read(uintptr_t w, WarRec& r) {
     if (!valid_ptr(w)) return false;
     r.id = u32(w + 0x20);
@@ -3354,7 +3502,90 @@ static bool war_read(uintptr_t w, WarRec& r) {
     r.start_year = u32(w + 0xC8);
     war_read_participants(w, 0x88, 0x94, r.attackers);
     war_read_participants(w, 0xA0, 0xAC, r.defenders);
+    war_read_goal(w + 0xD0, r.attacker_goal, r.attacker_goal_accomplished,
+                  r.attacker_goal_abandoned);
+    war_read_goal(w + 0xF0, r.defender_goal, r.defender_goal_accomplished,
+                  r.defender_goal_abandoned);
     return true;
+}
+
+// ---- war terminal cache ----------------------------------------------------
+// CWar objects are reaped soon after CWar::OnEnd, so a war that ends between two
+// observations would otherwise drop out without leaving a verdict.  The OnEnd detour
+// snapshots the record (participants, goals, date, end reason) before the engine
+// clears it; every observed ended war is also cached as a fallback.
+std::mutex g_war_term_mu;
+std::map<uint32_t, std::string> g_war_term;
+
+std::string war_goal_fields_json(const WarRec& rec) {
+    std::string o = ",\"attacker_goal\":" + jesc(rec.attacker_goal) +
+                    ",\"defender_goal\":" + jesc(rec.defender_goal) +
+                    ",\"attacker_goal_accomplished\":" + jbool(rec.attacker_goal_accomplished) +
+                    ",\"attacker_goal_abandoned\":" + jbool(rec.attacker_goal_abandoned) +
+                    ",\"defender_goal_accomplished\":" + jbool(rec.defender_goal_accomplished) +
+                    ",\"defender_goal_abandoned\":" + jbool(rec.defender_goal_abandoned);
+    return o;
+}
+
+std::string war_participants_json(const WarRec& rec) {
+    std::string o = ",\"attackers\":[";
+    for (size_t i = 0; i < rec.attackers.size(); i++) {
+        if (i) o += ",";
+        o += jnum((int64_t)rec.attackers[i]);
+    }
+    o += "],\"defenders\":[";
+    for (size_t i = 0; i < rec.defenders.size(); i++) {
+        if (i) o += ",";
+        o += jnum((int64_t)rec.defenders[i]);
+    }
+    o += "]";
+    return o;
+}
+
+bool war_terminal_cached(uint32_t id) {
+    std::lock_guard<std::mutex> lk(g_war_term_mu);
+    return g_war_term.find(id) != g_war_term.end();
+}
+
+void cache_war_terminal(uintptr_t w, int status) {
+    WarRec rec;
+    if (!war_read(w, rec)) return;
+    if (rec.id == 0xFFFFFFFFU) return;
+    if (war_terminal_cached(rec.id)) return;
+    GameMeta m = read_gmeta();
+    rec.ended = true;
+    std::string o = "{\"war_id\":" + jnum((int64_t)rec.id) +
+                    ",\"attacker_won\":" + jbool(rec.attacker_won) +
+                    ",\"defender_won\":" + jbool(rec.defender_won) +
+                    ",\"started_year\":" + jnum((int64_t)rec.start_year) +
+                    ",\"raw_date\":" + jnum((int64_t)m.raw_date) +
+                    ",\"day\":" + jnum((int64_t)m.day) +
+                    ",\"year\":" + jnum((int64_t)m.year) +
+                    ",\"month\":" + jnum((int64_t)m.month) +
+                    ",\"day_of_month\":" + jnum((int64_t)m.dom) +
+                    ",\"status\":" + jnum((int64_t)status) +
+                    war_participants_json(rec) + war_goal_fields_json(rec) + "}";
+    std::lock_guard<std::mutex> lk(g_war_term_mu);
+    g_war_term.emplace(rec.id, std::move(o));
+}
+
+std::string war_cached_json(uint32_t id) {
+    std::lock_guard<std::mutex> lk(g_war_term_mu);
+    auto it = g_war_term.find(id);
+    return it == g_war_term.end() ? "null" : it->second;
+}
+
+std::string obs_war_terminals_json() {
+    std::string o = "[";
+    std::lock_guard<std::mutex> lk(g_war_term_mu);
+    bool first = true;
+    for (const auto& kv : g_war_term) {
+        if (!first) o += ",";
+        first = false;
+        o += kv.second;
+    }
+    o += "]";
+    return o;
 }
 
 static bool war_has_country(const WarRec& r, uint32_t raw) {
@@ -3434,6 +3665,7 @@ std::string obs_war_json(uintptr_t base, uintptr_t cptr) {
         uintptr_t w = order[wi];
         WarRec rec;
         if (!war_read(w, rec)) continue;
+        if (rec.ended) cache_war_terminal(w, -1);
         bool ours = war_has_country(rec, raw_id);
         if (ours && !rec.ended) live++;
         const char* outcome = "null";
@@ -3473,6 +3705,8 @@ std::string obs_war_json(uintptr_t base, uintptr_t cptr) {
         }
         body += ",\"our_exhaustion\":";
         body += own_ok ? std::string(eb) : std::string("null");
+        body += war_participants_json(rec);
+        body += war_goal_fields_json(rec);
         body += ",\"opponents\":[";
         for (size_t k = 0; k < grouped[w].size(); k++) {
             uint32_t oc = grouped[w][k];
@@ -3516,6 +3750,7 @@ std::string obs_tracked_wars_json(uintptr_t base, const std::vector<uint32_t>& i
         uintptr_t w = it == by_id.end() ? 0 : it->second;
         WarRec rec;
         bool ok = war_read(w, rec);
+        if (ok && rec.id == ids[i] && rec.ended) cache_war_terminal(w, -1);
         o += "{\"war_id\":" + jnum((int64_t)ids[i]) +
              ",\"present\":" + jbool(ok && rec.id == ids[i]);
         if (ok && rec.id == ids[i]) {
@@ -3523,20 +3758,12 @@ std::string obs_tracked_wars_json(uintptr_t base, const std::vector<uint32_t>& i
             o += ",\"attacker_won\":" + jbool(rec.attacker_won);
             o += ",\"defender_won\":" + jbool(rec.defender_won);
             o += ",\"started_year\":" + jnum((int64_t)rec.start_year);
-            o += ",\"attackers\":[";
-            for (size_t k = 0; k < rec.attackers.size(); k++) {
-                if (k) o += ",";
-                o += jnum((int64_t)rec.attackers[k]);
-            }
-            o += "],\"defenders\":[";
-            for (size_t k = 0; k < rec.defenders.size(); k++) {
-                if (k) o += ",";
-                o += jnum((int64_t)rec.defenders[k]);
-            }
-            o += "]";
+            o += war_participants_json(rec);
+            o += war_goal_fields_json(rec);
         } else {
             o += ",\"ended\":null,\"attacker_won\":null,\"defender_won\":null";
         }
+        o += ",\"terminal\":" + war_cached_json(ids[i]);
         o += "}";
     }
     o += "]";
@@ -5136,6 +5363,13 @@ uint64_t hook_cadence(const char* type, OrigUnary orig, void* core, bool trace) 
     }
     return orig(core);
 }
+void hook_war_on_end(void* w, int status) {
+    // Snapshot before the original runs: it clears participants and flips the war
+    // record, while the object pointer is still valid here.
+    cache_war_terminal((uintptr_t)w, status);
+    if (g_orig_war_on_end) g_orig_war_on_end(w, status);
+}
+
 uint64_t hook_daily(void* core) {
     return hook_cadence("cadence_daily", g_orig_daily, core, g_trace_on.load());
 }
@@ -5936,6 +6170,9 @@ void controller_boot() {
                      (void**)&g_orig_unlock_tech, "unlock_technologies"));
     add(install_hook(RVA_AFTER_CMD_EXEC, {0x55,0x53,0x50,0x80,0x7f,0x16,0x00},
                      (void*)&hook_after_cmd, (void**)&g_orig_after_cmd, "after_command_exec"));
+    add(install_hook(RVA_WAR_ON_END, {0x55,0x41,0x57,0x41,0x56},
+                     (void*)&hook_war_on_end, (void**)&g_orig_war_on_end,
+                     "war_on_end"));
     g_hooks_ok.store(ok);
     eng_log("[le_controller] booted hooks=%d/%d trace=%d timeout_ms=%ld\n", ok, total,
             (int)g_trace_on.load(), (long)([&] {
@@ -5952,7 +6189,7 @@ std::string controller_handle_status(const std::string&) {
     GameMeta m = read_gmeta();
     std::lock_guard<std::mutex> lk(g_mu);
     std::string o = "{\"ok\":true,\"in_game\":" + jbool(m.in_game);
-    o += ",\"hooks_ok\":" + jnum(g_hooks_ok.load()) + ",\"hooks_total\":12";
+    o += ",\"hooks_ok\":" + jnum(g_hooks_ok.load()) + ",\"hooks_total\":13";
     o += ",\"day\":" + jnum(m.day) + ",\"tick_counter\":" + jnum(m.tick) +
          ",\"raw_date\":" + jnum(m.raw_date);
     o += ",\"speed\":" + jnum(m.speed) + ",\"paused\":" + jbool(m.paused != 0) +
@@ -6176,6 +6413,7 @@ std::string controller_handle_observe(const std::string& req_json) {
     std::vector<uint32_t> war_ids;
     parse_id_list("war_ids", j, war_ids);
     o += obs_tracked_wars_json(m.base, war_ids);
+    o += ",\"war_terminals\":" + obs_war_terminals_json();
     o += "}";
     return o;
 }
@@ -6263,6 +6501,7 @@ std::string controller_handle_observe_fleets(const std::string& req_json) {
                         auto it = fleet_system.find(fid);
                         if (it != fleet_system.end()) of.system_id = it->second;
                         fill_fleet_kinematics(fp, of);
+                        fill_fleet_orders(base, fp, cptr, of);
                         ob.fleets.push_back(std::move(of));
                     }
                 }
@@ -6274,6 +6513,7 @@ std::string controller_handle_observe_fleets(const std::string& req_json) {
     std::vector<uint32_t> war_ids;
     parse_id_list("war_ids", j, war_ids);
     o += obs_tracked_wars_json(base, war_ids);
+    o += ",\"war_terminals\":" + obs_war_terminals_json();
     o += "}";
     return o;
 }

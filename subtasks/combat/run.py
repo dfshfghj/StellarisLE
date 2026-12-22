@@ -209,7 +209,8 @@ def parse_reinforcements(spec: str, cfg: CombatConfig) -> list[dict]:
 def build_spawn_statement(cfg: CombatConfig, arena_i: int, name: str, fleet_idx: int,
                           nfleets: int, side: int, base_angle: float, distance: int,
                           comp_counts: dict[str, int], method: str, size: int,
-                          fraction: float, event_target: str) -> str:
+                          fraction: float, event_target: str,
+                          design_names: dict[str, str] | None = None) -> str:
     off = (fleet_idx - (nfleets - 1) / 2.0) * float(cfg.spawn_side_spread_step_deg)
     angle = (base_angle + off) if side == 0 else (base_angle - off)
     angle_i = int(round(angle)) % 360
@@ -218,9 +219,11 @@ def build_spawn_statement(cfg: CombatConfig, arena_i: int, name: str, fleet_idx:
     fleet_order = f"save_global_event_target_as = {event_target}"
     stance = "aggressive"
     if comp_counts:
+        # while = { count = N ... } keeps the statement short enough for the console's
+        # 4095-character limit even for 200-ship rosters
         ships = " ".join(
-            "create_ship = { random_existing_design = %s }" % sz
-            for sz, count in comp_counts.items() for __ in range(count))
+            "while = { count = %d create_ship = { random_existing_design = %s } }"
+            % (int(count), sz) for sz, count in comp_counts.items())
         stmt = ("create_fleet = { name = \"%s\" effect = { set_owner = prev %s "
                 "set_fleet_stance = %s %s } }" % (name, ships, stance, loc))
         return f"{stmt} last_created_fleet = {{ {fleet_order} }}"
@@ -850,7 +853,9 @@ class CombatSubtaskRunner:
                 self.writer.log("[combat] ship attribute snapshot enabled (once per ship)")
             except Exception as exc:
                 self.writer.log(f"[combat] ship attributes disabled: {exc!r}")
-        seen_ship_ids: set[int] = set()
+        # ship id -> design id: the engine reuses a destroyed ship's id for a new ship, so
+        # record the attributes again when the design behind an id changes
+        seen_ship_ids: dict[int, int] = {}
         ship_attr_engine: bool | None = None
         name_reader = ship_reader
         if reinforce_waves and name_reader is None:
@@ -967,8 +972,9 @@ class CombatSubtaskRunner:
                 for fid in sorted(arena_fids):
                     for ship in ship_cache.get(fid, []) or []:
                         sid = int(ship.get("ship_id", -1))
-                        if sid >= 0 and sid not in seen_ship_ids:
-                            seen_ship_ids.add(sid)
+                        did = int(ship.get("design_id", -1))
+                        if sid >= 0 and seen_ship_ids.get(sid) != did:
+                            seen_ship_ids[sid] = did
                             new_pairs.append((sid, int(fid)))
                 if new_pairs:
                     attrs = {}
@@ -1018,7 +1024,8 @@ class CombatSubtaskRunner:
                 i = eng["arena"]
                 cid = eng["defender_country_id"]
                 sysid = eng["system_id"]
-                atk_rows = sys_fleets.get((0, sysid), [])
+                acid = int(eng.get("attacker_country_id", 0))
+                atk_rows = sys_fleets.get((acid, sysid), [])
                 def_rows = sys_fleets.get((cid, sysid), [])
                 atk_side = side_view(atk_rows, ships_by_fleet=ship_cache)
                 def_side = side_view(def_rows, ships_by_fleet=ship_cache)
@@ -1037,7 +1044,7 @@ class CombatSubtaskRunner:
                     eng["end_day"] = day
                     atk_present = bool(atk_rows)
                     def_present = bool(def_rows)
-                    atk_states = tracked_states(by_id_maps[0], eng["attacker_fleet_ids"], sysid)
+                    atk_states = tracked_states(by_id_maps[acid], eng["attacker_fleet_ids"], sysid)
                     def_states = tracked_states(by_id_maps[cid], eng["defender_fleet_ids"], sysid)
                     if atk_present and not def_present:
                         outcome, winner, loser_side, loser_states = "attacker_win", 0, "defender", def_states
@@ -1067,7 +1074,7 @@ class CombatSubtaskRunner:
                     }
                     events.append("combat_ended:" + outcome)
                 phase = "ended" if eng["ended"] else ("fighting" if eng["ever_in_combat"] else "preparing")
-                atk_states = tracked_states(by_id_maps[0], eng["attacker_fleet_ids"], sysid)
+                atk_states = tracked_states(by_id_maps[acid], eng["attacker_fleet_ids"], sysid)
                 def_states = tracked_states(by_id_maps[cid], eng["defender_fleet_ids"], sysid)
                 eng_row = {
                     "arena": i,
@@ -1152,7 +1159,7 @@ class CombatSubtaskRunner:
                 "arena": eng["arena"],
                 "system_id": eng["system_id"],
                 "system_owner_id": eng["system_owner_id"],
-                "attacker_country_id": 0,
+                "attacker_country_id": eng.get("attacker_country_id", 0),
                 "defender_country_id": eng["defender_country_id"],
                 "attacker_fleet_ids": eng["attacker_fleet_ids"],
                 "defender_fleet_ids": eng["defender_fleet_ids"],
@@ -1420,8 +1427,13 @@ class CombatSubtaskRunner:
             except Exception as exc:
                 self.writer.log(f"[combat] warning: disable autogen for country {cid} failed: "
                                 f"{exc!r}")
-            return random_plan.random_designs_for_country(
-                link, cid, hulls, seed, f"DS{seed}", self._random_materials)
+            t0 = time.perf_counter()
+            created, replace_sizes, custom_names = random_plan.random_designs_for_country(
+                link, cid, hulls, seed, f"DS{seed}", self._random_materials,
+                variants=int(getattr(self.cfg, "random_variants", 1) or 1))
+            self.writer.log(f"[timing] random designs country {cid}: {len(created)} designs "
+                            f"in {time.perf_counter() - t0:.1f}s")
+            return created, replace_sizes, custom_names
         finally:
             try:
                 link.close()
@@ -1454,9 +1466,9 @@ class CombatSubtaskRunner:
                         raise RuntimeError(f"random design '{nm}' ({hull}) not visible after creation")
                     did = row[0]
                     pw = actions_ship.design_military_power(link, did)
-                    powers.setdefault(int(cid), {})[hull] = {
+                    powers.setdefault(int(cid), {}).setdefault(hull, []).append({
                         "name": nm, "design_id": did, "power": round(float(pw), 4),
-                    }
+                    })
         finally:
             try:
                 link.close()
@@ -1468,17 +1480,27 @@ class CombatSubtaskRunner:
         hulls = [h.strip().lower() for h in str(self.cfg.random_hulls).split(",") if h.strip()]
         powers = self._compute_design_powers()
         seed = int(self.cfg.random_designs_seed)
+        # rotate the attacker country too (never the same country as the defender)
+        all_cids = sorted(set([0] + [int(c) for c in self.cfg.countries]))
+        attacker_cids = []
+        for i, d in enumerate(arena_cids):
+            cands = [c for c in all_cids if c != int(d)]
+            attacker_cids.append(cands[i % len(cands)] if cands else 0)
         loadouts = random_plan.generate_arena_loadouts(
             arena_cids, powers, hulls, seed,
             target_capacity=float(self.cfg.dataset_target_capacity),
+            target_capacity_min=int(getattr(self.cfg, "dataset_target_capacity_min", 0) or 0),
+            target_capacity_max=int(getattr(self.cfg, "dataset_target_capacity_max", 0) or 0),
             capacity_tolerance=float(self.cfg.dataset_capacity_tolerance),
             power_sigma=float(self.cfg.dataset_power_sigma),
-            plan_candidates=int(self.cfg.dataset_plan_candidates))
+            plan_candidates=int(self.cfg.dataset_plan_candidates),
+            attacker_cids=attacker_cids)
         summary = random_plan.summarize_loadouts(loadouts)
         self.arena_loadouts = loadouts
         self.dataset_meta = {
             "seed": seed,
             "hulls": hulls,
+            "attacker_cids": attacker_cids,
             "target_capacity": int(self.cfg.dataset_target_capacity),
             "capacity_tolerance": float(self.cfg.dataset_capacity_tolerance),
             "power_sigma": float(self.cfg.dataset_power_sigma),
@@ -1603,6 +1625,25 @@ class CombatSubtaskRunner:
         mult = max(1, (add + 999) // 1000)
         return [f"add_modifier = {{ modifier = gdf_naval_cap multiplier = {mult} days = -1 }}"]
 
+    # Nanite Swarmer needs tr_nanotech_4, Nanite Interdictor tr_nanotech_5
+    # (common/ship_sizes/02_event_ships.txt: potential_country has_tradition).
+    NANOTECH_TRADITIONS = ("tr_nanotech_1", "tr_nanotech_2", "tr_nanotech_3",
+                           "tr_nanotech_4", "tr_nanotech_5")
+
+    # Grand Archive ship categories (common/ship_categories/ship_categories.txt)
+    FAUNA_CATEGORIES = ("space_amoeba", "tiyanki", "voidworm", "cutholoid",
+                        "crystalline_entity")
+
+    def _grant_traditions(self) -> None:
+        """Unlock the tradition-gated hulls (nanite swarm) for the current player country."""
+        for tr in self.NANOTECH_TRADITIONS:
+            self.con(f"activate_tradition {tr}")
+
+    def _grant_fauna_dna(self) -> None:
+        """Grand Archive DNA: fauna ship sizes need has_dna = { ship_category = ... }."""
+        for cat in self.FAUNA_CATEGORIES:
+            self.con(f"effect give_dna = {{ ship_category = {cat} }}")
+
     def _grant_combat_modifiers(self, s: GameSession, scope: str) -> None:
         effects = self._combat_modifier_effects()
         if not effects:
@@ -1681,9 +1722,23 @@ class CombatSubtaskRunner:
                 raise RuntimeError(f"play {cid} failed")
             self.con(f"research_all_technologies {cfg.tech_args}")
             self.adv(cfg.design_days)
-            self.con(f"effect set_country_flag = {self.flag_prefix}_{cid} save_global_event_target_as = {self.flag_prefix}_cty_{cid}")
-            self._grant_resources(s, cfg.setup_energy, cfg.setup_alloys)
-            self._grant_combat_modifiers(s, f"country {cid}")
+            # one `effect ...` command for all per-country grants: every console call
+            # re-validates the trigger database (~0.4 s), so batching the traditions,
+            # DNA, flag, resources and naval-cap modifier saves ~10 calls per country
+            fx: list[str] = []
+            if dataset_mode:
+                fx += [f"activate_tradition {tr}" for tr in self.NANOTECH_TRADITIONS]
+                fx += [f"give_dna = {{ ship_category = {cat} }}"
+                       for cat in self.FAUNA_CATEGORIES]
+            fx.append(f"set_country_flag = {self.flag_prefix}_{cid} "
+                      f"save_global_event_target_as = {self.flag_prefix}_cty_{cid}")
+            amount_e, amount_a = int(cfg.setup_energy), int(cfg.setup_alloys)
+            if amount_e > 0 or amount_a > 0:
+                fx.append(f"add_resource = {{ energy = {amount_e} alloys = {amount_a} }}")
+            fx += self._combat_modifier_effects()
+            ncmd = self.con_effects(fx)
+            self.writer.log(f"[combat] setup effects country {cid}: {len(fx)} statements "
+                            f"in {ncmd} console call(s)")
             self.adv(1)
             if dataset_mode:
                 created, replace_sizes, custom_names = self._apply_random_designs_country(s, cid)
@@ -1719,6 +1774,8 @@ class CombatSubtaskRunner:
         if not dataset_mode:
             self._apply_player_battleship_template(s, designs)
         if dataset_mode:
+            self._grant_traditions()
+            self._grant_fauna_dna()
             created, replace_sizes, custom_names = self._apply_random_designs_country(s, 0)
             deleted = self._prune_custom_designs(s, 0, replace_sizes, custom_names)
             s.advance(1)
@@ -1833,7 +1890,8 @@ class CombatSubtaskRunner:
         angles = (cfg.attacker_angle % 360, (cfg.attacker_angle + cfg.relative_angle) % 360)
 
         def spawn_expr(arena_i: int, name: str | None, fleet_idx: int = 0,
-                       side: int = 0, side_comp: dict | None = None) -> str:
+                       side: int = 0, side_comp: dict | None = None,
+                       side_designs: dict | None = None) -> str:
             # Each side has its own polar origin; fleet index adds the configured spread.
             et = f"arena_atk_{arena_i}_{fleet_idx}" if side == 0 else f"arena_def_{arena_i}_{fleet_idx}"
             radius = defender_radius if side else cfg.spawn_base_distance
@@ -1842,7 +1900,8 @@ class CombatSubtaskRunner:
             return build_spawn_statement(
                 cfg, arena_i, name or "", fleet_idx, nfleets, side,
                 angles[side], distance, cc,
-                cfg.fleet_method, cfg.fleet_size, cfg.naval_fraction, et)
+                cfg.fleet_method, cfg.fleet_size, cfg.naval_fraction, et,
+                design_names=side_designs)
 
         spawn_stmts = []
         for i in range(n):
@@ -1855,13 +1914,23 @@ class CombatSubtaskRunner:
                         f"arena_cids {cid}")
                 a_comp = ld["attacker"]["composition"]
                 d_comp = ld["defender"]["composition"]
+                a_designs = {h: v["name"] for h, v in (ld["attacker"].get("designs") or {}).items()}
+                d_designs = {h: v["name"] for h, v in (ld["defender"].get("designs") or {}).items()}
             else:
                 a_comp = d_comp = comp_counts
+                a_designs = d_designs = None
+            atk_cid = int(ld["attacker"].get("country_id", 0)) if self.arena_loadouts else 0
             for k in range(nfleets):
                 aname = f"ATK_{self.run_tag}_{i}" if nfleets == 1 else f"ATK_{self.run_tag}_{i}_{k}"
                 dname = f"DEF_{self.run_tag}_{i}" if nfleets == 1 else f"DEF_{self.run_tag}_{i}_{k}"
-                spawn_stmts.append(spawn_expr(i, aname, k, 0, a_comp))
-                inner = spawn_expr(i, dname, k, 1, d_comp)
+                astmt = spawn_expr(i, aname, k, 0, a_comp, a_designs)
+                if atk_cid != 0:
+                    # attacker country is not the player country: run the statement in its
+                    # country scope (same mechanism as the defender)
+                    astmt = (f"every_country = {{ limit = {{ has_country_flag = "
+                             f"{self.flag_prefix}_{atk_cid} }} {astmt} }}")
+                spawn_stmts.append(astmt)
+                inner = spawn_expr(i, dname, k, 1, d_comp, d_designs)
                 spawn_stmts.append(
                     f"every_country = {{ limit = {{ has_country_flag = {self.flag_prefix}_{cid} }} "
                     f"{inner} }}")
@@ -1877,13 +1946,17 @@ class CombatSubtaskRunner:
         # attack orders only after spawn_days has advanced at least once.
         order_stmts = []
         for i in range(n):
-            for k in range(nfleets):
-                aet = f"arena_atk_{i}_{k}"
-                det = f"arena_def_{i}_{k}"
+            # a fleet over the fleet command limit is split by the engine, so order every
+            # fleet in the arena system (not just the last_created_fleet event target)
+            atk_cid = (int(self.arena_loadouts[i]["attacker"].get("country_id", 0))
+                       if self.arena_loadouts else 0)
+            def_cid = int(arena_cids[i])
+            for ocid, target in ((atk_cid, f"arena_def_{i}_0"), (def_cid, f"arena_atk_{i}_0")):
                 order_stmts.append(
-                    f"event_target:{aet} = {{ auto_follow_fleet = {{ target = event_target:{det} attack_fleet = yes }} }}")
-                order_stmts.append(
-                    f"event_target:{det} = {{ auto_follow_fleet = {{ target = event_target:{aet} attack_fleet = yes }} }}")
+                    f"every_country = {{ limit = {{ has_country_flag = {self.flag_prefix}_{ocid} }} "
+                    f"every_owned_fleet = {{ limit = {{ solar_system = {{ is_same_value = "
+                    f"event_target:arena_{i} }} }} "
+                    f"auto_follow_fleet = {{ target = event_target:{target} attack_fleet = yes }} }} }}")
         self.con_effects(order_stmts)
         self.writer.log(f"[combat] attack orders: {len(order_stmts)} auto_follow_fleet statements")
         arena_rows = None
@@ -1895,16 +1968,20 @@ class CombatSubtaskRunner:
             sys_owner = {int(x.get("system_id")): x.get("owner_id") for x in galaxy_sys
                          if x.get("system_id") is not None}
 
-            attackers_new = [x for x in (o0.get("fleets") or [])
-                             if int(x.get("fleet_id") or -1) not in before[0] and _fleet_is_military(x)]
+            # the attacker country rotates per arena, so collect new fleets from every country
+            attackers_new = []
+            for ac in [0] + list(countries):
+                for x in (by.get(ac, {}).get("fleets") or []):
+                    if int(x.get("fleet_id") or -1) not in before[ac] and _fleet_is_military(x):
+                        attackers_new.append((ac, x))
             def_pairs = []
             for cid in countries:
                 for x in (by.get(cid, {}).get("fleets") or []):
                     if int(x.get("fleet_id") or -1) not in before[cid] and _fleet_is_military(x):
                         def_pairs.append((cid, x))
             atk_by_sys = {}
-            for x in attackers_new:
-                atk_by_sys.setdefault(x.get("system_id"), []).append(x)
+            for ac, x in attackers_new:
+                atk_by_sys.setdefault(x.get("system_id"), []).append((ac, x))
             def_by_sys = {}
             for cid, x in def_pairs:
                 def_by_sys.setdefault(x.get("system_id"), []).append((cid, x))
@@ -1923,12 +2000,23 @@ class CombatSubtaskRunner:
             try:
                 rows = []
                 for sysid in sorted(atk_by_sys.keys()):
-                    arows = atk_by_sys[sysid]
-                    drows = def_by_sys.get(sysid) or []
-                    if len(arows) != nfleets or len(drows) != nfleets:
+                    # the arena system is owned by its defender country; every new military
+                    # fleet in it belongs to either the attacker or the defender
+                    owner_c = sys_owner.get(sysid)
+                    drows = [t for t in (def_by_sys.get(sysid) or [])
+                             if int(t[0]) == int(owner_c)]
+                    arows = [t for t in (atk_by_sys.get(sysid) or [])
+                             if int(t[0]) != int(owner_c)]
+                    if len(arows) < nfleets or len(drows) < nfleets:
                         raise RuntimeError(
                             f"arena sys {sysid}: atk fleets={len(arows)} def fleets={len(drows)}"
-                            f" (want {nfleets} per side)")
+                            f" (want at least {nfleets} per side)")
+                    if len(arows) > nfleets or len(drows) > nfleets:
+                        # the engine splits a fleet that exceeds the fleet command limit
+                        # (capacity up to 800 does that); keep every split fleet
+                        self.writer.log(
+                            f"[combat] arena sys {sysid}: fleet split atk={len(arows)} "
+                            f"def={len(drows)} (expected {nfleets} per side)")
                     owner = sys_owner.get(sysid)
                     if owner != int(drows[0][0]):
                         self.writer.log(f"[combat] warning: arena system {sysid} owner={owner} "
@@ -1938,7 +2026,8 @@ class CombatSubtaskRunner:
                         "system_id": int(sysid),
                         "system_owner_id": owner,
                         "defender_country_id": int(drows[0][0]),
-                        "attacker_fleet_ids": [int(x.get("fleet_id")) for x in arows],
+                        "attacker_country_id": int(arows[0][0]),
+                        "attacker_fleet_ids": [int(x.get("fleet_id")) for _, x in arows],
                         "defender_fleet_ids": [int(x.get("fleet_id")) for _, x in drows],
                     })
                 arena_rows = rows

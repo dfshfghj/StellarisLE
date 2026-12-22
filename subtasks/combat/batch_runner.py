@@ -96,6 +96,28 @@ class BatchLogger:
             pass
 
 
+# live game process per worker: kept across rounds so a new round only reloads the base
+# save (engine API loadsave) instead of paying the full cold start again
+_LIVE: dict[int, dict] = {}
+
+
+def reload_base_save(info, logger, tag, wait_ms=120000):
+    """Load the base 2200 save into the still-running worker instance."""
+    from rl.engine_client import EngineClient
+    path = f"save games/{SAVE_FOLDER}/2200.01.11.sav"
+    ec = EngineClient(name=info["esock"], timeout=180.0)
+    try:
+        t0 = time.time()
+        res = ec.loadsave(path, wait_ms=wait_ms)
+        logger.log(f"{tag} loadsave {path} took {time.time() - t0:.1f}s -> {res}")
+        return res
+    finally:
+        try:
+            ec.close()
+        except Exception:
+            pass
+
+
 def prepare_instance(worker: int, args):
     inst = Path(f"/tmp/ls_ds_w{worker}")
     test = inst / "game"
@@ -275,42 +297,84 @@ def run_round(worker: int, round_no: int, args, logger: BatchLogger):
     last_err = None
     for attempt in range(int(args.retries) + 1):
         t0 = time.time()
-        info = prepare_instance(worker, args)
-        sock = info["sock"]
-        esock = info["esock"]
-        env = info["env"]
+        live = _LIVE.get(worker)
+        reuse = bool(live and live["p"].poll() is None)
         game_log_path = run_dir / f"game.log" if attempt == 0 else run_dir / f"game_retry{attempt}.log"
-        game_log = open(game_log_path, "wb")
-        cmd = ["taskset", "-c", info["cpus"], "bwrap", "--bind", ROOTFS, "/", "--bind", str(info["home"]), "/root",
-               "--bind", GAME_BASE, "/base_game", "--bind", str(info["test"]), "/game",
-               "--dev", "/dev", "--proc", "/proc", "--dev-bind", "/dev/dri", "/dev/dri",
-               "--unshare-user", "--uid", "0", "--gid", "0",
-               "/bin/bash", "/game/run_inside.sh"]
-        logger.log(f"{tag} attempt={attempt} launch display=:{info['display']} "
-                   f"cpus={info['cpus']} sock={sock}/{esock} seed={seed}")
-        p = subprocess.Popen(cmd, stdout=game_log, stderr=subprocess.STDOUT,
-                             stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+        if reuse:
+            p = live["p"]
+            info = live["info"]
+            sock = info["sock"]
+            esock = info["esock"]
+            env = info["env"]
+            game_log = open(game_log_path, "ab")
+            logger.log(f"{tag} attempt={attempt} reuse display=:{info['display']} "
+                       f"cpus={info['cpus']} sock={sock}/{esock} seed={seed}")
+            try:
+                res = reload_base_save(info, logger, tag)
+                if not (isinstance(res, dict) and res.get("loaded")):
+                    raise RuntimeError(f"base save reload failed: {res!r}")
+                logger.log(f"{tag} base save reloaded at {time.time() - t0:.1f}s")
+                subprocess.run([PY, REPO + "/runtime/headless_apply.py", "--fps", "0"],
+                               env=env, check=False, capture_output=True, text=True, timeout=30)
+            except Exception as exc:
+                logger.log(f"{tag} reuse failed: {exc!r}; relaunching")
+                stop_instance(p, sock, info, logger, tag)
+                _LIVE.pop(worker, None)
+                try:
+                    game_log.close()
+                except Exception:
+                    pass
+                reuse = False
+        if not reuse:
+            info = prepare_instance(worker, args)
+            sock = info["sock"]
+            esock = info["esock"]
+            env = info["env"]
+            game_log = open(game_log_path, "wb")
+            cmd = ["taskset", "-c", info["cpus"], "bwrap", "--bind", ROOTFS, "/", "--bind", str(info["home"]), "/root",
+                   "--bind", GAME_BASE, "/base_game", "--bind", str(info["test"]), "/game",
+                   "--dev", "/dev", "--proc", "/proc", "--dev-bind", "/dev/dri", "/dev/dri",
+                   "--unshare-user", "--uid", "0", "--gid", "0",
+                   "/bin/bash", "/game/run_inside.sh"]
+            logger.log(f"{tag} attempt={attempt} launch display=:{info['display']} "
+                       f"cpus={info['cpus']} sock={sock}/{esock} seed={seed}")
+            p = subprocess.Popen(cmd, stdout=game_log, stderr=subprocess.STDOUT,
+                                 stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+            _LIVE[worker] = {"p": p, "info": info}
+            try:
+                deadline = time.time() + int(args.load_timeout)
+                last = None
+                loaded = False
+                while time.time() < deadline:
+                    if p.poll() is not None:
+                        raise RuntimeError(f"game exited early rc={p.returncode}")
+                    if "screen=ingame" in obs(sock, "screen"):
+                        t = obs(sock, "gstate")
+                        m = re.search(r"date=([0-9.]+)", t or "")
+                        if m:
+                            if m.group(1) == last:
+                                loaded = True
+                                break
+                            last = m.group(1)
+                    time.sleep(1.0)
+                if not loaded:
+                    raise RuntimeError(f"game load timeout after {args.load_timeout}s")
+                logger.log(f"{tag} loaded at {time.time() - t0:.1f}s")
+                subprocess.run([PY, REPO + "/runtime/headless_apply.py", "--fps", "0"],
+                               env=env, check=False, capture_output=True, text=True, timeout=30)
+            except Exception as exc:
+                last_err = exc
+                logger.log(f"{tag} ERROR attempt={attempt}: {exc!r}")
+                logger.log(f"{tag} traceback:\n{traceback.format_exc()}")
+                stop_instance(p, sock, info, logger, tag)
+                _LIVE.pop(worker, None)
+                try:
+                    game_log.close()
+                except Exception:
+                    pass
+                time.sleep(2)
+                continue
         try:
-            deadline = time.time() + int(args.load_timeout)
-            last = None
-            loaded = False
-            while time.time() < deadline:
-                if p.poll() is not None:
-                    raise RuntimeError(f"game exited early rc={p.returncode}")
-                if "screen=ingame" in obs(sock, "screen"):
-                    t = obs(sock, "gstate")
-                    m = re.search(r"date=([0-9.]+)", t or "")
-                    if m:
-                        if m.group(1) == last:
-                            loaded = True
-                            break
-                        last = m.group(1)
-                time.sleep(1.0)
-            if not loaded:
-                raise RuntimeError(f"game load timeout after {args.load_timeout}s")
-            logger.log(f"{tag} loaded at {time.time() - t0:.1f}s")
-            subprocess.run([PY, REPO + "/runtime/headless_apply.py", "--fps", "0"],
-                           env=env, check=False, capture_output=True, text=True, timeout=30)
             sub_cmd = [
                 PY, "-m", "subtasks", "combat",
                 "--out-root", out_root_rel,
@@ -333,6 +397,8 @@ def run_round(worker: int, round_no: int, args, logger: BatchLogger):
             setup_cmd = sub_cmd + [
                 "--random-designs-seed", str(seed),
                 "--dataset-target-capacity", str(args.target_capacity),
+                "--dataset-target-capacity-min", str(getattr(args, "target_capacity_min", 0)),
+                "--dataset-target-capacity-max", str(getattr(args, "target_capacity_max", 0)),
                 "--dataset-capacity-tolerance", str(args.capacity_tolerance),
                 "--dataset-power-sigma", str(args.power_sigma),
                 "--dataset-plan-candidates", str(args.plan_candidates),
@@ -389,7 +455,8 @@ def run_round(worker: int, round_no: int, args, logger: BatchLogger):
                 json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
             logger.log(f"{tag} DONE wall={summary['wall_seconds']}s outcomes="
                        f"{summary.get('outcome_counts')} dataset={summary.get('dataset_summary')}")
-            stop_instance(p, sock, info, logger, tag)
+            # keep the instance alive: the next round reloads the base save instead of
+            # relaunching the game (saves the cold start)
             game_log.close()
             return summary
         except Exception as exc:
@@ -397,6 +464,7 @@ def run_round(worker: int, round_no: int, args, logger: BatchLogger):
             logger.log(f"{tag} ERROR attempt={attempt}: {exc!r}")
             logger.log(f"{tag} traceback:\n{traceback.format_exc()}")
             stop_instance(p, sock, info, logger, tag)
+            _LIVE.pop(worker, None)
             try:
                 game_log.close()
             except Exception:
@@ -420,6 +488,10 @@ def main(argv=None):
     ap.add_argument("--arenas", type=int, default=20)
     ap.add_argument("--countries", default="1,2,3,4")
     ap.add_argument("--target-capacity", type=int, default=200)
+    ap.add_argument("--target-capacity-min", type=int, default=0,
+                    help="min per-arena target capacity (0 = fixed --target-capacity)")
+    ap.add_argument("--target-capacity-max", type=int, default=0,
+                    help="max per-arena target capacity (0 = fixed --target-capacity)")
     ap.add_argument("--capacity-tolerance", type=float, default=0.25)
     ap.add_argument("--power-sigma", type=float, default=0.20)
     ap.add_argument("--plan-candidates", type=int, default=24)

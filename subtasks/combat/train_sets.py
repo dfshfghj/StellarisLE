@@ -46,14 +46,14 @@ def pack(cache, device):
 
 
 class FleetNet(nn.Module):
-    def __init__(self, geometry=True):
+    def __init__(self, geometry=True, outputs=1):
         super().__init__()
         self.geometry = geometry
         self.weapon = nn.Sequential(nn.Linear(15, 32), nn.SiLU(), nn.Linear(32, 24), nn.SiLU())
         self.ship = nn.Sequential(nn.Linear(47, 64), nn.SiLU(), nn.Linear(64, 32), nn.SiLU())
         self.fleet = nn.Sequential(nn.Linear(64, 48), nn.SiLU(), nn.Linear(48, 32))
         self.head = nn.Sequential(nn.Linear(32*4+7, 64), nn.SiLU(), nn.Dropout(.15),
-                                  nn.Linear(64, 32), nn.SiLU(), nn.Linear(32, 1))
+                                  nn.Linear(64, 32), nn.SiLU(), nn.Linear(32, outputs))
 
     def forward(self, static, lookup, geo):
         ships, ids, weapons, owner, n = static
@@ -66,11 +66,11 @@ class FleetNet(nn.Module):
         mean = total / valid.sum(2).clamp_min(1)
         a, b = self.fleet(torch.cat((total.asinh(), mean), -1)).unbind(1)
         geom = geo if self.geometry else torch.zeros_like(geo)
-        return self.head(torch.cat((a, b, a-b, a*b, geom), -1)).flatten()
+        return self.head(torch.cat((a, b, a-b, a*b, geom), -1)).squeeze(-1)
 
 
 @torch.inference_mode()
-def predict(net, engagement, attrs):
+def predict_logits(net, engagement, attrs):
     """Score one live sample, using attributes observed by this tick."""
     from subtasks.combat.set_data import GEOMETRY, SIDES, ships, weapon, ship
     from subtasks.combat.state_data import snapshot
@@ -97,7 +97,11 @@ def predict(net, engagement, attrs):
               torch.tensor(owner, device=device, dtype=torch.long), len(rows))
     geo = np.float32([[x[k] for k in GEOMETRY]])
     geo /= [150, 150, 50, 50, 200, 1, 10]
-    return net.eval()(static, lookup, torch.tensor(geo, device=device)).sigmoid().item()
+    return net.eval()(static, lookup, torch.tensor(geo, device=device))
+
+
+def predict(net, engagement, attrs):
+    return predict_logits(net, engagement, attrs).sigmoid().item()
 
 
 def main():
