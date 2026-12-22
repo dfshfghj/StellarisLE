@@ -20,12 +20,13 @@ from .. import engine
 from ..game_link import ObsError
 from ..jsonrpc import ToolError
 from ..localise import Localiser
-from . import util
+from . import read_collections, util
 
 DBS = {
     "relics": 0x572F1B0,
     "astral_actions": 0x572F1C0,
     "artifact_actions": 0x572F1B8,
+    "specimens": 0x572F008,
 }
 VEC_CANDIDATES = ((0x50, 0x5C), (0x00, 0x0C), (0x08, 0x14), (0x08, 0x10), (0x18, 0x20))
 OWNED_RELICS, OWNED_RELICS_COUNT = 0x3000, 0x300C
@@ -151,14 +152,29 @@ def read_discoveries(link, tab="all"):
             items = _entries(link, data, count, loc) if data else []
             out[tab_name] = {"total_actions": len(items), "actions": items}
 
+    if tab in ("all", "specimens"):
+        data, count = _db_vector(link, base, DBS["specimens"])
+        items = _entries(link, data, count, loc) if data else []
+        try:
+            owned = read_collections.read_exhibits(link, only_player=True)
+            exhibits = owned.get("exhibits", [])
+        except ObsError:
+            exhibits = []
+        out["specimens"] = {
+            "total_specimens": len(items),
+            "specimens": items,
+            "owned_exhibits_count": len(exhibits),
+            "owned_exhibits": exhibits,
+        }
+
     return out
 
 
 def register(server, link):
     def handler(args):
         tab = (args.get("tab") or "all").lower()
-        if tab not in ("all", "relics", "astral_actions", "artifact_actions"):
-            raise ToolError("tab must be all, relics, astral_actions or artifact_actions")
+        if tab not in ("all", "relics", "astral_actions", "artifact_actions", "specimens"):
+            raise ToolError("tab must be all, relics, astral_actions, artifact_actions or specimens")
         try:
             return read_discoveries(link, tab)
         except ObsError as e:
@@ -168,10 +184,11 @@ def register(server, link):
         "stellaris_get_discoveries",
         "Discoveries: held relics (key/name/description/passive/triumph effects, "
         "can_activate from the engine command check with blocked_reason), total relics in the "
-        "galaxy, astral actions and artifact actions (key/name/description). "
-        "tab: all, relics, astral_actions or artifact_actions.",
+        "galaxy, astral actions, artifact actions and Grand Archive specimens (catalog plus "
+        "owned exhibits with state/specimen ref). "
+        "tab: all, relics, astral_actions, artifact_actions or specimens.",
         {"type": "object",
          "properties": {"tab": {"type": "string",
-                                "enum": ["all", "relics", "astral_actions", "artifact_actions"]}},
+                                "enum": ["all", "relics", "astral_actions", "artifact_actions", "specimens"]}},
          "additionalProperties": False},
         handler)

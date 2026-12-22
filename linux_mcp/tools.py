@@ -797,9 +797,13 @@ def register(server, link: GameLink | None = None):
                     "Readable memory ranges of the game process (from /proc/self/maps).",
                     OBS_SCHEMA_EMPTY, _obs(link, lambda l, a: l.regions()))
 
-    from .modules import (actions_empire, actions_galaxy, actions_ship, armies, buildables,
+    from .modules import (actions_colony, actions_diplomacy, actions_empire,
+                          actions_fleet_extra, actions_galaxy, actions_governance,
+                          actions_naming, actions_sector, actions_ship,
+                          actions_species_collection, actions_starbase, armies, buildables,
                           contacts, discoveries, events, fleets, galaxy, government, jobs,
-                          leaders, market, megastructure, outliner, planetary, planets,
+                          leaders, market, megastructure, outliner, planetary, planets, read_collections,
+    read_construction, read_espionage, read_governance,
                           sectors, setup, shipdesign, shipdesigns, situation, society, species,
                           species_mod, tech, war)
     setup.register(server, link)
@@ -827,11 +831,23 @@ def register(server, link: GameLink | None = None):
     planetary.register(server, link)
     buildables.register(server, link)
     species_mod.register(server, link)
+    read_governance.register(server, link)
+    read_construction.register(server, link)
+    read_collections.register(server, link)
+    read_espionage.register(server, link)
     from . import actions
     actions.register(server, link)
     actions_galaxy.register(server, link)
     actions_ship.register(server, link)
     actions_empire.register(server, link)
+    actions_diplomacy.register(server, link)
+    actions_governance.register(server, link)
+    actions_fleet_extra.register(server, link)
+    actions_starbase.register(server, link)
+    actions_sector.register(server, link)
+    actions_naming.register(server, link)
+    actions_species_collection.register(server, link)
+    actions_colony.register(server, link)
     from .engine_action_adapter import wrap_engine_actions
     wrapped = wrap_engine_actions(server)
     server.log(f"engine action adapter: {len(wrapped)} tools routed via @le_engine")

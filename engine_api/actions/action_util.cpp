@@ -156,6 +156,11 @@ const RefInfo* ref_info(const char* kind) {
         {"bypass", 0x5733AE8, 0x08}, {"site", 0x5733910, 0x08},
         {"astral_rift", 0x5733918, 0x08},
         {"ship", 0x5732980, 0x18}, {"popgroup", 0x5733A78, 0x10},
+        {"sector", 0x5733AF8, 0x08}, {"spy_network", 0x5733B28, 0x08},
+        {"espionage_operation", 0x57339F8, 0x08}, {"resolution", 0x5733B00, 0x08},
+        {"exhibit", 0x5733B38, 0x10}, {"council_position", 0x57339D8, 0x08},
+        {"war", 0x5733A88, 0x20}, {"patron_relation", 0x5733B50, 0x10},
+        {"faction", 0x5733AD8, 0x08}, {"waystation_network", 0x5733B58, 0x08},
     };
     for (const auto& r : refs) {
         if (strcmp(r.kind, kind) == 0) return &r;

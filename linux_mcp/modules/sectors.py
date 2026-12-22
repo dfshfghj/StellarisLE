@@ -180,6 +180,7 @@ def read_sectors(link, include_alerts=True):
                     "local_capital_colony_id": local_cap,
                     "capital_planet_id": cap_info.get("planet_id"),
                     "capital_planet_name": cap_info.get("name") or "",
+                    "auto_expand": bool(util.u8(link, sec + 852)),
                     "systems": systems,
                     "total_colonies": len(members),
                     "total_pops": round(sum(m["pops"] for m in members), 2),

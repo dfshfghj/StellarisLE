@@ -19,6 +19,13 @@ void register_event_actions(ActionRegistry& reg);
 void register_colony_policy_actions(ActionRegistry& reg);
 void register_colony_actions(ActionRegistry& reg);
 void register_extra_actions(ActionRegistry& reg);
+void register_diplomacy_actions(ActionRegistry& reg);
+void register_governance_actions(ActionRegistry& reg);
+void register_fleet_extra_actions(ActionRegistry& reg);
+void register_starbase_actions(ActionRegistry& reg);
+void register_sector_actions(ActionRegistry& reg);
+void register_naming_actions(ActionRegistry& reg);
+void register_species_collection_actions(ActionRegistry& reg);
 
 namespace {
 
@@ -922,6 +929,13 @@ const ActionRegistry& registry() {
         register_colony_policy_actions(reg);
         register_colony_actions(reg);
         register_extra_actions(reg);
+        register_diplomacy_actions(reg);
+        register_governance_actions(reg);
+        register_fleet_extra_actions(reg);
+        register_starbase_actions(reg);
+        register_sector_actions(reg);
+        register_naming_actions(reg);
+        register_species_collection_actions(reg);
         install_policies(reg);
         install_semantics(reg);
     }

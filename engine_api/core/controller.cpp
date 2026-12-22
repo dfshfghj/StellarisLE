@@ -57,6 +57,11 @@ constexpr uint32_t FN_CSTRING_CTOR_CHAR = 0x424e020;
 
 constexpr uint32_t DOMAIN_RESEARCH = 1u;
 constexpr uint32_t DOMAIN_ALL = 2u;
+// hybrid "fleet": suppress the native AI's operational fleet orders (move /
+// survey / outpost / station / merge / ...) while leaving its economy, ship
+// construction, leader hiring/assignment and research decisions untouched.
+// Colonisation and army landing orders stay native.
+constexpr uint32_t DOMAIN_FLEET = 4u;
 
 // ---- minimal JSON ----------------------------------------------------------
 struct J {
@@ -545,6 +550,15 @@ bool config_hybrid_research(uint32_t cid) {
     const Cfg& c = it->second;
     if (c.mode != "hybrid") return false;
     return (c.domains & (DOMAIN_RESEARCH | DOMAIN_ALL)) != 0;
+}
+
+bool config_hybrid_fleet(uint32_t cid) {
+    std::lock_guard<std::mutex> lk(g_mu);
+    auto it = g_cfg.find(cid);
+    if (it == g_cfg.end()) return false;
+    const Cfg& c = it->second;
+    if (c.mode != "hybrid") return false;
+    return (c.domains & (DOMAIN_FLEET | DOMAIN_ALL)) != 0;
 }
 bool is_internal_ai_cmd_name(const std::string& n) {
     if (n.empty()) return true;  // unknown internal maintenance command: keep unless we can prove strategic
@@ -3588,6 +3602,14 @@ std::string obs_war_terminals_json() {
     return o;
 }
 
+// A loaded save can reuse the same CWar ids (e.g. war_id 0) as a previous
+// episode in this process; stale terminal cache entries would otherwise make
+// the new episode look already ended on its first observe.
+void clear_war_terminal_cache() {
+    std::lock_guard<std::mutex> lk(g_war_term_mu);
+    g_war_term.clear();
+}
+
 static bool war_has_country(const WarRec& r, uint32_t raw) {
     uint32_t want = raw & 0xFFFFFFU;
     for (uint32_t a : r.attackers) {
@@ -4545,7 +4567,8 @@ std::string build_observation_object(uint64_t base, uint32_t cid, const AiState&
     o += ",\"external_domains\":[";
     bool dfirst = true;
     if (doms & DOMAIN_RESEARCH) { o += "\"research\""; dfirst = false; }
-    if (doms & 2u) { if (!dfirst) o += ","; o += "\"all\""; }
+    if (doms & DOMAIN_FLEET) { if (!dfirst) o += ","; o += "\"fleet\""; dfirst = false; }
+    if (doms & DOMAIN_ALL) { if (!dfirst) o += ","; o += "\"all\""; }
     o += "]";
     o += ",\"ai\":" + gate_fields(st, in_list);
     if (valid_ptr(st.cptr)) {
@@ -5419,6 +5442,54 @@ uint64_t hook_add_ai_cmd(void* ai, void* cmd) {
                          cname == "research_technology_command" ||
                          cname == "cancel_research_technology_command");
     bool suppress = (full && !internal) || (hybrid_research && research_cmd);
+    if (!suppress && config_hybrid_fleet(cid) && !internal) {
+        // hybrid "fleet": take over ONLY the operational fleet orders of the
+        // science / construction / military fleets (move, survey, outpost,
+        // orbit, merge, cancel, follow, return).  EVERYTHING ELSE stays with
+        // the native AI -- in particular the dedicated science commands it
+        // decides itself: research_anomaly_command, research_special_project_command,
+        // collect_data_fleet_order_command (special projects at debris etc.),
+        // excavate_archaeological_site_fleet_order_command, explore_astral_rift_fleet_order_command,
+        // explore_bypass_command, research_anomalies, colonize_planet_order,
+        // fleet_land_armies_command, switch_fleet_stance_command, scripted
+        // orders, ...  Unknown / not-yet-decoded order holders also FAIL OPEN
+        // (left to the native AI) so uncovered actions keep working normally.
+        // Empirically (720 d native trace): the only queue_fleet*_order_command
+        // the AI issues are return_fleet; survey goes through survey_planet_order;
+        // outposts through build_orbital_station_order; anomalies/research through
+        // research_anomaly_command -- all classified explicitly below.
+        bool fleet_cmd = false;
+        if (cname == "queue_fleet_order_command" || cname == "queue_fleets_order_command") {
+            std::string fact, fprm;
+            uint32_t fvt = 0;
+            if (decode_fleet_order_cmd((uintptr_t)le_bridge_base(), cmdp, cname,
+                                       fact, fprm, &fvt)) {
+                // decoded embedded CFleetOrder: ours = movement/merge/survey;
+                // AI keeps colonize, land_armies, research_anomaly, collect_data
+                fleet_cmd = (fact == "return_fleet" || fact == "fly_fleet_to_coordinates" ||
+                             fact == "orbit_planet" || fact == "survey" ||
+                             fact == "follow_fleet" || fact == "merge_fleets");
+            } else {
+                fleet_cmd = false;  // uncovered order type: let the native AI decide
+            }
+        } else {
+            std::string ma = mapped.empty() ? map_command_to_action(cname) : mapped;
+            fleet_cmd = (ma == "move_fleet" || ma == "orbit_planet" ||
+                         ma == "cancel_fleet_orders" || ma == "follow_fleet" ||
+                         ma == "merge_fleets" || ma == "fly_fleet_to_coordinates" ||
+                         ma == "survey" || ma == "build_outpost" ||
+                         cname == "fleet_send_to_location" ||
+                         cname == "survey_planet_order" ||
+                         cname == "build_orbital_station_order" ||
+                         cname == "fleet_orbit_planet" ||
+                         cname == "fleet_cancel_orders" ||
+                         cname == "fleet_cancel_order" ||
+                         cname == "merge_fleets_command" ||
+                         cname == "fleet_fly_to_coordinates" ||
+                         cname == "follow_command");
+        }
+        if (fleet_cmd) suppress = true;
+    }
     if (suppress) {
         {
             std::lock_guard<std::mutex> lk(g_mu);
@@ -5961,6 +6032,7 @@ std::string domains_json(uint32_t mask) {
     std::string o = "[";
     bool f = true;
     if (mask & DOMAIN_RESEARCH) { o += "\"research\""; f = false; }
+    if (mask & DOMAIN_FLEET) { if (!f) o += ","; o += "\"fleet\""; f = false; }
     if (mask & DOMAIN_ALL) { if (!f) o += ","; o += "\"all\""; }
     o += "]";
     return o;
@@ -6081,6 +6153,7 @@ std::string handle_config_internal(const std::string& req_json) {
     if (doms && doms->t == J::ARR) {
         for (const J& dv : doms->arr) {
             if (dv.t == J::STR && dv.s == "research") mask |= DOMAIN_RESEARCH;
+            else if (dv.t == J::STR && dv.s == "fleet") mask |= DOMAIN_FLEET;
             else if (dv.t == J::STR && (dv.s == "all" || dv.s == "full")) mask |= DOMAIN_ALL;
         }
     }
@@ -6969,6 +7042,7 @@ std::string controller_handle_env_reset(const std::string& req_json) {
     bool clear_controllers = j_bool(j, "clear_controllers", false);
     bool clear_trace = j_bool(j, "clear_trace", true);
     bool clear_trajectory = j_bool(j, "clear_trajectory", true);
+    clear_war_terminal_cache();
     if (j && j->get("episode_id")) {
         const J* ev = j->get("episode_id");
         if (ev->t == J::STR) g_episode_id = ev->s;
@@ -7295,6 +7369,7 @@ std::string controller_handle_loadsave(const std::string& req_json) {
     uintptr_t idler = le_bridge_idler();
     if (!valid_ptr(idler)) return err_json("no_idler");
     GameMeta before = read_gmeta();
+    clear_war_terminal_cache();
     uintptr_t data = le_bridge_alloc(0x40);
     if (!data) return err_json("alloc_failed");
     uint8_t zero[0x40];

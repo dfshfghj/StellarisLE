@@ -575,6 +575,30 @@ ActionResult action_set_fleet_template_quota(uintptr_t base, const std::vector<P
 
 }  // namespace
 
+ActionResult build_colony_ship_action(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t sb_id = 0, design_id = 0, species_id = 0xFFFFFFFFU, queue_opt = 0;
+    if (ps.size() < 4 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, sb_id) || !param_u32(ps, 2, design_id) ||
+        !param_u32(ps, 3, species_id))
+        return err_res(1, "expected (country_id, shipyard_starbase_id, design_id, species_id)");
+    if (ps.size() > 4) param_u32(ps, 4, queue_opt);
+    uint32_t sb = 0, queue = 0;
+    std::string err;
+    if (!shipyard_of(base, (int64_t)sb_id, -1, &sb, &queue, err))
+        return err_res(2, err.empty() ? "shipyard not found" : err);
+    int64_t sp = (species_id == 0xFFFFFFFFU || species_id == 0) ? -1 : (int64_t)species_id;
+    uintptr_t b = 0; bool is_colony = false; uint32_t used_sp = 0;
+    if (!ship_buildable(base, design_id, sb, sp, &b, &is_colony, &used_sp, err))
+        return err_res(3, err.empty() ? "cannot build colony ship" : err);
+    if (!is_colony) return err_res(2, "design is not a colony ship design");
+    std::string reason;
+    if (!queue_buildable(base, (raw & 0xFFFFFFU), b, queue, true, reason))
+        return err_res(3, reason.empty() ? "engine refused colony ship" : reason);
+    g_state_rev.fetch_add(1);
+    return ok_res("Colony ship queued");
+}
+
 void register_ship_actions(ActionRegistry& reg) {
     reg.add({18, "delete_ship_design", "Delete ship design",
              {{"country_id", 0}, {"design_id", 0}}, action_delete_ship_design});

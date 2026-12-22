@@ -874,6 +874,10 @@ def exit_to_main_menu(link, wait=True, timeout=120.0, poll=0.5):
     """
     before = link.screen().get("screen")
     if before == "frontend":
+        try:
+            link.raw("throttle 100")
+        except Exception:
+            pass
         return {"success": True, "already": True, "screen": "frontend",
                 "message": "Already at the main menu"}
     if before != "ingame":
@@ -898,6 +902,10 @@ def exit_to_main_menu(link, wait=True, timeout=120.0, poll=0.5):
         except ObsError:
             continue
         if s.get("screen") == "frontend":
+            try:
+                link.raw("throttle 100")
+            except Exception:
+                pass
             result.update({"screen": "frontend", "seconds": round(time.time() - t0, 1)})
             return result
     raise ToolError(f"Timed out waiting for the main menu after {int(timeout)}s")

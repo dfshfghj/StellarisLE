@@ -693,6 +693,39 @@ ActionResult action_build_research_station(uintptr_t base, const std::vector<Par
     return action_build_mining_or_research_station(base, ps, 6, "research station");
 }
 
+ActionResult action_build_observation_station(uintptr_t base, const std::vector<Param>& ps) {
+    uintptr_t cp; uint32_t raw; ActionResult e;
+    uint32_t fid = 0, pid = 0;
+    std::string queue = "replace";
+    if (ps.size() < 3 || !get_country(base, ps, &cp, &raw, &e) ||
+        !param_u32(ps, 1, fid) || !param_u32(ps, 2, pid) ||
+        (ps.size() > 3 && !param_str(ps, 3, queue)))
+        return err_res(1, "expected (country_id, fleet_id, planet_id[, queue])");
+    std::string q = lower_ascii(queue);
+    if (!q.empty() && q != "replace" && q != "first" && q != "last")
+        return err_res(1, "queue must be replace, first or last");
+    uintptr_t pobj = 0;
+    uint32_t praw = 0;
+    if (!ref_lookup(base, "planet", pid, &pobj, &praw) || !pobj)
+        return err_res(2, "planet not found");
+    uint8_t holder[8] = {0};
+    uint32_t htype = 0;
+    memcpy(holder, &htype, 4);
+    memcpy(holder + 4, &praw, 4);
+    Cmd cmd("build_orbital_station_order");
+    std::string r;
+    if (!cmd.ok() || !cmd.set_num("fleet", (int64_t)ref_value(base, "fleet", fid)) ||
+        !cmd.raw_write(0x28, holder, sizeof holder) ||
+        !cmd.set_num("galactic_object", (int64_t)0xFFFFFFFFLL) ||
+        !cmd.set_num("class_", 9) ||
+        !cmd.set_num("queue", q != "replace" ? 1 : 0) ||
+        !cmd.set_num("queue_to_front", q == "first" ? 1 : 0) ||
+        !cmd.valid(r) || !cmd.post())
+        return err_res(3, r.empty() ? "engine refused the observation station" : r);
+    g_state_rev.fetch_add(1);
+    return ok_res("observation station ordered");
+}
+
 ActionResult action_leave_archaeological_site(uintptr_t base, const std::vector<Param>& ps) {
     uintptr_t cp; uint32_t raw; ActionResult e;
     uint32_t sid = 0;
@@ -811,6 +844,9 @@ void register_fleet_actions(ActionRegistry& reg) {
     reg.add({92, "explore_astral_rift", "Order a science ship to explore an astral rift",
              {{"country_id", 0}, {"fleet_id", 0}, {"rift_id", 0}, {"queue", 0}},
              action_explore_astral_rift});
+    reg.add({219, "build_observation_station", "Build an observation station above a primitive planet",
+             {{"country_id", 0}, {"fleet_id", 0}, {"planet_id", 0}, {"queue", 2}},
+             action_build_observation_station});
 }
 
 }  // namespace le

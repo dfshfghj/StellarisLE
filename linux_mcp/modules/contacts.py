@@ -157,3 +157,56 @@ def register(server, link):
          "properties": {"mode": {"type": "string", "enum": ["all", "empires", "first_contacts"]}},
          "additionalProperties": False},
         handler)
+
+    def overview_handler(args):
+        from ..engine_action_adapter import _client
+
+        cid = args.get("country_id")
+        if not isinstance(cid, int):
+            cid = None
+        try:
+            client = _client()
+            if cid is None:
+                hello = client.hello()
+                cid = hello.get("player_country_id")
+            if cid in (None, 0xFFFFFFFF):
+                raise ToolError("no player country (front end?)")
+            obs = client.observe([int(cid)])
+            names = {}
+            treaties = {}
+            try:
+                known = read_contacts(link, "empires").get("empires") or []
+                for e in known:
+                    names[e.get("country_id")] = e.get("name", "")
+                    treaties[e.get("country_id")] = e.get("treaties") or {}
+            except Exception:
+                pass
+            for cou in obs.get("countries") or []:
+                if cou.get("country_id") != int(cid):
+                    continue
+                dip = cou.get("diplomacy") or {"known_countries": []}
+                rows = []
+                for r in dip.get("known_countries") or []:
+                    rid = r.get("country_id")
+                    row = dict(r)
+                    row["name"] = names.get(rid, "")
+                    if rid in treaties:
+                        row["treaties"] = treaties[rid]
+                    rows.append(row)
+                return {"success": True, "country_id": int(cid), "day": obs.get("day"),
+                        "known_countries": rows, "count": len(rows)}
+            raise ToolError("country %s is not present in the observation" % cid)
+        except ToolError:
+            raise
+        except Exception as e:
+            raise ToolError(str(e))
+
+    server.add_tool(
+        "stellaris_get_diplomacy_overview",
+        "Engine observation diplomacy overview: every known country with communications/contact/"
+        "at_war flags, packed pacts bitfield, localised name and commercial/research/migration "
+        "treaty flags. Optional country_id defaults to the player country.",
+        {"type": "object",
+         "properties": {"country_id": {"type": "integer"}},
+         "additionalProperties": False},
+        overview_handler)

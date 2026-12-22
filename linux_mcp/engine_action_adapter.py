@@ -44,6 +44,12 @@ leave_archaeological_site explore_astral_rift
 dismantle_megastructure abort_dismantle_megastructure
 overclock_megastructure megastructure_scripted_action
 """.split())
+from .modules import (actions_colony, actions_diplomacy, actions_fleet_extra,
+                      actions_governance, actions_naming, actions_sector,
+                      actions_species_collection, actions_starbase)
+for _mod in (actions_diplomacy, actions_governance, actions_fleet_extra, actions_starbase,
+             actions_sector, actions_naming, actions_species_collection, actions_colony):
+    ENGINE_ACTION_NAMES.update(a for a, _d, _p, _r in _mod.SPECS)
 
 _CLIENT = None
 _ACTION_SPECS = None
