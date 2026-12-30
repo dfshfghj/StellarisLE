@@ -469,17 +469,24 @@ static void heartbeat(void) {
             pthread_mutex_unlock(&g_frame_mu);
         }
     }
-    if (g_pace_auto && g_pace_stub && (g_heartbeats & 63u) == 0) {
+    if (g_pace_auto && g_pace_stub) {
         /* Adaptive pacing: sleep only while paused. Unpaused simulation advances with
-         * in-frame time, so pacing would directly cut training throughput. */
-        uintptr_t id = 0;
-        int paused = 1;
-        if (mem_read(&id, g_base + INGAME_RVA, sizeof id) && id > 0x10000) {
-            unsigned char b = 1;
-            if (mem_read(&b, id + 0x594, 1)) paused = b;
+         * in-frame time, so pacing would directly cut training throughput.
+         * While the stub is actually sleeping, update every heartbeat so unpausing clears
+         * the sleep within one frame (checking every 64 heartbeats stalled ~6s at 10fps);
+         * while running unpaused, 64-heartbeat checks are enough to notice a pause. */
+        uint32_t sleeping = 0;
+        memcpy(&sleeping, g_pace_stub + 0x40, 4);
+        if (sleeping || (g_heartbeats & 63u) == 0) {
+            uintptr_t id = 0;
+            int paused = 1;
+            if (mem_read(&id, g_base + INGAME_RVA, sizeof id) && id > 0x10000) {
+                unsigned char b = 1;
+                if (mem_read(&b, id + 0x594, 1)) paused = b;
+            }
+            uint32_t flag = paused ? 1u : 0u;
+            memcpy(g_pace_stub + 0x40, &flag, 4);
         }
-        uint32_t flag = paused ? 1u : 0u;
-        memcpy(g_pace_stub + 0x40, &flag, 4);
     }
     if (!g_q_count && !g_pending_design) return;
     if (t_in_hook) return;

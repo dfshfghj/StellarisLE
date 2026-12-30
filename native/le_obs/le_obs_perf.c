@@ -529,12 +529,16 @@ int install_entry_hook(uintptr_t site, const unsigned char* expect, size_t len, 
     emit_tail_stub(pg, detour);
     unsigned char* tp = pg + 32;
     memcpy(tp, expect, len);
-    tp[len] = 0x48;
-    tp[len + 1] = 0xB8;
+    /* Jump back with r11, not rax: replaying an entry prefix may leave a live
+     * value in rax (e.g. NCombatRules::DoHitChanceRoll computes rax from edi
+     * in its first 6 bytes). r11 is caller-saved and unused at entry. */
+    tp[len] = 0x49;
+    tp[len + 1] = 0xBB;
     uint64_t t = (uint64_t)(site + len);
     memcpy(tp + len + 2, &t, 8);
-    tp[len + 10] = 0xFF;
-    tp[len + 11] = 0xE0;
+    tp[len + 10] = 0x41;
+    tp[len + 11] = 0xFF;
+    tp[len + 12] = 0xE3;
     *trampoline = tp;
     int64_t rel = (int64_t)((uintptr_t)pg - (site + 5));
     if (rel < INT32_MIN || rel > INT32_MAX) return 0;

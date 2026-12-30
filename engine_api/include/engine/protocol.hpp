@@ -53,6 +53,12 @@ enum Op : uint16_t {
     // Batch per-ship post-modifier attributes (evasion/hardening/weapons) evaluated by
     // the game's own native functions on the main thread.
     OP_SHIP_ATTRIBUTES = 27,
+    // Interactive menu / session controls.
+    OP_CONSOLE = 28,       // JSON {"line":"..."} -> CConsole::RunCommandNow
+    OP_SET_PAUSED = 29,    // JSON {"paused":bool,"speed"?:1..5}
+    OP_MAIN_MENU = 30,     // JSON {"wait_ms"?} -> resign to front end
+    OP_NEW_GAME = 31,      // JSON {"design"?,"wait_ms"?} -> quick-start new game
+    OP_QUIT = 32,          // clean CApplication quit
 };
 
 enum Status : uint16_t {

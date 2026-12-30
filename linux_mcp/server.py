@@ -36,7 +36,7 @@ All other stellaris_* names from the Windows MCP exist as stubs and answer
 not_implemented_on_linux with the ref bridge method they need; they will be filled in as
 entity offsets are ported (linux_bridge/sdk_linux_452_*.hpp) and a main-thread action path exists.
 
-The game must be running with LD_PRELOAD=/opt/le452/lible_obs.so; scripts/load_save.sh
+The game must be running with the minimal headless environment's lible_obs.so (LD_PRELOAD);
 starts it straight into a save (no front-end clicks).
 """
 

@@ -287,6 +287,36 @@ void handle_conn(int fd) {
                 }
                 break;
             }
+            case OP_CONSOLE: {
+                std::string js = controller_handle_console(
+                    std::string((const char*)req.data(), req.size()));
+                resp.assign(js.begin(), js.end());
+                break;
+            }
+            case OP_SET_PAUSED: {
+                std::string js = controller_handle_set_paused(
+                    std::string((const char*)req.data(), req.size()));
+                resp.assign(js.begin(), js.end());
+                break;
+            }
+            case OP_MAIN_MENU: {
+                std::string js = controller_handle_main_menu(
+                    std::string((const char*)req.data(), req.size()));
+                resp.assign(js.begin(), js.end());
+                break;
+            }
+            case OP_NEW_GAME: {
+                std::string js = controller_handle_new_game(
+                    std::string((const char*)req.data(), req.size()));
+                resp.assign(js.begin(), js.end());
+                break;
+            }
+            case OP_QUIT: {
+                std::string js = controller_handle_quit(
+                    std::string((const char*)req.data(), req.size()));
+                resp.assign(js.begin(), js.end());
+                break;
+            }
             default:
                 st = ST_UNKNOWN_OP;
                 break;

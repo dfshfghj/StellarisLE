@@ -222,3 +222,7 @@ int le_bridge_wait_frames(uint64_t target_tick, int timeout_ms) {
 void le_bridge_blockexts_clear(void) {
     g_block_n = 0;
 }
+
+void le_bridge_set_pending_design(uintptr_t design) {
+    g_pending_design = design;
+}

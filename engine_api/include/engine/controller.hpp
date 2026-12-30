@@ -35,6 +35,13 @@ std::string controller_handle_poll_events(const std::string& req_json);
 std::string controller_handle_savegame(const std::string& req_json);
 std::string controller_handle_loadsave(const std::string& req_json);
 
+// Interactive session controls exposed for the Linux launcher REPL.
+std::string controller_handle_console(const std::string& req_json);
+std::string controller_handle_set_paused(const std::string& req_json);
+std::string controller_handle_main_menu(const std::string& req_json);
+std::string controller_handle_new_game(const std::string& req_json);
+std::string controller_handle_quit(const std::string& req_json);
+
 }  // namespace le
 
 #endif

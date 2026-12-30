@@ -839,10 +839,15 @@ def start_new_game(link, empire="random", galaxy=None, save_name=None,
             break
     if not entered:
         raise ToolError(f"Timed out waiting for the new game after {int(timeout)}s")
-    # The main-menu new-game path bypasses load_observe.sh/headless_apply.py.
-    # Skip the nested per-day GUI frame (CGameState::RenderFrame) as headless_apply
+    # The main-menu new-game path relies on the minimal environment's built-in headless patches.
+    # Skip the nested per-day GUI frame (CGameState::RenderFrame) as the minimal environment's
     # does after loading a save. Do not block asset extensions here: the new-game
     # transition may still load portraits/textures and blocked files crash VFS.
+    # Clear the front-end idle throttle (throttle 100) so the game runs at full speed.
+    try:
+        link.raw("throttle 0")
+    except Exception:
+        pass
     try:
         link.patch(0x1B02840, 0xC3)
         result["headless_trims"] = True

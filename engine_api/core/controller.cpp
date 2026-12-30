@@ -6180,6 +6180,314 @@ std::string handle_config_internal(const std::string& req_json) {
     return o;
 }
 
+// ---- incoming-fire event recorder ---------------------------------------
+// Hooks the combat hit chain without altering it:
+//   CWeaponComponent::Shoot @0x2303D50
+//   CMissile::MicroUpdateSerial @0x1D7ACE0
+//   NCombatRules::DoHitChanceRoll @0x22A34D0
+// Shoot/Missile wrappers install a thread-local attacker/target/weapon
+// context; DoHitChanceRoll logs the roll, inputs and result when that
+// context is active. Output is JSONL to LE_FIRE_EVENTS_FILE.
+struct FireTLS {
+    bool active = false;
+    int kind = 0;  // 0 = direct, 1 = missile
+    uint32_t atk = 0;
+    uint32_t tgt = 0;
+    uint64_t wpn = 0;
+    uint64_t missile = 0;
+    char wkey[64] = {0};
+};
+thread_local FireTLS g_fire_tls;
+FILE* g_fire_fp = nullptr;
+std::mutex g_fire_mu;
+uint64_t g_fire_count = 0;
+
+using ShootHookFn = char (*)(void*, const void*, void*);
+using MissileUpdateHookFn = void (*)(void*, const void*);
+using HitRollHookFn = int (*)(int, const int64_t*, const int64_t*, const int64_t*);
+ShootHookFn g_orig_shoot = nullptr;
+MissileUpdateHookFn g_orig_missile_update = nullptr;
+HitRollHookFn g_orig_hit_roll = nullptr;
+
+uint32_t fire_ship_id_primary(uintptr_t p) {
+    if (!valid_ptr(p)) return 0;
+    uint32_t raw = u32(p + 0x18) & 0xFFFFFFU;
+    return (raw == 0 || raw == 0xFFFFFFU) ? 0 : raw;
+}
+
+uint32_t fire_target_ship_id(uintptr_t target) {
+    if (!valid_ptr(target)) return 0;
+    // Shoot/CTargetable receives the CShip secondary subobject at CShip+32.
+    uintptr_t base = target - 32;
+    if (!valid_ptr(base)) return 0;
+    uint32_t raw = u32(base + 0x18) & 0xFFFFFFU;
+    return (raw == 0 || raw == 0xFFFFFFU) ? 0 : raw;
+}
+
+char hook_shoot(void* self, const void* data, void* target) {
+    if (!g_orig_shoot) return 0;
+    if (!g_fire_fp) return g_orig_shoot(self, data, target);
+    FireTLS prev = g_fire_tls;
+    FireTLS cur;
+    cur.active = true;
+    cur.kind = 0;
+    cur.wpn = self ? (uint64_t)u64((uintptr_t)self + 0x50) : 0;
+    if (valid_ptr(cur.wpn)) {
+        std::string wk = sstr((uintptr_t)cur.wpn + 0x1B0);
+        if (!wk.empty()) snprintf(cur.wkey, sizeof cur.wkey, "%s", wk.c_str());
+    }
+    if (valid_ptr((uintptr_t)data)) {
+        uintptr_t atk_ptr = (uintptr_t)u64((uintptr_t)data);
+        cur.atk = fire_ship_id_primary(atk_ptr);
+    }
+    cur.tgt = fire_target_ship_id((uintptr_t)target);
+    g_fire_tls = cur;
+    char r = g_orig_shoot(self, data, target);
+    g_fire_tls = prev;
+    return r;
+}
+
+FILE* g_missile_trace_fp = nullptr;
+bool g_missile_trace_init = false;
+std::mutex g_missile_trace_mu;
+
+void missile_trace_write(const char* phase, uintptr_t mp, void* self, const void* participants) {
+    if (!g_missile_trace_init) {
+        g_missile_trace_init = true;
+        const char* path = getenv("LE_MISSILE_TRACE_FILE");
+        if (path && *path) g_missile_trace_fp = fopen(path, "a");
+    }
+    if (!g_missile_trace_fp || !valid_ptr(mp)) return;
+    GameMeta gm = read_gmeta();
+    int64_t cx = 0, cy = 0, dx = 0, dy = 0, sp = 0;
+    rd(mp + 0x28 + 0x08, &cx, 8);
+    rd(mp + 0x28 + 0x10, &cy, 8);
+    rd(mp + 0x60, &dx, 8);
+    rd(mp + 0x68, &dy, 8);
+    rd(mp + 0x70, &sp, 8);
+    char line[512];
+    int n = snprintf(line, sizeof line,
+        "{\"phase\":\"%s\",\"day\":%u,\"tick\":%u,\"missile\":%llu,"
+        "\"atk\":%u,\"tgt\":%u,\"x\":%.5f,\"y\":%.5f,"
+        "\"dx\":%lld,\"dy\":%lld,\"sp\":%lld}\n",
+        phase, gm.day, gm.tick, (unsigned long long)mp,
+        u32(mp + 0x98) & 0xFFFFFFU, u32(mp + 0x9C) & 0xFFFFFFU,
+        (double)cx / 100000.0, (double)cy / 100000.0,
+        (long long)dx, (long long)dy, (long long)sp);
+    if (n > 0) {
+        std::lock_guard<std::mutex> lk(g_missile_trace_mu);
+        if (g_missile_trace_fp) {
+            fwrite(line, 1, (size_t)n, g_missile_trace_fp);
+            fflush(g_missile_trace_fp);
+        }
+    }
+}
+
+void hook_missile_update(void* self, const void* participants) {
+    if (!g_orig_missile_update) return;
+    uintptr_t mp = (uintptr_t)self;
+    const char* trace_env = getenv("LE_MISSILE_TRACE_FILE");
+    if (trace_env && *trace_env) missile_trace_write("pre", mp, self, participants);
+    if (!g_fire_fp) {
+        g_orig_missile_update(self, participants);
+        if (trace_env && *trace_env) missile_trace_write("post", mp, self, participants);
+        return;
+    }
+    FireTLS prev = g_fire_tls;
+    FireTLS cur;
+    if (valid_ptr(mp)) {
+        cur.active = true;
+        cur.kind = 1;
+        cur.atk = u32(mp + 0x98) & 0xFFFFFFU;
+        cur.tgt = u32(mp + 0x9C) & 0xFFFFFFU;
+        cur.wpn = u64(mp + 0xA8);
+        if (valid_ptr((uintptr_t)cur.wpn)) {
+            std::string wk = sstr((uintptr_t)cur.wpn + 0x1B0);
+            if (!wk.empty()) snprintf(cur.wkey, sizeof cur.wkey, "%s", wk.c_str());
+        }
+        cur.missile = (uint64_t)mp;
+    }
+    g_fire_tls = cur;
+    g_orig_missile_update(self, participants);
+    g_fire_tls = prev;
+    if (trace_env && *trace_env) missile_trace_write("post", mp, self, participants);
+}
+
+int hook_hit_roll(int roll, const int64_t* acc, const int64_t* trk,
+                  const int64_t* ev) {
+    if (!g_orig_hit_roll) return 0;
+    int res = g_orig_hit_roll(roll, acc, trk, ev);
+    if (g_fire_fp && g_fire_tls.active) {
+        GameMeta gm = read_gmeta();
+        int64_t av = acc ? *acc : 0;
+        int64_t tv = trk ? *trk : 0;
+        int64_t evv = ev ? *ev : 0;
+        char line[512];
+        int n = snprintf(line, sizeof line,
+            "{\"kind\":\"%s\",\"day\":%u,\"tick\":%u,\"atk\":%u,\"tgt\":%u,"
+            "\"wpn\":%llu,\"wkey\":\"%s\",\"missile\":%llu,\"acc\":%lld,\"trk\":%lld,"
+            "\"ev\":%lld,\"roll\":%d,\"res\":%d}\n",
+            g_fire_tls.kind == 1 ? "missile" : "direct", gm.day, gm.tick,
+            g_fire_tls.atk, g_fire_tls.tgt,
+            (unsigned long long)g_fire_tls.wpn,
+            g_fire_tls.wkey,
+            (unsigned long long)g_fire_tls.missile,
+            (long long)av, (long long)tv, (long long)evv, roll, res);
+        if (n > 0) {
+            std::lock_guard<std::mutex> lk(g_fire_mu);
+            if (g_fire_fp) {
+                fwrite(line, 1, (size_t)n, g_fire_fp);
+                if ((++g_fire_count & 31U) == 0) fflush(g_fire_fp);
+            }
+        }
+    }
+    return res;
+}
+
+
+// ---- target-selection event recorder ------------------------------------
+// Hooks the two UpdateTarget result points:
+//   CShipTargeting::UpdateTarget @0x2088690
+//   CWeaponComponentTargeting::UpdateTarget @0x208A7D0
+// Logs the target ref (this+16: low32 type, high32 id) after each update,
+// including the previous ref and whether it changed. Output JSONL to
+// LE_TARGET_EVENTS_FILE.
+struct TargetState {
+    uint32_t old_type = 3, old_id = 0xFFFFFFFFU;
+    uint32_t new_type = 3, new_id = 0xFFFFFFFFU;
+};
+FILE* g_target_fp = nullptr;
+std::mutex g_target_mu;
+uint64_t g_target_count = 0;
+
+using ShipTargetUpdateFn = uint64_t (*)(void*, const void*, const void*);
+using WeaponTargetUpdateFn = uint64_t (*)(void*, const void*, const void*, const void*);
+ShipTargetUpdateFn g_orig_ship_target_update = nullptr;
+WeaponTargetUpdateFn g_orig_weapon_target_update = nullptr;
+
+static TargetState target_ref_read(void* self) {
+    TargetState t;
+    uintptr_t sp = (uintptr_t)self;
+    if (valid_ptr(sp)) {
+        uint64_t r = u64(sp + 16);
+        t.new_type = (uint32_t)(r & 0xFFFFFFFFULL);
+        t.new_id = (uint32_t)(r >> 32);
+    }
+    return t;
+}
+
+static void target_log_event(const char* kind, uint32_t ship, uint64_t wpn,
+                             const char* wkey, uint64_t obj, const TargetState& ts) {
+    if (!g_target_fp) return;
+    GameMeta gm = read_gmeta();
+    char line[640];
+    int n = snprintf(line, sizeof line,
+        "{\"kind\":\"%s\",\"day\":%u,\"tick\":%u,\"ship\":%u,"
+        "\"wpn\":%llu,\"wkey\":\"%s\",\"obj\":%llu,\"old_type\":%u,\"old_id\":%u,"
+        "\"new_type\":%u,\"new_id\":%u,\"changed\":%s}\n",
+        kind, gm.day, gm.tick, ship,
+        (unsigned long long)wpn, wkey ? wkey : "", (unsigned long long)obj,
+        ts.old_type, ts.old_id, ts.new_type, ts.new_id,
+        (ts.old_type != ts.new_type || ts.old_id != ts.new_id) ? "true" : "false");
+    if (n > 0) {
+        std::lock_guard<std::mutex> lk(g_target_mu);
+        if (g_target_fp) {
+            fwrite(line, 1, (size_t)n, g_target_fp);
+            if ((++g_target_count & 31U) == 0) fflush(g_target_fp);
+        }
+    }
+}
+
+uint64_t hook_ship_target_update(void* self, const void* ship, const void* participants) {
+    if (!g_orig_ship_target_update) return 0;
+    if (!g_target_fp) return g_orig_ship_target_update(self, ship, participants);
+    TargetState ts = target_ref_read(self);
+    ts.old_type = ts.new_type;
+    ts.old_id = ts.new_id;
+    uint64_t r = g_orig_ship_target_update(self, ship, participants);
+    TargetState after = target_ref_read(self);
+    ts.new_type = after.new_type;
+    ts.new_id = after.new_id;
+    uint32_t sid = 0;
+    uintptr_t sp = (uintptr_t)ship;
+    if (valid_ptr(sp)) sid = u32(sp + 0x18) & 0xFFFFFFU;
+    target_log_event("ship_target", sid, 0, "", (uint64_t)(uintptr_t)self, ts);
+    return r;
+}
+
+uint64_t hook_weapon_target_update(void* self, const void* weapon,
+                                   const void* data, const void* participants) {
+    if (!g_orig_weapon_target_update) return 0;
+    if (!g_target_fp) return g_orig_weapon_target_update(self, weapon, data, participants);
+    TargetState ts = target_ref_read(self);
+    ts.old_type = ts.new_type;
+    ts.old_id = ts.new_id;
+    uint64_t r = g_orig_weapon_target_update(self, weapon, data, participants);
+    TargetState after = target_ref_read(self);
+    ts.new_type = after.new_type;
+    ts.new_id = after.new_id;
+    uint32_t sid = 0;
+    uint64_t wpn = 0;
+    // SShipComponentMicroUpdateConstData+104 is the owning CShip*;
+    // CWeaponComponent+0x50 is the weapon template pointer (same as Shoot).
+    uintptr_t dp = (uintptr_t)data;
+    if (valid_ptr(dp)) {
+        uintptr_t sp = (uintptr_t)u64(dp + 104);
+        if (valid_ptr(sp)) sid = u32(sp + 0x18) & 0xFFFFFFU;
+    }
+    uintptr_t wp = (uintptr_t)weapon;
+    std::string wkey;
+    if (valid_ptr(wp)) {
+        wpn = u64(wp + 0x50);
+        if (valid_ptr((uintptr_t)wpn)) wkey = sstr((uintptr_t)wpn + 0x1B0);
+    }
+    target_log_event("weapon_target", sid, wpn, wkey.c_str(),
+                     (uint64_t)(uintptr_t)self, ts);
+    return r;
+}
+
+
+FILE* g_target_score_fp = nullptr;
+bool g_target_score_init = false;
+std::mutex g_target_score_mu;
+using compute_target_score_fn = bool (*)(void*, const void*, const void*, int64_t*, char);
+compute_target_score_fn g_orig_compute_target_score = nullptr;
+
+bool hook_compute_target_score(void* self, const void* cand, const void* selfdata,
+                               int64_t* out_score, char a5) {
+    bool r = g_orig_compute_target_score(self, cand, selfdata, out_score, a5);
+    if (!g_target_score_init) {
+        g_target_score_init = true;
+        const char* path = getenv("LE_TARGET_SCORE_FILE");
+        if (path && *path) g_target_score_fp = fopen(path, "a");
+    }
+    if (g_target_score_fp && valid_ptr((uintptr_t)self) && valid_ptr((uintptr_t)cand)) {
+        uintptr_t sp = (uintptr_t)self;
+        uintptr_t cd = (uintptr_t)cand;
+        uintptr_t sd = (uintptr_t)selfdata;
+        uint32_t sid = u32(sp + 0x18) & 0xFFFFFFU;
+        uint32_t tid = u32(cd + 56) & 0xFFFFFFU;
+        int64_t score = out_score ? *out_score : 0;
+        int64_t dist = valid_ptr(sd) ? *(int64_t*)(sd + 48) : 0;
+        int64_t tw = *(int64_t*)(cd + 48);
+        GameMeta gm = read_gmeta();
+        char line[512];
+        int n = snprintf(line, sizeof line,
+            "{\"day\":%u,\"tick\":%u,\"self\":%u,\"tgt\":%u,\"ok\":%d,"
+            "\"score\":%lld,\"dist\":%lld,\"tw\":%lld}\n",
+            gm.day, gm.tick, sid, tid, (int)r, (long long)score,
+            (long long)dist, (long long)tw);
+        if (n > 0) {
+            std::lock_guard<std::mutex> lk(g_target_score_mu);
+            if (g_target_score_fp) {
+                fwrite(line, 1, (size_t)n, g_target_score_fp);
+                fflush(g_target_score_fp);
+            }
+        }
+    }
+    return r;
+}
+
 // ---- hook installation -----------------------------------------------------
 bool install_hook(uint32_t rva, const std::vector<uint8_t>& expect, void* detour,
                   void** tramp, const char* name) {
@@ -6214,6 +6522,26 @@ void controller_boot() {
     if (tj && *tj && *tj != '0') g_traj_enabled = true;
     const char* tjf = getenv("LE_TRAJECTORY_FILE");
     if (tjf && *tjf) { g_traj_file = tjf; g_traj_enabled = true; }
+    const char* fef = getenv("LE_FIRE_EVENTS_FILE");
+    if (fef && *fef) {
+        g_fire_fp = fopen(fef, "a");
+        if (g_fire_fp) {
+            setvbuf(g_fire_fp, nullptr, _IOFBF, 1 << 20);
+            eng_log("[le_controller] fire events -> %s\n", fef);
+        } else {
+            eng_log("[le_controller] fire events open failed: %s\n", fef);
+        }
+    }
+    const char* tef = getenv("LE_TARGET_EVENTS_FILE");
+    if (tef && *tef) {
+        g_target_fp = fopen(tef, "a");
+        if (g_target_fp) {
+            setvbuf(g_target_fp, nullptr, _IOFBF, 1 << 20);
+            eng_log("[le_controller] target events -> %s\n", tef);
+        } else {
+            eng_log("[le_controller] target events open failed: %s\n", tef);
+        }
+    }
     const char* ep = getenv("LE_EPISODE_ID");
     if (ep && *ep) g_episode_id = ep;
     int ok = 0, total = 0;
@@ -6246,6 +6574,28 @@ void controller_boot() {
     add(install_hook(RVA_WAR_ON_END, {0x55,0x41,0x57,0x41,0x56},
                      (void*)&hook_war_on_end, (void**)&g_orig_war_on_end,
                      "war_on_end"));
+    add(install_hook(0x2303D50U, {0x55,0x41,0x57,0x41,0x56},
+                     (void*)&hook_shoot, (void**)&g_orig_shoot,
+                     "combat_shoot"));
+    add(install_hook(0x1D7ACE0U, {0x55,0x41,0x57,0x41,0x56},
+                     (void*)&hook_missile_update,
+                     (void**)&g_orig_missile_update,
+                     "missile_micro_update"));
+    add(install_hook(0x22A34D0U, {0x49,0x89,0xD0,0x48,0x63,0xC7},
+                     (void*)&hook_hit_roll, (void**)&g_orig_hit_roll,
+                     "do_hit_chance_roll"));
+    add(install_hook(0x2088690U, {0x55,0x41,0x57,0x41,0x56},
+                     (void*)&hook_ship_target_update,
+                     (void**)&g_orig_ship_target_update,
+                     "ship_target_update"));
+    add(install_hook(0x208A7D0U, {0x55,0x41,0x57,0x41,0x56},
+                     (void*)&hook_weapon_target_update,
+                     (void**)&g_orig_weapon_target_update,
+                     "weapon_target_update"));
+    add(install_hook(0x2088D60U, {0x55,0x41,0x57,0x41,0x56},
+                     (void*)&hook_compute_target_score,
+                     (void**)&g_orig_compute_target_score,
+                     "compute_target_score"));
     g_hooks_ok.store(ok);
     eng_log("[le_controller] booted hooks=%d/%d trace=%d timeout_ms=%ld\n", ok, total,
             (int)g_trace_on.load(), (long)([&] {
@@ -6262,7 +6612,7 @@ std::string controller_handle_status(const std::string&) {
     GameMeta m = read_gmeta();
     std::lock_guard<std::mutex> lk(g_mu);
     std::string o = "{\"ok\":true,\"in_game\":" + jbool(m.in_game);
-    o += ",\"hooks_ok\":" + jnum(g_hooks_ok.load()) + ",\"hooks_total\":13";
+    o += ",\"hooks_ok\":" + jnum(g_hooks_ok.load()) + ",\"hooks_total\":18";
     o += ",\"day\":" + jnum(m.day) + ",\"tick_counter\":" + jnum(m.tick) +
          ",\"raw_date\":" + jnum(m.raw_date);
     o += ",\"speed\":" + jnum(m.speed) + ",\"paused\":" + jbool(m.paused != 0) +
@@ -6601,17 +6951,69 @@ struct ShipAttrWeaponOut {
     uint32_t section = 0, slot = 0, index = 0;
     std::string component_key;
     double range = 0, min_range = 0, firing_arc_deg = 0;
+    double mount_rotation_deg = 0;
     double min_damage = 0, max_damage = 0, cooldown = 0, min_windup = 0, max_windup = 0;
+    double rate_calc = 0, cd_raw = 0;
+    double rate_base_calc = 0, damage_penalty_calc = 0;
+    double min_windup_raw = 0, delta_windup_raw = 0;
+    std::string rate_diag;
     double accuracy = 0, tracking = 0;
+    double base_accuracy = 0, base_tracking = 0;
     double hull_damage_mult = 0, armor_damage_mult = 0, shield_damage_mult = 0;
     double armor_penetration = 0, shield_penetration = 0;
     double size_damage_factor = 0, aoe_damage = 0, aoe_range = 0;
+    double missile_speed_raw = 0, missile_evasion_raw = 0, missile_health_raw = 0, missile_armor_raw = 0, missile_shield_raw = 0, missile_retarget_range_raw = 0;
+    double spawn_offset_x = 0, spawn_offset_y = 0;
+    uint32_t template_flags = 0;
+    uint32_t weapon_type = 0;
+    uint32_t spread_fire = 0;
+    int32_t apply_mod_target_id = -1;
+    double apply_mod_min_damage = 0, apply_mod_max_damage = 0;
+    double apply_mod_hull_mult = 0, apply_mod_armor_mult = 0, apply_mod_shield_mult = 0;
+    double apply_mod_armor_pen = 0, apply_mod_shield_pen = 0, apply_mod_size_factor = 0;
+    int64_t base_min_raw = 0, base_delta_raw = 0, dmg_mult_fix = 0, tag0_mod_fix = 0;
+    double tgt_info[4] = {0, 0, 0, 0};
+    int32_t target_type = -1;
+    int32_t target_ship_id = -1;
+    double cooldown_remaining = 0, windup_remaining = 0;
+    uint32_t arc_limited = 1;
+    int32_t target2_type = -1, target2_ship_id = -1;
+    // CWeaponTemplate+0x910 additive target weight entries (stride 64):
+    // +48 CShipSize*, +56 additive score (fixed point, added after x weight).
+    int32_t tw_add_count = 0;
+    uint64_t tw_add_ptr[8] = {0};
+    double tw_add_val[8] = {0.0};
+    int32_t can_target_size_count = 0;
 };
 
 struct ShipAttrShipOut {
     uint32_t ship_id = 0, design_id = 0;
+    uint32_t main_target_type = 3, main_target_id = 0xFFFFFFFFU;
+    uint32_t behavior_stance = 0;  // CShipBehavior::stance read by CalcBestTarget (cadence 10/50)
+    int32_t target_focus = 0;      // CShip+2344: CWeaponComponentTargeting::GetTargetFocus (1=spread fire)
     std::string ship_size;
+    std::string behavior_name;
     double evasion = 0, shield_hardening = 0, armor_hardening = 0;
+    double base_evasion_pct = 0, class_evasion_add_pct = 0;
+    int32_t controller_alignment = 2;
+    std::string size_mod_remap;
+    double target_weight_additive = 0.0;
+    double ship_size_target_weight_modifier = 0.0;
+    double ship_size_damage_scaling = 1.0;
+    double collision_radius_sq = 1.0;
+    double acceleration = 0.0, rotation_speed = 0.0, turn_rate_limit = 0.0;
+    uint32_t combat_action = 0;
+    double force_disparity_size = 0.0;
+    uint64_t ship_size_ptr = 0;
+    uint8_t ship_size_class = 0;
+    uint64_t ship_size_flags = 0;
+    std::string ship_mod_diag;
+    std::string fleet_diag;
+    uint8_t target_fleet_station_bit = 0;
+    double ctrl_info[4] = {0, 0, 0, 0};
+    int64_t mod417 = 0, mod418 = 0, mod521 = 0, mod561 = 0;
+    double ship_size_range_mod_value = 1.0;
+    double ship_size_range_multiplier = 1.0;
     bool found = false;
     std::vector<ShipAttrWeaponOut> weapons;
 };
@@ -6634,6 +7036,9 @@ constexpr uintptr_t RVA_FN_FLEET_ALIGN = 0x292CC50UL;
 constexpr uintptr_t RVA_FN_FLEET_PSIONIC_AURA = 0x292CD50UL;
 constexpr uintptr_t RVA_FN_DAMAGED_SPEED_PENALTY = 0x22A35A0UL;
 constexpr uintptr_t RVA_FN_MODIFIER_APPLY_MULT = 0x1D9D700UL;
+constexpr uintptr_t RVA_FN_SHIP_APPLY_ATTACK_MODIFIER = 0x2AB47C0UL;
+constexpr uintptr_t RVA_FN_TARGETABLE_SHIP_INFO_CREATE = 0x22A1E30UL;
+constexpr uintptr_t RVA_FN_TARGETABLE_CTRL_INFO_CREATE = 0x22A1F80UL;
 constexpr uintptr_t RVA_SHIP_CLASS_MODIFIERS = 0x573DD70UL;
 
 template <typename T>
@@ -6671,6 +7076,12 @@ int ship_attr_callback(void* arg) {
         base, RVA_FN_DAMAGED_SPEED_PENALTY);
     auto apply_mult = attr_fn<void (*)(int64_t*, uintptr_t, int, int)>(
         base, RVA_FN_MODIFIER_APPLY_MULT);
+    auto apply_attack_mod = attr_fn<uint64_t (*)(uintptr_t, void*, uintptr_t, uintptr_t)>(
+        base, RVA_FN_SHIP_APPLY_ATTACK_MODIFIER);
+    auto targetable_ship_info_create = attr_fn<void* (*)(void*, uint32_t, uintptr_t, uintptr_t)>(
+        base, RVA_FN_TARGETABLE_SHIP_INFO_CREATE);
+    auto targetable_ctrl_info_create = attr_fn<void* (*)(void*, uint32_t, uintptr_t)>(
+        base, RVA_FN_TARGETABLE_CTRL_INFO_CREATE);
 
     constexpr double kPi = 3.14159265358979323846;
     for (size_t idx = 0; idx < ctx->ids->size(); idx++) {
@@ -6703,8 +7114,67 @@ int ship_attr_callback(void* arg) {
         }
         so.ship_size = sstr(size_ptr + 0x20);
         so.found = true;
+        // CShip::GetMainTarget @0x2AAAB20: ((uint32_t*)this)[922] = type, [923] = id.
+        so.main_target_type = u32(sp + 0xE68);
+        so.main_target_id = u32(sp + 0xE6C);
+        // CalcBestTarget @0x2088910: v38 = subobject at CShip+0x480
+        // vfunc[3]() -> ptr; *(ptr+0x128) is the stance used for the 10/50
+        // tick cadence and current-target multiplier.
+        {
+            uintptr_t sub = sp + 0x480;
+            uintptr_t vt = valid_ptr(sub) ? (uintptr_t)u64(sub) : 0;
+            uintptr_t p = 0;
+            if (valid_ptr(vt)) {
+                using GetPtrFn = uintptr_t (*)(uintptr_t);
+                GetPtrFn get = *(GetPtrFn*)(vt + 24);
+                if (valid_ptr((uintptr_t)get)) p = get(sub);
+            }
+            if (valid_ptr(p)) {
+                so.behavior_stance = u32(p + 0x128);
+            }
+        }
+        // CShip+2344: read by CWeaponComponentTargeting::GetTargetFocus @0x208AB60
+        // and UpdateTarget @0x208A7D0; 1 enables spread-fire history/penalty.
+        so.target_focus = (int32_t)u32(sp + 2344);
+        // CShip+0x990 (qword 306) is CShipBehavior*; +8 is its behavior name.
+        {
+            uintptr_t bp = (uintptr_t)u64(sp + 0x990);
+            if (valid_ptr(bp)) {
+                so.behavior_name = pcstr(bp + 8);
+            }
+        }
+        so.acceleration = (double)i64(sp + 0x818) / 100000.0;
+        so.rotation_speed = (double)i64(sp + 0x820) / 100000.0;
+        so.turn_rate_limit = (double)i64(sp + 0x570) / 100000.0;
+        so.combat_action = u32(sp + 0xA58);
         uintptr_t mod = sp + 0xAD0;
+        // GetTargetWeightFactor / BuildDefenseInfo obtain the CModifier via
+        // (*(CShip vtable + 208))(this), not a fixed offset.
+        {
+            uintptr_t vt = (uintptr_t)u64(sp);
+            if (valid_ptr(vt)) {
+                using GetModObjFn = uintptr_t (*)(uintptr_t);
+                GetModObjFn get_obj = *(GetModObjFn*)(vt + 208);
+                if (valid_ptr((uintptr_t)get_obj)) {
+                    uintptr_t r = get_obj(sp);
+                    if (valid_ptr(r)) mod = r;
+                }
+            }
+        }
         uintptr_t fp = 0;
+        {
+            int mc = (int)u32(mod + 28);
+            uintptr_t mids = (uintptr_t)u64(mod + 16);
+            uintptr_t mvals = (uintptr_t)u64(mod + 56);
+            if (mc > 0 && mc < 400 && valid_ptr(mids) && valid_ptr(mvals)) {
+                for (int mi = 0; mi < mc; ++mi) {
+                    int id = (int)u32(mids + (uintptr_t)mi * 4);
+                    int64_t v = i64(mvals + (uintptr_t)mi * 16);
+                    if (mi) so.ship_mod_diag += ",";
+                    so.ship_mod_diag += std::to_string(id) + ":" + std::to_string(v);
+                }
+            }
+        }
         {
             uint32_t fraw = u32(sp + 0x9C0);
             if (fraw != 0xFFFFFFFFU && (fraw & 0xFFFFFFU) != 0xFFFFFFU) {
@@ -6718,8 +7188,85 @@ int ship_attr_callback(void* arg) {
             int a = fleet_align(fp);
             if (a >= 0 && a <= 3) align = a;
         }
-        // Evasion (native).
+        // Evasion (native) plus its raw formula inputs for the simulator:
+        // CShip+0x590 base evasion (percent points), class evasion modifier
+        // lookup (CLASS_MOD_TABLE_RVA + 0x204 + 4*ship_class), and the
+        // CShipSize modifier-type remap table at CShipSize+0x898.
+        so.base_evasion_pct = (double)i64(sp + 0x590) / 100000.0;
+        {
+            uint8_t cls = u8(size_ptr + 0x7F0);
+            int ev_mod_type = (int)u32(base + 0x573DD70UL + 0x204UL
+                                       + (uintptr_t)cls * 4);
+            int64_t class_raw = 0;
+            if (ev_mod_type > 0) {
+                int mc = (int)u32(mod + 28);
+                uintptr_t mids = (uintptr_t)u64(mod + 16);
+                uintptr_t mvals = (uintptr_t)u64(mod + 56);
+                if (mc > 0 && mc < 400 && valid_ptr(mids) && valid_ptr(mvals)) {
+                    for (int mi = 0; mi < mc; ++mi) {
+                        if ((int)u32(mids + (uintptr_t)mi * 4) == ev_mod_type) {
+                            class_raw = i64(mvals + (uintptr_t)mi * 16);
+                            break;
+                        }
+                    }
+                }
+            }
+            so.class_evasion_add_pct = (double)class_raw / 100000.0;
+        }
+        so.controller_alignment = align;
+        {
+            std::string rm;
+            uintptr_t arr = (uintptr_t)u64(size_ptr + 0x898);
+            uint32_t mask = u32(size_ptr + 0x898 + 0x0C);
+            uint8_t b8 = u8(size_ptr + 0x898 + 0x10);
+            if (valid_ptr(arr) && mask > 0 && mask < 65536 && b8 < 64) {
+                uint32_t n = mask + 1 + b8 + 2;
+                for (uint32_t i = 0; i < n; ++i) {
+                    uintptr_t e = arr + (uintptr_t)i * 12;
+                    uint32_t a = u32(e), b = u32(e + 4), c = u32(e + 8);
+                    if ((a & 0xFFU) != 0 && b != 0) {
+                        if (!rm.empty()) rm += ",";
+                        rm += std::to_string(b) + ":" + std::to_string(c);
+                    }
+                }
+            }
+            so.size_mod_remap = rm;
+        }
         so.evasion = (double)calc_evasion(sp, 0) / 100000.0;
+        // CShip::GetTargetWeightFactor @0x2AC8B00: *(this+465*8) + 1 +
+        // CShipSize::GetModifierValue(size, modifiers, 110).
+        so.target_weight_additive = (double)i64(sp + 465 * 8) / 100000.0;
+        so.ship_size_target_weight_modifier =
+            (double)get_mod(size_ptr, mod, 110) / 100000.0;
+        // CShip::BuildDefenseInfo @0x2AB4410 writes defense[2] from
+        // *(ship_size + 1584) (CShipSize field 0x630).
+        so.ship_size_damage_scaling = (double)i64(size_ptr + 1584) / 100000.0;
+        so.collision_radius_sq = (double)i64(size_ptr + 0x648) / 100000.0;
+        {
+            int64_t fds = i64(size_ptr + 0x650);
+            if (fds < 0) fds = i64(size_ptr + 0x630);
+            so.force_disparity_size = (double)fds / 100000.0;
+        }
+        so.ship_size_ptr = (uint64_t)size_ptr;
+        so.ship_size_class = u8(size_ptr + 0x7F0);
+        so.ship_size_flags = u64(size_ptr + 0xC8);
+        so.target_fleet_station_bit = (fp && (u8(fp + 0x1270) & 0xC0)) ? 1 : 0;
+        if (fp) {
+            so.fleet_diag = "f1288=" + std::to_string(i64(fp + 0x1288))
+                + ";f1260=" + std::to_string(u32(fp + 0x1260))
+                + ";f1230=" + std::to_string(i64(fp + 0x1230));
+        }
+        {
+            int64_t ci[4] = {0, 0, 0, 0};
+            targetable_ctrl_info_create(ci, 0xFF, mod);
+            for (int k = 0; k < 4; ++k) so.ctrl_info[k] = (double)ci[k] / 100000.0;
+            so.mod417 = get_mod(size_ptr, mod, 417);
+            so.mod418 = get_mod(size_ptr, mod, 418);
+            so.mod521 = get_mod(size_ptr, mod, 521);
+            so.mod561 = get_mod(size_ptr, mod, 561);
+        }
+        so.ship_size_range_mod_value = (double)(100000 + get_mod(size_ptr, mod, 59)) / 100000.0;
+        { int64_t rm = 100000; apply_mult(&rm, mod, 59, 0); so.ship_size_range_multiplier = (double)rm / 100000.0; }
         // Shield / armor hardening (native BuildDefenseInfo).
         {
             unsigned char defout[64];
@@ -6758,6 +7305,61 @@ int ship_attr_callback(void* arg) {
                 wo.slot = wj;
                 wo.index = u32(w + 0x48);
                 wo.component_key = sstr(tpl + 0x1B0);
+                // CalcBestTarget @0x208AA50: template+0x10 bit 2 gates
+                // GetShipMainTargetIfValid; CalcBestWeaponComponentTarget
+                // @0x208AC90 reads spread_fire from template+2344.
+                wo.template_flags = u32(tpl + 0x10);
+                // CComponentTemplate+4832: 1 => guided missile (Shoot calls
+                // CMissileManager::AddMissile), 2 => strike craft.
+                wo.weapon_type = u8(tpl + 4832);
+                wo.spread_fire = so.target_focus ? 1U : 0U;
+                // Current weapon target: STargetableRef at weapon+24 (type), +28 (id).
+                // CalcBestTarget compares against this and Shoot fires at it.
+                wo.target_type = (int32_t)u32(w + 24);
+                wo.target_ship_id = (int32_t)u32(w + 28);
+                // CWeaponComponent::MicroUpdateTargetingParallel timers:
+                // windup at weapon+0x98, cooldown at weapon+0xA0 (fixed point).
+                wo.cooldown_remaining = (double)i64(w + 0xA0) / 100000.0;
+                wo.windup_remaining = (double)i64(w + 0x98) / 100000.0;
+                // IsWithinFiringArc @0x2303950 early-outs when weapon+0xC0 == 0.
+                wo.arc_limited = u8(w + 0xC0) ? 1U : 0U;
+                wo.target2_type = (int32_t)u32(w + 0x78);
+                wo.target2_ship_id = (int32_t)u32(w + 0x7C);
+                // Template additive target-weight entries (tpl+0x910 array,
+                // tpl+0x91C count; stride 64; +48 size ptr, +56 additive).
+                {
+                    int32_t cnt = (int32_t)u32(tpl + 0x91C);
+                    uintptr_t arr = (uintptr_t)u64(tpl + 0x910);
+                    if (cnt < 0) cnt = 0;
+                    wo.tw_add_count = cnt;
+                    if (valid_ptr(arr)) {
+                        int n = cnt < 8 ? cnt : 8;
+                        for (int k = 0; k < n; ++k) {
+                            uintptr_t e = arr + (uintptr_t)k * 64;
+                            wo.tw_add_ptr[k] = u64(e + 48);
+                            wo.tw_add_val[k] = (double)i64(e + 56) / 100000.0;
+                        }
+                    }
+                    wo.can_target_size_count = (int32_t)u32(tpl + 4860);
+                }
+                // IsWithinFiringArc @0x2303950: *(w+0x58)+0x78 is the section
+                // mount rotation (fixed radians) added to ship rotation.
+                // CWeaponComponent+0x58 is CComponentSlot* (not CSection*):
+                // +0x78 mount rotation, +0x80/+0x88 spawn offset vector.
+                {
+                    uintptr_t slot = (uintptr_t)u64(w + 0x58);
+                    if (valid_ptr(slot)) {
+                        wo.mount_rotation_deg = (double)i64(slot + 0x78) / 100000.0 * 180.0 / kPi;
+                        wo.spawn_offset_x = (double)i64(slot + 0x80) / 100000.0;
+                        wo.spawn_offset_y = (double)i64(slot + 0x88) / 100000.0;
+                    }
+                }
+                wo.missile_speed_raw = (double)i64(tpl + 0x1298) / 100000.0;
+                wo.missile_evasion_raw = (double)i64(tpl + 0x12A0) / 100000.0;
+                wo.missile_health_raw = (double)i64(tpl + 0x12A8) / 100000.0;
+                wo.missile_armor_raw = (double)i64(tpl + 0x12B0) / 100000.0;
+                wo.missile_shield_raw = (double)i64(tpl + 0x12B8) / 100000.0;
+                wo.missile_retarget_range_raw = (double)i64(tpl + 0x12C0) / 100000.0;
                 // Attack range (native: min range, max range).
                 int64_t mn = 0, mx = 0;
                 calc_range(w, sp, &mn, &mx);
@@ -6769,6 +7371,9 @@ int ship_attr_callback(void* arg) {
                 // Accuracy / tracking (native, with fleet alignment).
                 wo.accuracy = (double)calc_acc(tpl, mod, align, sp) / 100000.0;
                 wo.tracking = (double)calc_trk(tpl, mod, align, sp) / 100000.0;
+                // Raw template accuracy/tracking used by target scoring.
+                wo.base_accuracy = (double)i64(tpl + 0x11A8) / 100000.0;
+                wo.base_tracking = (double)i64(tpl + 0x11B0) / 100000.0;
                 // Base template stats.
                 int64_t base_min = i64(tpl + 0x11C8);
                 int64_t base_delta = i64(tpl + 0x11D0);
@@ -6805,12 +7410,81 @@ int ship_attr_callback(void* arg) {
                     100000 + get_mod(size_ptr, mod, 53)) / 100000.0;
                 wo.size_damage_factor = (double)(base_size_factor
                     + get_mod(size_ptr, mod, 563)) / 100000.0;
+                wo.base_min_raw = base_min;
+                wo.base_delta_raw = base_delta;
+                wo.dmg_mult_fix = dmg_mult;
+                wo.tag0_mod_fix = get_tag(tpl, mod, 0, nullptr, nullptr);
                 wo.aoe_damage = (double)i64(tpl + 0x1218) / 100000.0;
                 wo.aoe_range = (double)i64(tpl + 0x1228) / 100000.0;
+                // Diagnostic: invoke native CShip::ApplyModifier(SAttackInfo&,
+                // CTargetable const*, CComponentTemplate const*) @0x2AB47C0 on
+                // a copy of the template SAttackInfo (tpl+0x11C8, 136 bytes)
+                // to capture all attacker/target-settings attack modifiers.
+                {
+                    int32_t atid = -1;
+                    if (wo.target_type == 0 && wo.target_ship_id >= 0 &&
+                        (uint32_t)wo.target_ship_id != 0xFFFFFFFFU) {
+                        atid = wo.target_ship_id;
+                    } else if (so.main_target_type == 0 && so.main_target_id >= 0 &&
+                               (uint32_t)so.main_target_id != 0xFFFFFFFFU) {
+                        atid = (int32_t)so.main_target_id;
+                    }
+                    wo.apply_mod_target_id = atid;
+                    if (atid >= 0) {
+                        uintptr_t tsp = slot_obj(base, RVA_SHIP_DB, (uint32_t)atid & 0xFFFFFFU);
+                        if (valid_ptr(tsp) &&
+                            (u32(tsp + 0x18) & 0xFFFFFFU) == ((uint32_t)atid & 0xFFFFFFU)) {
+                            alignas(8) unsigned char atk[144];
+                            memset(atk, 0, sizeof atk);
+                            memcpy(atk, (const void*)(tpl + 0x11C8), 136);
+                            apply_attack_mod(sp, atk, tsp + 0x20, tpl);
+                            wo.apply_mod_min_damage = (double)i64((uintptr_t)atk + 0) / 100000.0;
+                            wo.apply_mod_max_damage = (double)i64((uintptr_t)atk + 8) / 100000.0;
+                            wo.apply_mod_hull_mult = (double)i64((uintptr_t)atk + 0x10) / 100000.0;
+                            wo.apply_mod_armor_mult = (double)i64((uintptr_t)atk + 0x18) / 100000.0;
+                            wo.apply_mod_shield_mult = (double)i64((uintptr_t)atk + 0x20) / 100000.0;
+                            wo.apply_mod_armor_pen = (double)i64((uintptr_t)atk + 0x28) / 100000.0;
+                            wo.apply_mod_shield_pen = (double)i64((uintptr_t)atk + 0x30) / 100000.0;
+                            wo.apply_mod_size_factor = (double)i64((uintptr_t)atk + 0x38) / 100000.0;
+                            // Native targetable ship info for the attacker mod
+                            // evaluated against this target's CShipSize.
+                            uint32_t tdref = u32(tsp + 0x9B0);
+                            uintptr_t tdp = (tdref != 0xFFFFFFFFU)
+                                ? slot_obj(base, RVA_SHIPDESIGN_DB, tdref) : 0;
+                            uintptr_t tsize = 0;
+                            if (valid_ptr(tdp)) {
+                                uint32_t tgi = u32(tsp + 0x9AC);
+                                uint32_t tgc = u32(tdp + 0x2C);
+                                if (tgi >= tgc) tgi = 0;
+                                uintptr_t tsb = (uintptr_t)u64(tdp + 0x20);
+                                if (valid_ptr(tsb)) tsize = (uintptr_t)u64(tsb + (uintptr_t)tgi * 264 + 8);
+                            }
+                            if (valid_ptr(tsize)) {
+                                int64_t ti[4] = {0, 0, 0, 0};
+                                targetable_ship_info_create(ti, 0x78, tsize, mod);
+                                for (int k = 0; k < 4; ++k) wo.tgt_info[k] = (double)ti[k] / 100000.0;
+                            }
+                        }
+                    }
+                }
                 // Fire-rate multiplier (MicroUpdateTargetingParallel path).
+                // NOTE: tag1 is NOT added here; the engine adds the weapon
+                // template's modifier-entry list (tpl+2160, stride 72, id at
+                // +60) instead.  In the current arena both are +25000 for
+                // most weapons, which had masked the mismatch.
                 int64_t rate = 100000 + get_mod(size_ptr, mod, 64)
-                    + get_mod(size_ptr, mod, 106)
-                    + get_tag(tpl, mod, 1, nullptr, nullptr);
+                    + get_mod(size_ptr, mod, 106);
+                {
+                    int tpl_n_rate = (int)u32(tpl + 2172);
+                    uintptr_t tpl_arr_rate = (uintptr_t)u64(tpl + 2160);
+                    if (tpl_n_rate > 0 && tpl_n_rate < 64 && valid_ptr(tpl_arr_rate)) {
+                        for (int ti = 0; ti < tpl_n_rate; ++ti) {
+                            int tid = (int)u32(tpl_arr_rate + (uintptr_t)ti * 72 + 60);
+                            int64_t tv = get_mod(size_ptr, mod, tid);
+                            if (tv != 0) rate += tv;
+                        }
+                    }
+                }
                 if (size_flags & 0x4000) rate += get_mod(size_ptr, mod, 517);
                 if (size_flags & 0x10000) rate += get_mod(size_ptr, mod, 523);
                 if (fleet_friendly) {
@@ -6820,6 +7494,7 @@ int ship_attr_callback(void* arg) {
                     rate += get_mod(size_ptr, mod, 467);
                 }
                 if (fleet_aura) rate += get_mod(size_ptr, mod, 560);
+                int64_t rate_base = rate;
                 int64_t pen = damage_penalty(sp, 64);
                 rate = attr_fixed_mul(100000 + pen, rate);
                 apply_mult(&rate, mod, 28, 0);
@@ -6828,6 +7503,53 @@ int ship_attr_callback(void* arg) {
                 wo.min_windup = (double)((__int128)100000 * min_windup_fix / rate) / 100000.0;
                 int64_t max_w = min_windup_fix + delta_windup_fix;
                 wo.max_windup = (double)((__int128)100000 * max_w / rate) / 100000.0;
+                wo.rate_calc = (double)rate / 100000.0;
+                wo.rate_base_calc = (double)rate_base / 100000.0;
+                wo.damage_penalty_calc = (double)pen / 100000.0;
+                wo.cd_raw = (double)cd_fix / 100000.0;
+                wo.min_windup_raw = (double)min_windup_fix / 100000.0;
+                wo.delta_windup_raw = (double)delta_windup_fix / 100000.0;
+                {
+                    int64_t m64 = get_mod(size_ptr, mod, 64);
+                    int64_t m106 = get_mod(size_ptr, mod, 106);
+                    int64_t tag1 = get_tag(tpl, mod, 1, nullptr, nullptr);
+                    int64_t m65 = get_mod(size_ptr, mod, 65);
+                    int64_t m360 = get_mod(size_ptr, mod, 360);
+                    int64_t m526 = get_mod(size_ptr, mod, 526);
+                    int64_t m517 = get_mod(size_ptr, mod, 517);
+                    int64_t m523 = get_mod(size_ptr, mod, 523);
+                    int64_t m466 = get_mod(size_ptr, mod, 466);
+                    int64_t m467 = get_mod(size_ptr, mod, 467);
+                    int64_t m560 = get_mod(size_ptr, mod, 560);
+                    int tpl_n = (int)u32(tpl + 2172);
+                    uintptr_t tpl_arr = (uintptr_t)u64(tpl + 2160);
+                    int64_t tpl_sum = 0;
+                    std::string tpl_ids;
+                    if (tpl_n > 0 && tpl_n < 64 && valid_ptr(tpl_arr)) {
+                        for (int ti = 0; ti < tpl_n && ti < 12; ++ti) {
+                            int id = (int)u32(tpl_arr + (uintptr_t)ti * 72 + 60);
+                            int64_t v = get_mod(size_ptr, mod, id);
+                            if (v > 0) tpl_sum += v;
+                            if (ti) tpl_ids += ",";
+                            tpl_ids += std::to_string(id) + ":" + std::to_string(v);
+                        }
+                    }
+                    wo.rate_diag = "m64=" + std::to_string(m64)
+                        + ";m106=" + std::to_string(m106)
+                        + ";tag1=" + std::to_string(tag1)
+                        + ";m65=" + std::to_string(m65)
+                        + ";m360=" + std::to_string(m360)
+                        + ";m526=" + std::to_string(m526)
+                        + ";m517=" + std::to_string(m517)
+                        + ";m523=" + std::to_string(m523)
+                        + ";m466=" + std::to_string(m466)
+                        + ";m467=" + std::to_string(m467)
+                        + ";m560=" + std::to_string(m560)
+                        + ";pen64=" + std::to_string(pen)
+                        + ";tpln=" + std::to_string(tpl_n)
+                        + ";tplsum=" + std::to_string(tpl_sum)
+                        + ";tpl=" + tpl_ids;
+                }
                 so.weapons.push_back(std::move(wo));
             }
         }
@@ -6875,10 +7597,43 @@ std::string controller_handle_ship_attributes(const std::string& req_json) {
         first = false;
         o += "{\"ship_id\":" + jnum(s.ship_id) +
              ",\"design_id\":" + jnum(s.design_id) +
+             ",\"main_target_type\":" + jnum(s.main_target_type) +
+             ",\"main_target_id\":" + jnum(s.main_target_id) +
+             ",\"behavior_stance\":" + jnum(s.behavior_stance) +
+             ",\"target_focus\":" + jnum(s.target_focus) +
+             ",\"behavior_name\":" + jesc(s.behavior_name) +
+             ",\"acceleration_raw\":"; append_attr_num(o, s.acceleration, 5);
+        o += ",\"rotation_raw\":"; append_attr_num(o, s.rotation_speed, 5);
+        o += ",\"raw570\":"; append_attr_num(o, s.turn_rate_limit, 5);
+        o += ",\"combat_action\":" + jnum(s.combat_action) +
              ",\"ship_size\":" + jesc(s.ship_size) +
              ",\"evasion\":"; append_attr_num(o, s.evasion, 5);
+        o += ",\"base_evasion_pct\":"; append_attr_num(o, s.base_evasion_pct, 5);
+        o += ",\"class_evasion_add_pct\":"; append_attr_num(o, s.class_evasion_add_pct, 5);
+        o += ",\"controller_alignment\":" + jnum(s.controller_alignment);
+        o += ",\"size_mod_remap\":" + jesc(s.size_mod_remap);
         o += ",\"shield_hardening\":"; append_attr_num(o, s.shield_hardening, 5);
         o += ",\"armor_hardening\":"; append_attr_num(o, s.armor_hardening, 5);
+        o += ",\"target_weight_additive\":"; append_attr_num(o, s.target_weight_additive, 5);
+        o += ",\"ship_size_target_weight_modifier\":"; append_attr_num(o, s.ship_size_target_weight_modifier, 5);
+        o += ",\"ship_size_damage_scaling\":"; append_attr_num(o, s.ship_size_damage_scaling, 5);
+        o += ",\"collision_radius_sq\":"; append_attr_num(o, s.collision_radius_sq, 5);
+        o += ",\"force_disparity_size\":"; append_attr_num(o, s.force_disparity_size, 5);
+        o += ",\"ship_size_ptr\":" + std::to_string(s.ship_size_ptr);
+        o += ",\"ship_size_class\":" + jnum(s.ship_size_class);
+        o += ",\"ship_size_flags\":" + std::to_string(s.ship_size_flags);
+            o += ",\"ship_mod_diag\":\"" + s.ship_mod_diag + "\"";
+            o += ",\"fleet_diag\":\"" + s.fleet_diag + "\"";
+        o += ",\"target_fleet_station_bit\":" + jnum(s.target_fleet_station_bit);
+        for (int k = 0; k < 4; ++k) {
+            o += ",\"ctrl_info" + std::to_string(k) + "\":"; append_attr_num(o, s.ctrl_info[k], 5);
+        }
+        o += ",\"mod417\":"; append_attr_num(o, (double)s.mod417 / 100000.0, 5);
+        o += ",\"mod418\":"; append_attr_num(o, (double)s.mod418 / 100000.0, 5);
+        o += ",\"mod521\":"; append_attr_num(o, (double)s.mod521 / 100000.0, 5);
+        o += ",\"mod561\":"; append_attr_num(o, (double)s.mod561 / 100000.0, 5);
+        o += ",\"ship_size_range_mod_value\":"; append_attr_num(o, s.ship_size_range_mod_value, 5);
+        o += ",\"ship_size_range_multiplier\":"; append_attr_num(o, s.ship_size_range_multiplier, 5);
         o += ",\"weapons\":[";
         bool wf = true;
         for (const ShipAttrWeaponOut& w : s.weapons) {
@@ -6887,16 +7642,66 @@ std::string controller_handle_ship_attributes(const std::string& req_json) {
             o += "{\"section\":" + jnum(w.section) + ",\"slot\":" + jnum(w.slot) +
                  ",\"index\":" + jnum(w.index) +
                  ",\"component_key\":" + jesc(w.component_key) +
+                 ",\"template_flags\":" + jnum(w.template_flags) +
+                 ",\"weapon_type\":" + jnum(w.weapon_type) +
+                 ",\"apply_mod_target_id\":" + jnum(w.apply_mod_target_id);
+            o += ",\"apply_mod_min_damage\":"; append_attr_num(o, w.apply_mod_min_damage, 3);
+            o += ",\"apply_mod_max_damage\":"; append_attr_num(o, w.apply_mod_max_damage, 3);
+            o += ",\"apply_mod_hull_mult\":"; append_attr_num(o, w.apply_mod_hull_mult, 5);
+            o += ",\"apply_mod_armor_mult\":"; append_attr_num(o, w.apply_mod_armor_mult, 5);
+            o += ",\"apply_mod_shield_mult\":"; append_attr_num(o, w.apply_mod_shield_mult, 5);
+            o += ",\"apply_mod_armor_pen\":"; append_attr_num(o, w.apply_mod_armor_pen, 5);
+            o += ",\"apply_mod_shield_pen\":"; append_attr_num(o, w.apply_mod_shield_pen, 5);
+            o += ",\"apply_mod_size_factor\":"; append_attr_num(o, w.apply_mod_size_factor, 5);
+            o += ",\"base_min_raw\":" + std::to_string(w.base_min_raw) +
+                 ",\"base_delta_raw\":" + std::to_string(w.base_delta_raw) +
+                 ",\"dmg_mult_fix\":" + std::to_string(w.dmg_mult_fix) +
+                 ",\"tag0_mod_fix\":" + std::to_string(w.tag0_mod_fix);
+            for (int k = 0; k < 4; ++k) {
+                o += ",\"tgt_info" + std::to_string(k) + "\":"; append_attr_num(o, w.tgt_info[k], 5);
+            }
+            o += ",\"spread_fire\":" + jnum(w.spread_fire) +
+                 ",\"target_type\":" + jnum(w.target_type) +
+                 ",\"target_ship_id\":" + jnum(w.target_ship_id) +
+                 ",\"cooldown_remaining\":"; append_attr_num(o, w.cooldown_remaining, 3);
+            o += ",\"windup_remaining\":"; append_attr_num(o, w.windup_remaining, 3);
+            o += ",\"arc_limited\":" + jnum(w.arc_limited);
+            o += ",\"tw_add_count\":" + jnum(w.tw_add_count);
+            for (int k = 0; k < 8; ++k) {
+                o += ",\"tw_add_ptr" + std::to_string(k) + "\":" + std::to_string(w.tw_add_ptr[k]);
+                o += ",\"tw_add_val" + std::to_string(k) + "\":"; append_attr_num(o, w.tw_add_val[k], 5);
+            }
+            o += ",\"can_target_size_count\":" + jnum(w.can_target_size_count);
+            o += ",\"target2_type\":" + jnum(w.target2_type) +
+                 ",\"target2_ship_id\":" + jnum(w.target2_ship_id) +
                  ",\"range\":"; append_attr_num(o, w.range, 3);
             o += ",\"min_range\":"; append_attr_num(o, w.min_range, 3);
             o += ",\"firing_arc_deg\":"; append_attr_num(o, w.firing_arc_deg, 3);
+            o += ",\"mount_rotation_deg\":"; append_attr_num(o, w.mount_rotation_deg, 3);
             o += ",\"min_damage\":"; append_attr_num(o, w.min_damage, 3);
             o += ",\"max_damage\":"; append_attr_num(o, w.max_damage, 3);
             o += ",\"cooldown\":"; append_attr_num(o, w.cooldown, 3);
+            o += ",\"rate_calc\":"; append_attr_num(o, w.rate_calc, 5);
+            o += ",\"rate_base_calc\":"; append_attr_num(o, w.rate_base_calc, 5);
+            o += ",\"missile_speed_raw\":"; append_attr_num(o, w.missile_speed_raw, 5);
+            o += ",\"missile_evasion_raw\":"; append_attr_num(o, w.missile_evasion_raw, 5);
+            o += ",\"missile_health_raw\":"; append_attr_num(o, w.missile_health_raw, 5);
+            o += ",\"missile_armor_raw\":"; append_attr_num(o, w.missile_armor_raw, 5);
+            o += ",\"missile_shield_raw\":"; append_attr_num(o, w.missile_shield_raw, 5);
+            o += ",\"missile_retarget_range_raw\":"; append_attr_num(o, w.missile_retarget_range_raw, 5);
+            o += ",\"spawn_offset_x\":"; append_attr_num(o, w.spawn_offset_x, 5);
+            o += ",\"spawn_offset_y\":"; append_attr_num(o, w.spawn_offset_y, 5);
+            o += ",\"damage_penalty_calc\":"; append_attr_num(o, w.damage_penalty_calc, 5);
+            o += ",\"min_windup_raw\":"; append_attr_num(o, w.min_windup_raw, 5);
+            o += ",\"delta_windup_raw\":"; append_attr_num(o, w.delta_windup_raw, 5);
+            o += ",\"cd_raw\":"; append_attr_num(o, w.cd_raw, 5);
+            o += ",\"rate_diag\":\"" + w.rate_diag + "\"";
             o += ",\"min_windup\":"; append_attr_num(o, w.min_windup, 3);
             o += ",\"max_windup\":"; append_attr_num(o, w.max_windup, 3);
             o += ",\"accuracy\":"; append_attr_num(o, w.accuracy, 5);
             o += ",\"tracking\":"; append_attr_num(o, w.tracking, 5);
+            o += ",\"base_accuracy\":"; append_attr_num(o, w.base_accuracy, 5);
+            o += ",\"base_tracking\":"; append_attr_num(o, w.base_tracking, 5);
             o += ",\"hull_damage_mult\":"; append_attr_num(o, w.hull_damage_mult, 4);
             o += ",\"armor_damage_mult\":"; append_attr_num(o, w.armor_damage_mult, 4);
             o += ",\"shield_damage_mult\":"; append_attr_num(o, w.shield_damage_mult, 4);
@@ -7415,6 +8220,168 @@ std::string controller_handle_loadsave(const std::string& req_json) {
     }
     return "{\"ok\":true,\"path\":" + jesc(path) + ",\"started\":true,\"loaded\":" +
            jbool(loaded) + ",\"day\":" + jnum(day) + "}";
+}
+
+// ---- interactive launcher controls -----------------------------------------
+// Addresses used by the REPL-facing operations (all verified against Linux 4.5.2):
+//   CConsole::_pInstance         @ base+0x6177EE0
+//   CConsole::RunCommandNow      @ rva 0x41F3780
+//   front-end idler pointer      @ base+0x5732DD8
+//   g_QuickStart                 @ base+0x546B84D
+//   g_QuickStartSave (CString)   @ base+0x546B868
+constexpr uint32_t RVA_CONSOLE_INSTANCE = 0x6177ee0;
+constexpr uint32_t RVA_CONSOLE_RUN_COMMAND = 0x41f3780;
+constexpr uint32_t RVA_FRONTEND_IDLER = 0x5732dd8;
+constexpr uint32_t RVA_REPL_CSTRING_ASSIGN = 0x1992770;
+constexpr uint32_t RVA_QUICKSTART = 0x546b84d;
+constexpr uint32_t RVA_QUICKSTART_SAVE = 0x546b868;
+
+bool engine_assign_cstring(uintptr_t dst, const std::string& text) {
+    size_t n = text.size() + 1;
+    uintptr_t buf = le_bridge_alloc(n);
+    if (!buf) return false;
+    if (!le_bridge_mem_write(buf, text.c_str(), n)) return false;
+    uintptr_t r = 0;
+    return le_bridge_invoke(RVA_REPL_CSTRING_ASSIGN, dst, buf, 0, 0, &r) == 1;
+}
+
+bool engine_at_frontend(uintptr_t base) {
+    uintptr_t fe = (uintptr_t)u64(base + RVA_FRONTEND_IDLER);
+    return valid_ptr(fe) && !valid_ptr(le_bridge_idler());
+}
+
+std::string controller_handle_console(const std::string& req_json) {
+    J root;
+    std::string perr;
+    if (!req_json.empty() && !parse_json(req_json, root, perr)) return err_json("bad_json");
+    const J* j = req_json.empty() ? nullptr : &root;
+    std::string line = j_str(j, "line", "");
+    if (line.empty()) return err_json("line_required");
+    uintptr_t base = le_bridge_base();
+    uintptr_t console = (uintptr_t)u64(base + RVA_CONSOLE_INSTANCE);
+    if (!valid_ptr(console)) return err_json("no_console");
+    uintptr_t scratch = le_bridge_alloc(0x40);
+    if (!scratch) return err_json("alloc_failed");
+    uint8_t zero[0x40];
+    memset(zero, 0, sizeof zero);
+    le_bridge_mem_write(scratch, zero, sizeof zero);
+    if (!engine_make_cstring(scratch, line)) return err_json("cstring_failed");
+    uintptr_t ret = 0;
+    if (le_bridge_invoke(RVA_CONSOLE_RUN_COMMAND, console, scratch, 0, 0, &ret) != 1)
+        return err_json("invoke_failed");
+    return "{\"ok\":true,\"line\":" + jesc(line) + "}";
+}
+
+std::string controller_handle_set_paused(const std::string& req_json) {
+    J root;
+    std::string perr;
+    if (!req_json.empty() && !parse_json(req_json, root, perr)) return err_json("bad_json");
+    const J* j = req_json.empty() ? nullptr : &root;
+    const J* pv = j ? j->get("paused") : nullptr;
+    const J* sv = j ? j->get("speed") : nullptr;
+    bool have_paused = pv && (pv->t == J::BOOL || pv->t == J::NUM);
+    bool have_speed = sv && (sv->t == J::NUM || sv->t == J::BOOL);
+    if (!have_paused && !have_speed) return err_json("paused_or_speed_required");
+    uintptr_t idler = le_bridge_idler();
+    if (!valid_ptr(idler)) return err_json("not_in_game");
+    if (have_speed) {
+        int64_t want = sv->t == J::NUM ? (sv->is_int ? sv->iv : (int64_t)sv->num) : 0;
+        if (want < 1 || want > 5) return err_json("speed_range_1_5");
+        uint32_t sp = (uint32_t)want;
+        if (!le_bridge_mem_write(idler + 0x590, &sp, 4)) return err_json("write_failed");
+    }
+    if (have_paused) {
+        bool paused = pv->t == J::BOOL ? pv->b : (pv->iv != 0 || pv->num != 0.0);
+        uint8_t b = paused ? 1 : 0;
+        if (!le_bridge_mem_write(idler + 0x594, &b, 1)) return err_json("write_failed");
+    }
+    GameMeta m = read_gmeta();
+    return "{\"ok\":true,\"paused\":" + jbool(u8(idler + 0x594) != 0) +
+           ",\"speed\":" + jnum(u32(idler + 0x590)) + ",\"day\":" + jnum(m.day) + "}";
+}
+
+std::string controller_handle_main_menu(const std::string& req_json) {
+    J root;
+    std::string perr;
+    if (!req_json.empty() && !parse_json(req_json, root, perr)) return err_json("bad_json");
+    const J* j = req_json.empty() ? nullptr : &root;
+    int64_t wait_ms = j_int(j, "wait_ms", 120000);
+    uintptr_t base = le_bridge_base();
+    if (!valid_ptr(base)) return err_json("no_base");
+    if (engine_at_frontend(base))
+        return "{\"ok\":true,\"already\":true,\"screen\":\"frontend\"}";
+    uintptr_t idler = le_bridge_idler();
+    if (!valid_ptr(idler)) return err_json("not_in_game");
+    uint8_t one = 1;
+    if (!le_bridge_mem_write(idler + 0xA61, &one, 1)) return err_json("write_failed");
+    auto t0 = std::chrono::steady_clock::now();
+    bool reached = false;
+    for (;;) {
+        if (engine_at_frontend(base)) { reached = true; break; }
+        int64_t elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                              std::chrono::steady_clock::now() - t0).count();
+        if (elapsed >= wait_ms) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    int64_t waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+                         std::chrono::steady_clock::now() - t0).count();
+    return "{\"ok\":true,\"reached\":" + jbool(reached) + ",\"screen\":" +
+           jesc(reached ? "frontend" : "leaving") + ",\"waited_ms\":" + jnum(waited) + "}";
+}
+
+std::string controller_handle_new_game(const std::string& req_json) {
+    J root;
+    std::string perr;
+    if (!req_json.empty() && !parse_json(req_json, root, perr)) return err_json("bad_json");
+    const J* j = req_json.empty() ? nullptr : &root;
+    int64_t wait_ms = j_int(j, "wait_ms", 180000);
+    uintptr_t base = le_bridge_base();
+    if (!valid_ptr(base)) return err_json("no_base");
+    if (!engine_at_frontend(base)) return err_json("not_at_frontend");
+    uintptr_t design = 0;
+    const J* dj = j ? j->get("design") : nullptr;
+    if (dj && dj->t == J::NUM) design = (uintptr_t)dj->iv;
+    else if (dj && dj->t == J::STR)
+        design = (uintptr_t)strtoull(dj->s.c_str(), nullptr, 0);
+    le_bridge_set_pending_design(design);
+    if (!engine_assign_cstring(base + RVA_QUICKSTART_SAVE, ""))
+        return err_json("cstring_failed");
+    uint8_t one = 1;
+    if (!le_bridge_mem_write(base + RVA_QUICKSTART, &one, 1))
+        return err_json("write_failed");
+    auto t0 = std::chrono::steady_clock::now();
+    bool entered = false;
+    uint32_t day = 0;
+    for (;;) {
+        if (valid_ptr(le_bridge_idler())) {
+            GameMeta m = read_gmeta();
+            if (m.in_game) { entered = true; day = m.day; break; }
+        }
+        int64_t elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                              std::chrono::steady_clock::now() - t0).count();
+        if (elapsed >= wait_ms) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    int64_t waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+                         std::chrono::steady_clock::now() - t0).count();
+    return "{\"ok\":true,\"started\":true,\"entered\":" + jbool(entered) +
+           ",\"screen\":" + jesc(entered ? "ingame" : "starting") +
+           ",\"design\":" + jptr(design) + ",\"day\":" + jnum(day) +
+           ",\"waited_ms\":" + jnum(waited) + "}";
+}
+
+std::string controller_handle_quit(const std::string& req_json) {
+    (void)req_json;
+    uintptr_t base = le_bridge_base();
+    if (!valid_ptr(base)) return err_json("no_base");
+    uintptr_t idler = le_bridge_idler();
+    if (!valid_ptr(idler)) idler = (uintptr_t)u64(base + RVA_FRONTEND_IDLER);
+    if (!valid_ptr(idler)) return err_json("not_ingame_or_frontend");
+    uintptr_t app = (uintptr_t)u64(idler + 0x140);
+    if (!valid_ptr(app)) return err_json("no_app");
+    uint8_t one = 1;
+    if (!le_bridge_mem_write(app + 0xC3, &one, 1)) return err_json("write_failed");
+    return "{\"ok\":true,\"quitting\":true}";
 }
 
 }  // namespace le

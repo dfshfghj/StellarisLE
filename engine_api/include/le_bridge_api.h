@@ -40,6 +40,9 @@ uintptr_t le_bridge_alloc(size_t n);
  * save load: the engine's loading-screen loader dereferences a NULL file for a blocked .dds. */
 void le_bridge_blockexts_clear(void);
 
+/* Queue an empire-design handoff for the next front-end quick-start (0 = random). */
+void le_bridge_set_pending_design(uintptr_t design);
+
 /* Frame clock used to confirm posted commands without advancing time on purpose.
  * le_bridge_frame_counter_init() installs the per-loop-iteration counter and returns 1
  * when available. le_bridge_wait_frames() blocks until the engine loop has completed at

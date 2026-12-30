@@ -113,6 +113,20 @@ __attribute__((constructor)) static void boot(void) {
         arm_pace_stub(g_throttle_ns / 1000000L);
         if (g_pace_stub) set_frame_delay_patch(1);
     }
+    /* Built-in adaptive pacing: sleep only while paused/frontend, uncapped while simulating.
+     * Used by the minimal headless launcher; separate from user-facing launch flags. */
+    const char* pam = getenv("LE_PACE_AUTO_MS");
+    if (pam) {
+        long ms = strtol(pam, NULL, 0);
+        if (ms > 0) {
+            g_throttle_ns = ms * 1000000L;
+            arm_pace_stub(ms);
+            if (g_pace_stub) {
+                g_pace_auto = 1;
+                set_frame_delay_patch(1);
+            }
+        }
+    }
     const char* pl = getenv("LE_POLL_LOG");
     if (pl) g_log_polls = atoi(pl);
     const char* sp = getenv("LE_OBS_SOCK");

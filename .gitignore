@@ -7,8 +7,6 @@ stellaris-linux-elf
 *.nam
 *.til
 decompiled/
-*.png
-!docs/images/*.png
 __pycache__/
 *.pyc
 *.log
